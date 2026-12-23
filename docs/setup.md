@@ -39,9 +39,19 @@ MYSQL_PWD="$DB_PASSWORD" mysql -uroot --default-character-set=utf8mb4 < database
 
 > `schema.sql` 含 `DROP TABLE`，仅用于开发期重建，已有业务数据时不得重跑。
 
-## 4. 启动命令（P1 已实测）
+### 3.1 演示数据 seed.sql（已实测）
 
-后端（已验证：`mvn test` 6/6 通过、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 code=0、M1 接口冒烟 32/32 通过）：
+```bash
+MYSQL_PWD="$DB_PASSWORD" mysql -uroot --default-character-set=utf8mb4 < database/seed.sql
+```
+
+- 账号：`admin / Admin@123456`（管理员）、`demo / Demo@123456`（普通用户，自带示例项目/知识/代码/Bug/学习目标/学习记录）。
+- 脚本全部使用 `INSERT IGNORE`，可重复执行；种子数据不直接写 `memory_item`。
+- 执行后以管理员身份登录并重建一次索引：`POST /api/admin/index/rebuild`（或网页端搜索前由管理员触发），否则演示数据暂不可被全文检索与 AI 问答引用。
+
+## 4. 启动命令（P1～P6 已实测）
+
+后端（已验证：`mvn test` 6/6 通过、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 code=0、M1 接口冒烟 32/32 通过、M2/M6/M7/M8 冒烟 109/109 通过）：
 
 ```bash
 export PATH="/d/apache-maven-3.9.16/bin:$PATH"

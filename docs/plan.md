@@ -93,3 +93,5 @@
 ## 5. 进展记录
 
 - 2026-12-24：P1 完成。后端骨架（Spring Boot 3.3.5 / Java 21 / MyBatis-Plus 3.5.9 / Spring Security + JWT）与 M1 接口（API-01～06、G-01、G-09）落地；`mvn test` 6/6 通过，`mvn package` 成功，接口冒烟 32/32 通过；`MemoryIndexService.upsert/delete` 就绪供 M3/M4/M5 调用；前端骨架（登录/注册/布局/设置页 + 8 个占位页）已建。分工见 `docs/team-assignment.md`。
+- 2026-12-24（凌晨）：队长负责的 P2～P6 部分完成。后端 M2 项目管理（API-07～15、G-05、G-06）、M6 检索与内容关联（API-29～31、G-10、G-11）、M7 AI 助手 Mock（API-32～34、API-43～46）、M8 工作台/成长/导出/管理统计（API-35～39、API-47、API-48）落地；`mvn test` 6/6 通过，`mvn package` 成功；M2/M6/M7/M8 冒烟 109/109 通过（覆盖跨用户 40301、检索分组/高亮/草稿与归档可见性、SSE 正常/资料不足/50301、索引重建、导出字段与敏感字段排除、管理员权限）。前端 `views/project` 列表/详情/弹窗页面完成，`npm run build` 通过。`database/seed.sql` 补齐（admin/demo 账号 + demo 演示数据，已实跑并重建索引）。修复：AI 上下文检索对自然语言问句增加字二元组降级召回（`topHits`）；未匹配路由由 50001 改为 40401。
+- 待办（队友）：队友 B 完成 M3～M5（API-16～28、API-40～42、G-02～G-04、G-07、G-08 与 `views/knowledge|snippet|bug`）；队友 C 完成 `components/` 与 `views/search|ai|dashboard|growth`。

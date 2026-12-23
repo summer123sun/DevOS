@@ -8,7 +8,9 @@
 | --- | --- | --- |
 | P0 方案与仓库 | 文档基线、ER/表结构、`database/schema.sql`、`docs/api.md`、实施方案 | 已完成 |
 | P1 账户与认证（M1） | Spring Boot 3 骨架 + JWT 注册/登录/资料/改密/偏好 + 前端登录/注册/布局/设置页 | 已完成（2026-12-24） |
-| P2～P7 | 项目 / 知识资产 / 记忆搜索 / AI 助手 / 工作台成长 / 部署 | 见 [docs/plan.md](docs/plan.md) |
+| P2～P3 项目与资产（M2～M5） | M2 项目管理 + 前端项目页（队长，已完成）；M3～M5 知识/代码/Bug（队友 B） | M2 已完成（2026-12-24），M3～M5 进行中 |
+| P4～P6 记忆 / AI / 工作台成长 | M6 检索与关联、M7 AI 助手 Mock、M8 工作台/成长/导出/管理统计（队长） | 后端已完成（2026-12-24），前端页面待队友 C |
+| P7 集成验收与部署 | AC-01～AC-09 验收留证、`deploy/`、README 收口 | 待开始 |
 
 远端仓库：<https://github.com/summer123sun/DevOS>（公开）　协作约定与分工：[docs/team-assignment.md](docs/team-assignment.md)
 
@@ -26,11 +28,11 @@
 
 ```text
 devos/
-├─ backend/                 # Spring Boot 3.3.5 + Java 21 + MyBatis-Plus + Security/JWT（M1 已实现）
-├─ frontend/                # Vue 3 + TS + Vite + Element Plus（登录/注册/布局/设置/占位页已实现）
+├─ backend/                 # Spring Boot 3.3.5 + Java 21 + MyBatis-Plus + Security/JWT（M1/M2/M6/M7/M8 已实现，M3～M5 待队友 B）
+├─ frontend/                # Vue 3 + TS + Vite + Element Plus（账户页 + 项目列表/详情已实现，其余页面待补）
 ├─ database/
 │  ├─ schema.sql            # 19 张表 DDL（已在 MySQL 8.0.44 实跑验证）
-│  └─ seed.sql              # 演示数据（待 M1 后补充）
+│  └─ seed.sql              # 演示账号（admin/demo）与演示数据
 ├─ docs/
 │  ├─ architecture.md       # 方案文档：现状检查、需求拆分、架构、目录建议
 │  ├─ database.md           # 数据库设计说明、实施建议与待确认项
@@ -63,6 +65,23 @@ MYSQL_PWD="$DB_PASSWORD" mysql -uroot --default-character-set=utf8mb4 < database
 MYSQL_PWD="$DB_PASSWORD" mysql -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='devos';"
 # 预期输出 19
 ```
+
+### 演示数据（seed.sql）
+
+```bash
+# 在 schema.sql 之后执行；全部 INSERT IGNORE，可重复执行
+MYSQL_PWD="$DB_PASSWORD" mysql -uroot --default-character-set=utf8mb4 < database/seed.sql
+
+# 登录管理员后重建一次全文索引（演示数据不直接写 memory_item）
+curl -s -X POST http://localhost:8080/api/admin/index/rebuild -H "Authorization: Bearer <管理员 token>"
+```
+
+| 账号 | 密码 | 角色 | 说明 |
+| --- | --- | --- | --- |
+| `admin` | `Admin@123456` | 管理员（role=1） | 可访问 `/api/admin/stats`、`/api/admin/index/rebuild` |
+| `demo` | `Demo@123456` | 普通用户（role=0） | 自带 2 个项目、3 个任务、3 条知识、2 个代码片段、1 条 Bug（含解决方案）、2 个学习目标、4 条学习记录与 2 条内容关联 |
+
+> 演示口令仅用于课程演示，不得用于生产环境。
 
 ## 相关文档
 

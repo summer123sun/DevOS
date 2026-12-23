@@ -1,6 +1,6 @@
 # DevOS API 草案
 
-来源：`DevOS-02-设计文档 V1.0（2026-12-23 修订）`第 3 章表 3-3 / 表 3-4、`DevOS-04-界面原型文档`表 1-2。状态：**已确认（2026-12-24）**，Q1～Q10 按建议默认执行；P1 已实现 API-01～06、G-01、G-09。
+来源：`DevOS-02-设计文档 V1.0（2026-12-23 修订）`第 3 章表 3-3 / 表 3-4、`DevOS-04-界面原型文档`表 1-2。状态：**已确认（2026-12-24）**，Q1～Q10 按建议默认执行；P1 已实现 API-01～06、G-01、G-09；P2～P6 已实现 M2（API-07～15、G-05、G-06）、M6（API-29～31、G-10、G-11）、M7（API-32～34、API-43～46）、M8（API-35～39、API-47、API-48），细节见 5.1 节；M3/M4/M5（API-16～28、API-40～42、G-02～G-04、G-07、G-08）待队友 B 实现。
 
 ## 1. 通用约定
 
@@ -180,7 +180,7 @@
 
 ## 5. 附录 A：补充接口建议（需求有、48 条清单未列；**实施建议 / 待确认**）
 
-不擅自扩大范围；以下为对照 FR 清单发现的缺口。**2026-12-24 确认：G-01、G-09 已实现；G-02～G-08、G-10、G-11 纳入后续阶段按模块归属实现；G-12 暂不实现（头像先填 URL）。**
+不擅自扩大范围；以下为对照 FR 清单发现的缺口。**2026-12-24 确认：G-01、G-05、G-06、G-09、G-10、G-11 已实现；G-02～G-04、G-07、G-08 由队友 B 随 M3～M5 实现；G-12 暂不实现（头像先填 URL）。**
 
 | 编号 | 方法 | 建议路径 | 依据需求 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -188,14 +188,42 @@
 | G-02 | DELETE | `/api/knowledge/{id}` | FR-3.1 | 知识条目软删除（API-18 仅 UPDATE） |
 | G-03 | PUT / DELETE | `/api/snippets/{id}` | FR-4.1 | 代码片段编辑与软删除（非 copy） |
 | G-04 | PUT / DELETE | `/api/bugs/{id}` | FR-5.1 / FR-5.2 | Bug 编辑与软删除 |
-| G-05 | PUT / DELETE | `/api/tasks/{id}` | FR-2.3 | 任务编辑与删除（API-14 仅状态流转） |
-| G-06 | POST / PUT / DELETE | `/api/projects/{id}/events`、`/api/projects/{id}/events/{eventId}` | FR-2.4 | 开发日志新增/编辑/删除（Q3：与 DB 文档“追加写”冲突） |
+| G-05（已实现） | PUT / DELETE | `/api/tasks/{id}` | FR-2.3 | 任务编辑与删除（API-14 仅状态流转） |
+| G-06（已实现） | POST / PUT / DELETE | `/api/projects/{id}/events`、`/api/projects/{id}/events/{eventId}` | FR-2.4 | 开发日志新增/编辑/删除（Q3：仅手工日志可改删，系统事件 40901） |
 | G-07 | POST/PUT/DELETE | `/api/categories`、`/api/categories/{id}` | FR-3.2 | 分类维护（API-19 仅查询） |
 | G-08 | GET / POST / DELETE | `/api/tags`、`/api/tags/{id}` | FR-3.2 / FR-4.2 | 标签库查询/新建/删除（删除只解除关联） |
 | G-09（已实现） | GET / PUT | `/api/user/settings` | FR-1.2 | 用户偏好（user_setting）读写；PUT 支持部分字段，非法值 40001 |
-| G-10 | POST | `/api/admin/index/rebuild` | FR-6.4 | 管理员重建 memory_item 索引（ADMIN） |
-| G-11 | GET | `/api/links?srcType=&srcId=` | FR-6.2 / 界面原型 | 查询某资源的关联列表（项目/知识详情页展示） |
+| G-10（已实现） | POST | `/api/admin/index/rebuild` | FR-6.4 | 管理员重建 memory_item 索引（ADMIN） |
+| G-11（已实现） | GET | `/api/links?resourceType=&resourceId=` | FR-6.2 / 界面原型 | 查询某资源的关联列表（项目/知识详情页展示）；参数名以 resourceType/resourceId 为准 |
 | G-12 | POST | `/api/files/avatar` | FR-1.2 | 头像上传（仅图片 ≤2MB；Q9 建议暂不做，先填 URL） |
+
+## 5.1 实现补充说明（P2～P6 落地，2026-12-24）
+
+> 记录 M2/M6/M7/M8 实际实现的接口细节，已由 `backend/target/smoke_m2_m8.py` 冒烟验证（109/109 通过，脚本不入库）。
+
+- **M2 项目管理**
+  - 项目状态机：`0 规划中 → 1 进行中 → 2 维护中 → 3 已归档 → 1 进行中`，其它流转返回 `40901`；进入 `3` 写 `archivedAt`，由 `3` 恢复为 `1` 时清空。
+  - 删除项目（API-10）：软删除，名称改写为 `原名#del#{id}`（Q1），同步软删任务、置空知识/代码/Bug 的 `projectId`、清理关联与索引。
+  - 任务状态机（API-14）：`0→{1,2,3}`、`1→{2,3}`、`2→{1}`、`3→{0}`；进入 `2` 写 `finishedAt`，状态变更写系统日志。
+  - 开发日志（G-06）：新增/编辑/删除仅限手工日志（`eventType=0`）；`eventType=1/2/3` 为系统事件，编辑/删除返回 `40901`。
+  - `GET /api/projects/{id}/overview`（API-11）返回 `{project, knowledgeCount, snippetCount, bugCount, openTaskCount, taskCount, recentEvents}`。
+- **M6 全局检索与内容关联**
+  - `GET /api/search?q=&type=&page=&size=&includeArchived=`（API-29）：顶层 `{total, took, query, groups[]}`；`groups[]` 每组 `{type, typeName, total, page, size, records[]}`，各类型独立分页；`records[]` 为 `{sourceType, sourceId, title, snippet（HTML 转义 + <mark> 高亮）, summary, hitField(title|keywords|content), route, score, updatedAt}`。
+  - 可见性：知识草稿永不参与检索；归档默认不可见，`includeArchived=true` 时可见；单字查询降级 `LIKE`；`type` 支持 `project,knowledge,snippet,bug` 逗号多选。
+  - `POST /api/links`（API-30）：`{srcType, srcId, dstType, dstId, relation}`，`relation` 取 `belong|related|solve|cite`（默认 `related`），重复关联 `40901`；`GET /api/links?resourceType=&resourceId=`（G-11）返回 `{id, relation, direction(src|dst), counterpartType, counterpartTypeName, counterpartId, counterpartTitle, counterpartRoute, createdAt}`；`DELETE /api/links/{id}`（API-31）。
+  - `POST /api/admin/index/rebuild`（G-10，ADMIN）：返回 `{project, knowledge, snippet, bug, learningRecord, total}`，事务内先清空 `memory_item` 再按 5 类业务表重建。
+- **M7 AI 助手（默认 `AI_PROVIDER=mock`）**
+  - `POST /api/ai/chat`（API-32）：响应 `text/event-stream`，每个 `data:` 行为一个 JSON 事件：`{"type":"meta","conversationId":"...","messageId":"...","references":[{sourceType,sourceId,title,snippet,route}]}` → 若干 `{"type":"delta","content":"..."}`（28 字分片）→ `{"type":"done",...同 meta}`；异常时为 `{"type":"error","code":50301,"message":"..."}`。
+  - 首次提问不传 `conversationId` 自动建会话；模型调用失败保留用户消息；检索 0 条返回固定“资料不足”文案且不调用模型；问题含 `#mock-timeout` 模拟模型不可用（error 50301）；单用户 20 次/分钟限流（42901）。
+  - `POST /api/ai/summary`（API-33）：`{sourceType(knowledge|event|bug), sourceIds[], mode(summary|troubleshoot|organize)}`；`POST /api/ai/save`（API-34）：`{title, content, categoryId?, sourceMessageId?}`，写入 `knowledge_item(source_type=2, status=0)` 草稿并建索引。
+  - API-43～46 会话管理：删除会话时服务级联清理 `ai_message`。
+- **M8 工作台、成长与导出**
+  - `GET /api/dashboard`（API-35）：`{stats{activeProjectCount, todoTaskCount, knowledgeCount, resolvedBugCount}, recentActivities[≤10]{objType, objId, title, summary, route, updatedAt}, goals[进行中], todoTasks[status<2]{id, projectId, projectName, title, priority, status, dueDate, overdue}, topSnippets[≤3]{id, projectId, title, language, description, copyCount}}`。
+  - `GET /api/goals`（API-36）：`{goals[], records[], monthlyStats[近 6 个月]{month, totalMinutes, recordCount}, totalMinutes}`；`POST /api/goals`（API-37）有 `id` 更新否则新增，`status=1` 且未传 `progress` 时置 100。
+  - `POST /api/learning-records`（API-47）：`{goalId?, content, studyDate?, durationMinutes?}`，写入 `memory_item(obj_type=5)` 并推动目标进度（每条 +10%，单调不减，上限 100）；`DELETE /api/learning-records/{id}`（API-48）同步删除索引。
+  - `GET /api/export`（API-38）：直接返回附件 JSON（**不包 Result**），`Content-Disposition: attachment; filename="devos-{username}-{yyyyMMdd-HHmmss}.json"`；字段 `exportVersion, exportedAt, account, projects, tasks, events, knowledge, snippets, bugs（嵌套 solutions[]）, learningGoals, learningRecords`；不含 `password_hash`、`user_id` 与 token；BIGINT 主键字符串化、时间统一格式。
+  - `GET /api/admin/stats`（API-39，ADMIN）：`{userCount, projectCount, knowledgeCount, snippetCount, bugCount, conversationCount, memoryItemCount, learningRecordCount}`。
+  - 前端详情路由约定：项目 `/projects/{id}`、知识 `/knowledge/{id}`、代码 `/snippets/{id}`、Bug `/bugs/{id}`、学习记录 `/growth`；未匹配路径返回 `40401`。
 
 ## 6. 附录 B：文档间待确认冲突
 
