@@ -1,0 +1,110 @@
+/* 全局基础样式与通用页面元素 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--devos-font-family);
+  font-size: var(--devos-font-size-base);
+  line-height: 1.6;
+  color: var(--devos-color-text);
+  background: var(--devos-color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--devos-color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--devos-color-primary-hover);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* 页面标题区 */
+.page-head {
+  margin-bottom: var(--devos-content-gap);
+}
+
+.page-title {
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--devos-color-text);
+}
+
+.page-desc {
+  font-size: 13px;
+  color: var(--devos-color-text-secondary);
+}
+
+/* 通用内容卡片 */
+.page-card {
+  padding: 20px;
+  background: var(--devos-color-surface);
+  border: 1px solid var(--devos-color-border);
+  border-radius: var(--devos-radius-card);
+  box-shadow: var(--devos-shadow-card);
+}
+
+.page-card + .page-card {
+  margin-top: var(--devos-content-gap);
+}
+
+/* 空状态占位卡片 */
+.placeholder-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+}
+
+.placeholder-card .el-empty__description p {
+  color: var(--devos-color-text-secondary);
+  font-size: 14px;
+}
+
+.placeholder-card .el-empty__image {
+  opacity: 0.9;
+}
+
+/* 表单辅助 */
+.form-tip {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--devos-color-text-muted);
+}

@@ -1,0 +1,95 @@
+/* DevOS 设计变量：主色、辅助色、圆角、间距、字体与 Element Plus 主题覆盖 */
+:root {
+  /* 品牌色 */
+  --devos-color-primary: #2b5797;
+  --devos-color-primary-hover: #24497f;
+  --devos-color-primary-active: #1d3a66;
+  --devos-color-primary-light: #eaf1fb;
+  --devos-color-primary-soft: #f2f6fc;
+
+  /* 中性色 */
+  --devos-color-bg: #f5f7fa;
+  --devos-color-surface: #ffffff;
+  --devos-color-border: #e4eaf2;
+  --devos-color-border-light: #eef2f7;
+  --devos-color-text: #1f2d3d;
+  --devos-color-text-secondary: #5a6b82;
+  --devos-color-text-muted: #8a99ad;
+
+  /* 语义色 */
+  --devos-color-success: #2e7d4f;
+  --devos-color-warning: #c07000;
+  --devos-color-danger: #b4483f;
+
+  /* 布局尺寸 */
+  --devos-sidebar-width: 212px;
+  --devos-header-height: 56px;
+  --devos-content-gap: 16px;
+
+  /* 圆角 */
+  --devos-radius-card: 10px;
+  --devos-radius-btn: 7px;
+  --devos-radius-sm: 4px;
+
+  /* 间距 */
+  --devos-space-xs: 8px;
+  --devos-space-sm: 12px;
+  --devos-space-md: 16px;
+  --devos-space-lg: 24px;
+  --devos-space-xl: 32px;
+
+  /* 字体 */
+  --devos-font-family: 'Microsoft YaHei', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Helvetica Neue', Arial, sans-serif;
+  --devos-font-size-base: 13px;
+  --devos-shadow-card: 0 1px 2px rgba(20, 40, 80, 0.04);
+  --devos-shadow-pop: 0 12px 32px rgba(24, 48, 88, 0.1);
+
+  /* Element Plus 主题变量覆盖 */
+  --el-color-primary: #2b5797;
+  --el-color-primary-light-3: #6b89b6;
+  --el-color-primary-light-5: #95a9cb;
+  --el-color-primary-light-7: #bfcde0;
+  --el-color-primary-light-8: #d5deea;
+  --el-color-primary-light-9: #eaf1fb;
+  --el-color-primary-dark-2: #224576;
+  --el-color-success: #2e7d4f;
+  --el-color-success-light-3: #6da483;
+  --el-color-success-light-5: #97bea7;
+  --el-color-success-light-7: #c0d8cb;
+  --el-color-success-light-8: #d5e5dc;
+  --el-color-success-light-9: #eaf2ee;
+  --el-color-success-dark-2: #25643f;
+  --el-color-warning: #c07000;
+  --el-color-warning-light-3: #d39c4d;
+  --el-color-warning-light-5: #e0b880;
+  --el-color-warning-light-7: #ecd4b3;
+  --el-color-warning-light-8: #f2e2cc;
+  --el-color-warning-light-9: #f9f1e6;
+  --el-color-warning-dark-2: #9a5a00;
+  --el-color-danger: #b4483f;
+  --el-color-danger-light-3: #ca7e78;
+  --el-color-danger-light-5: #daa49f;
+  --el-color-danger-light-7: #e9c8c5;
+  --el-color-danger-light-8: #f0dad8;
+  --el-color-danger-light-9: #f8edec;
+  --el-color-danger-dark-2: #903a32;
+  --el-color-error: #b4483f;
+  --el-color-error-light-3: #ca7e78;
+  --el-color-error-light-5: #daa49f;
+  --el-color-error-light-7: #e9c8c5;
+  --el-color-error-light-8: #f0dad8;
+  --el-color-error-light-9: #f8edec;
+  --el-color-error-dark-2: #903a32;
+  --el-border-radius-base: 7px;
+  --el-border-radius-small: 4px;
+  --el-font-family: var(--devos-font-family);
+  --el-font-size-base: 13px;
+  --el-text-color-primary: #1f2d3d;
+  --el-text-color-regular: #3a4a5e;
+  --el-border-color: #dfe6ef;
+  --el-border-color-light: #e4eaf2;
+  --el-border-color-lighter: #eef2f7;
+  --el-fill-color-light: #f5f7fa;
+  --el-bg-color-page: #f5f7fa;
+}

@@ -39,28 +39,43 @@ MYSQL_PWD="$DB_PASSWORD" mysql -uroot --default-character-set=utf8mb4 < database
 
 > `schema.sql` 含 `DROP TABLE`，仅用于开发期重建，已有业务数据时不得重跑。
 
-## 4. 启动命令（P1 代码落地后生效，当前尚未验证）
+## 4. 启动命令（P1 已实测）
 
-后端：
+后端（已验证：`mvn test` 6/6 通过、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 code=0、M1 接口冒烟 32/32 通过）：
 
 ```bash
 export PATH="/d/apache-maven-3.9.16/bin:$PATH"
-cd backend
-mvn spring-boot:run
-# 健康检查：GET http://localhost:8080/api/health
+cd /d/summer/JAVAcode/DevOs/backend
+# JWT_SECRET 至少 32 字节，不写入仓库；每次启动前生成
+export JWT_SECRET="$(openssl rand -hex 32)"
+mvn -q -DskipTests package
+java -jar target/devos-backend-0.1.0.jar     # 或 mvn spring-boot:run（同一份配置）
+# 健康检查：curl http://localhost:8080/api/health
+# DB_PASSWORD 直接从系统环境变量继承，无需 export
 ```
 
-前端：
+前端（已验证：`npm install`、`npm run build` 通过；dev 服务器经 `/api` 代理对真实后端连通）：
 
 ```bash
-cd frontend
+cd /d/summer/JAVAcode/DevOs/frontend
 npm install
-npm run dev
-# 默认 http://localhost:5173，/api 代理到 http://localhost:8080
+npm run dev      # http://localhost:5173，/api 代理到 http://localhost:8080
+npm run build    # 产物在 frontend/dist
 ```
+
+> 已装依赖版本：vue 3.5.48、vue-router 4.6.5、pinia 2.3.1、element-plus 2.14.10、axios 1.23.0、vite 5.4.21、typescript 5.6.3。
 
 ## 5. 说明
 
 - 时间约定：数据库 `DATETIME` 按东八区存储，响应 `timestamp` 格式 `yyyy-MM-dd HH:mm:ss`（UTC+8）。
 - 主键为 19 位雪花 ID，JSON 中统一以字符串传输，避免 JS 精度丢失。
 - Maven 当前不在 PATH，执行前需临时 `export PATH`（或改用 `D:/apache-maven-3.9.16/bin/mvn`）。
+
+## 6. GitHub 远端协作
+
+- 远端：`git@github.com:summer123sun/DevOS.git`（HTTPS：https://github.com/summer123sun/DevOS ）；公开仓库。
+- 分支：`main` 稳定交付、`dev` 集成、`feature/knowledge-assets`（队友 B）、`feature/frontend-ai`（队友 C）、`feature/core-*`（队长）。
+- 队友首次拉取：`git clone git@github.com:summer123sun/DevOS.git`，然后 `git checkout dev`；开发前从 `dev` 切自己的功能分支。
+- 邀请协作者：仓库 Settings → Collaborators（或由队长执行 `gh api -X PUT repos/summer123sun/DevOS/collaborators/<用户名> -f permission=push`）。
+- 合并：功能分支 → PR 或本地合并到 `dev` → 联调通过后队长合入 `main`。
+

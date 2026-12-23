@@ -7,7 +7,7 @@
 | 阶段 | 范围 | 里程碑产物 | 验收对应 |
 | --- | --- | --- | --- |
 | P0 方案与仓库（已完成） | 文档基线、ER/表结构、`schema.sql`、API 草案、方案文档 | Git 仓库 + 19 表已建 + docs | — |
-| P1 基础与认证 | M1 账户与认证 + 前后端工程骨架 | 可启动前后端；注册/登录/资料/改密/偏好；`/api/health`；双账号隔离基座 | AC-01、AC-09（部分） |
+| P1 基础与认证（已完成 2026-12-24） | M1 账户与认证 + 前后端工程骨架 | 可启动前后端；注册/登录/资料/改密/偏好；`/api/health`；双账号隔离基座；`MemoryIndexService` 索引写入接口 | AC-01、AC-09（部分） |
 | P2 项目管理 | M2 项目、任务、开发日志 | 项目 CRUD/归档/软删、概览计数、任务状态机、日志 | AC-02 |
 | P3 知识资产 | M3 知识库、M4 代码资产、M5 Bug 实验室（含 M6 索引写入） | 三类资料 CRUD/关联/标签/分类、Bug 解决方案与转知识、保存后写 memory_item | AC-03、AC-04、AC-05 |
 | P4 记忆引擎 | M6 统一索引维护、关联、全局搜索 | `/api/search` 分组检索 + 高亮、关联维护、索引重建命令 | AC-06 |
@@ -23,7 +23,7 @@
 - 产物：`database/schema.sql`（已在 MySQL 8.0.44 实跑，19 表 + ngram 全文索引通过）、`database/seed.sql`（占位）、`docs/{architecture,database,api,plan,setup}.md`、`.env.example`、`.gitignore`、`README.md`。
 - 验证：`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='devos'` = 19。
 
-### P1 基础与认证（M1）
+### P1 基础与认证（M1）（已完成）
 
 - 目标：后端可启动并连上 `devos` 库；实现注册、登录、登出、个人资料查询/修改、修改密码、偏好设置、`/api/health`；前端可登录进入后台布局壳。
 - 涉及文件（计划）：`backend/pom.xml`、`application.yml`、`common/*`、`config/*`、`security/*`、`module/account/**`、`resources/mapper/*`；`frontend/` 初始化（`package.json`、`vite.config.ts`、`router`、`stores/user.ts`、`api/request.ts`、`views/account/LoginView.vue`、`RegisterView.vue`、`layouts/*`）。
@@ -68,7 +68,7 @@
 - 目标：按 AC-01～AC-09 执行验收并留证（接口响应/截图）；补 `deploy/`（Docker Compose + Nginx）与 `docs/setup.md` 最终启动命令；`seed.sql` 演示数据；README 收口。
 - 验证：双账号交叉访问矩阵；AI 正常/无资料/不可用三态；`mvn clean package` + `npm run build` 成功；按文档从零启动冒烟。
 
-## 3. 待确认事项（影响实现方向的请优先回复）
+## 3. 待确认事项（2026-12-24 已确认：Q1～Q10 均按“建议默认”执行）
 
 | 编号 | 事项 | 文档冲突 / 风险 | 建议默认 |
 | --- | --- | --- | --- |
@@ -89,3 +89,7 @@
 - 软删除与唯一索引、外键 `ON DELETE SET NULL` 的组合需在实现时以 Service 层逻辑为主（项目/分类删除的“置空”在实际业务中通过软删或显式 UPDATE 实现）。
 - 本机无真实模型 Key，M7 仅 Mock 验证；真实模型接入留到后续（`AI_PROVIDER=openai-compatible`）。
 - Maven 未进 PATH，执行前需临时加入。
+
+## 5. 进展记录
+
+- 2026-12-24：P1 完成。后端骨架（Spring Boot 3.3.5 / Java 21 / MyBatis-Plus 3.5.9 / Spring Security + JWT）与 M1 接口（API-01～06、G-01、G-09）落地；`mvn test` 6/6 通过，`mvn package` 成功，接口冒烟 32/32 通过；`MemoryIndexService.upsert/delete` 就绪供 M3/M4/M5 调用；前端骨架（登录/注册/布局/设置页 + 8 个占位页）已建。分工见 `docs/team-assignment.md`。

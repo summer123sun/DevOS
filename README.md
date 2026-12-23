@@ -6,9 +6,11 @@
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
-| P0 方案与仓库 | 文档基线、ER/表结构、`database/schema.sql`、`docs/api.md`、实施方案 | 已完成（本仓库当前内容） |
-| P1 账户与认证（M1） | Spring Boot 3 骨架、JWT 登录注册、个人资料、数据隔离基座 | 待开始（方案确认后） |
+| P0 方案与仓库 | 文档基线、ER/表结构、`database/schema.sql`、`docs/api.md`、实施方案 | 已完成 |
+| P1 账户与认证（M1） | Spring Boot 3 骨架 + JWT 注册/登录/资料/改密/偏好 + 前端登录/注册/布局/设置页 | 已完成（2026-12-24） |
 | P2～P7 | 项目 / 知识资产 / 记忆搜索 / AI 助手 / 工作台成长 / 部署 | 见 [docs/plan.md](docs/plan.md) |
+
+远端仓库：<https://github.com/summer123sun/DevOS>（公开）　协作约定与分工：[docs/team-assignment.md](docs/team-assignment.md)
 
 ## 基线文档
 
@@ -24,8 +26,8 @@
 
 ```text
 devos/
-├─ backend/                 # Spring Boot 3 + Java 21（P1 开始填充）
-├─ frontend/                # Vue 3 + TS + Vite + Element Plus（P1 开始填充）
+├─ backend/                 # Spring Boot 3.3.5 + Java 21 + MyBatis-Plus + Security/JWT（M1 已实现）
+├─ frontend/                # Vue 3 + TS + Vite + Element Plus（登录/注册/布局/设置/占位页已实现）
 ├─ database/
 │  ├─ schema.sql            # 19 张表 DDL（已在 MySQL 8.0.44 实跑验证）
 │  └─ seed.sql              # 演示数据（待 M1 后补充）
@@ -33,8 +35,9 @@ devos/
 │  ├─ architecture.md       # 方案文档：现状检查、需求拆分、架构、目录建议
 │  ├─ database.md           # 数据库设计说明、实施建议与待确认项
 │  ├─ api.md                # API 草案：API-01～API-48 + 补充建议接口
-│  ├─ plan.md               # 分阶段实施计划与待确认清单
-│  └─ setup.md              # 本地环境、环境变量与启动说明
+│  ├─ plan.md               # 分阶段实施计划与进展记录
+│  ├─ team-assignment.md    # 三人分工任务书与协作规则
+│  └─ setup.md              # 本地环境、环境变量、启动与 GitHub 协作说明
 ├─ deploy/                  # Nginx / Docker Compose（P7 补充）
 ├─ .env.example
 └─ .gitignore

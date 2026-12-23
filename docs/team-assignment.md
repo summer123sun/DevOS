@@ -1,0 +1,139 @@
+# DevOS 团队分工与协作约定
+
+版本：2026-12-24（P1 完成后）　适用：队长 + 队友 B + 队友 C
+基线：[architecture.md](architecture.md)、[database.md](database.md)、[api.md](api.md)、[plan.md](plan.md)、[setup.md](setup.md)
+
+## 1. 角色与模块归属
+
+| 成员 | 角色 | 负责模块 | 后端目录（backend/src/main/java/com/devos） | 前端目录（frontend/src） | 验收项 |
+| --- | --- | --- | --- | --- | --- |
+| 队长（项目负责人，主控 AI 协助） | 架构、认证、项目、记忆、AI、成长、数据库、集成部署 | M1 账户认证（已完成）、M2 项目管理、M6 记忆引擎（索引/搜索/关联）、M7 AI 助手后端、M8 工作台/成长/导出后端 | `common`、`config`、`security`、`module/account`、`module/project`、`module/memory`、`module/ai`、`module/growth`、`resources/mapper` 公共 SQL | `layouts/`、`router/`、`stores/`、`api/request.ts`、`api/user.ts`、`views/account/`（已交付基座） | AC-01、AC-02、AC-06、AC-07、AC-08、AC-09 |
+| 队友 B（知识资产负责人） | 技术知识库、代码资产库、Bug 经验实验室 全栈 | M3 技术知识库、M4 代码资产库、M5 Bug 经验实验室 | `module/knowledge/**`、`module/snippet/**`、`module/bug/**`、`resources/mapper/knowledge|snippet|bug*.xml` | `views/knowledge/`、`views/snippet/`、`views/bug/`、`api/knowledge.ts`、`api/snippet.ts`、`api/bug.ts` | AC-03、AC-04、AC-05 |
+| 队友 C（前端体验负责人） | 前端界面与交互、智能页面 | 前端公共组件、全局搜索页、AI 助手页、工作台、个人成长页（后端接口由队长提供） | 不改后端（发现接口问题提给队长） | `components/`、`views/search/`、`views/ai/`、`views/dashboard/`、`views/growth/`、`assets/styles/`、`api/search.ts`、`api/ai.ts`、`api/dashboard.ts`、`api/goal.ts`、`api/types.ts`（补充类型） | AC-06（前端）、AC-07（前端）、AC-08（前端） |
+
+> 边界原则：每个人只改自己的目录；公共文件（`pom.xml`、`application.yml`、`SecurityConfig`、`MybatisPlusConfig`、`UserContext`/`JwtUtil`、`router/index.ts`、`stores/`、`api/request.ts`、`layouts/`、`docs/api.md`、`database/schema.sql`）改动前先在该模块完成并同步说明，能交队长改的由队长改。
+
+## 2. 现成基座（P1 已交付，可直接在此基础上开发）
+
+### 2.1 后端
+
+- 工程：`backend/`（Spring Boot 3.3.5 + Java 21 + MyBatis-Plus 3.5.9 + Spring Security + JWT jjwt 0.12.6 + MySQL 8，包名 `com.devos`）。
+- 已有：统一响应 `Result`、`ErrorCode`、`BizException`、`GlobalExceptionHandler`、`PageResult`、`TraceIdFilter`（MDC traceId）、`JwtUtil`、`JwtAuthenticationFilter`、`UserContext`（`UserContext.requireUserId()` 取当前用户）、`JacksonConfig`（时间格式）、`MybatisPlusConfig`（`@MapperScan("com.devos.module.**.mapper")` + 分页插件）。
+- M1：`module/account/**` 已实现注册、登录、登出、资料、改密、偏好、`/api/health`；`User`/`UserSetting` 实体与 Mapper 可参考写法。
+- M6：`module/memory/service/MemoryIndexService` 已提供 `upsert(userId, objType, objId, title, summary, keywords, searchText)` 与 `delete(userId, objType, objId)`，常量 `OBJ_PROJECT=1 / OBJ_KNOWLEDGE=2 / OBJ_SNIPPET=3 / OBJ_BUG=4 / OBJ_LEARNING_RECORD=5`。**保存业务数据后调用 upsert，删除后调用 delete（try-catch 后打日志，不阻塞主流程）。**
+- 状态：`mvn test` 6/6 通过；`mvn package` 成功；M1 接口冒烟 32/32 通过；`/api/health` 返回 `code:0`。
+- 新模块写法约定：`module/<name>/{controller,service,mapper,entity,dto,vo}`；Controller 只做校验与包装，Service 写业务与归属校验，Mapper 继承 `BaseMapper<T>`。
+- 归属校验模板：`UserContext.requireUserId()` 取 userId；列表查询必须 `.eq(Entity::getUserId, userId)`；按主键读/改/删用 `id + user_id` 查询，查不到抛 `new BizException(ErrorCode.FORBIDDEN)`（40301），不得先查再比对。
+- 错误码：40001 参数校验；40101 未登录/凭证过期；40301 无权/不存在；40901 冲突；42901 过频；50001 服务错误；50301 外部依赖不可用。
+- 返回给前端的实体：ID 用 `@JsonSerialize(using = JsonSerializer 的 ToStringSerializer.class)` 转字符串（参考 `UserProfileVO`）；时间 `yyyy-MM-dd HH:mm:ss`；DTO 字段 camelCase。
+- 分页：`PageResult<>(records, total, page, size)`；`page` 从 1 开始，`size` 默认 10、上限 100（服务端 clamp）。
+- 常用注释与中文提示需保留 UTF-8 编码；雪花 ID 由 MyBatis-Plus `@TableId(type = IdType.ASSIGN_ID)` 自动生成，不要用数据库自增。
+
+### 2.2 前端
+
+- 工程：`frontend/`（Vue 3 + TS + Vite 5 + Vue Router 4 + Pinia 2 + Element Plus 2 + Axios）。
+- 已有：`api/request.ts`（拦截器：自动带 `Authorization: Bearer`、统一解包 `data`、40101 清 token 跳登录、错误 ElMessage 提示）；`stores/user.ts`；`router/index.ts`（路由与登录守卫已配好，占位页已建好，后续替换为真实页面，**path 与 name 不变**：dashboard / projects / knowledge / snippets / bugs / search / ai / growth / settings）；`layouts/MainLayout.vue`（侧栏 212px + 顶栏 56px + 顶栏用户下拉）；登录/注册/设置页已可用。
+- 约定：接口函数写在各自 `api/<module>.ts` 中，返回已解包的数据并带 TS 类型；所有接口走 `/api` 前缀（Vite 代理到 8080）；本地 token 键名 `devos_token`。
+- 视觉规范（界面原型文档 9.2）：主色 #2B5797，辅助 #EAF1FB / #F5F7FA，成功 #2E7D4F，警示 #C07000，危险 #B4483F；字体 Microsoft YaHei / Segoe UI；卡片圆角 10px、按钮 7px；状态用胶囊标签且不只依赖颜色；列表覆盖加载中/有数据/空/出错四态；删除一律二次确认；筛选条件写入 URL。
+
+### 2.3 启动方式
+
+见 [setup.md](setup.md) 第 4 节（数据库 `devos` 已建好 19 张表；后端 8080、前端 5173；`JWT_SECRET` 每次启动前 export）。
+
+## 3. 队友 B 任务书：M3 / M4 / M5（全栈）
+
+分支：`feature/knowledge-assets`（从 `dev` 切出）。依赖：公共基座与 `MemoryIndexService` 已就绪。
+
+### 3.1 后端交付清单
+
+| 模块 | 接口 | 说明 |
+| --- | --- | --- |
+| M3 知识库 | API-16 GET `/api/knowledge`（categoryId/tagId/projectId/status/keyword 筛选 + 分页） | 列表需带标签与分类简明信息（按需） |
+| | API-17 POST `/api/knowledge` | 标题 ≤120 字、正文非空（空正文 40001）；`summary` 自动截取正文前 300 字；默认 `status=1`（AI 保存的草稿走 sourceType=2/status=0）；`sourceType` 支持 1 手工 / 3 Bug 转化（sourceId=bugId） |
+| | API-18 PUT `/api/knowledge/{id}` | 含状态切换（0/1/2）、乐观锁 version 冲突 40901 |
+| | API-40 GET `/api/knowledge/{id}` | 返回 DTO 字段见 api.md 第 3 节：category(id,name)、tags[]、projects[]、status、sourceType、sourceId、viewCount 等；`id+userId` 查询，无权 40301；浏览时可累加 viewCount（可选） |
+| | API-19 GET `/api/categories` | 分类树（含条目数）；最多三层 |
+| | API-20 POST `/api/knowledge/{id}/tags` | 维护条目标签（body 传 tagIds 全量替换；标签须属于当前用户；不存在可自动创建由你定，需已在 api.md 注明） |
+| | API-21 POST `/api/knowledge/{id}/link` | 关联项目/代码/Bug：写 `memory_link`（src=知识，dst=目标，relation=related/belong/solve/cite 按入参）；目标必须存在且归属当前用户，否则 40301 |
+| | 补充 G-02 DELETE `/api/knowledge/{id}` | 逻辑删除（deleted=1），同时 `MemoryIndexService.delete`、清理 knowledge_tag / memory_link（或标记） |
+| | 补充 G-07 POST/PUT/DELETE `/api/categories`、`/api/categories/{id}` | 分类维护；删除分类时把条目的 category_id 置空 |
+| | 补充 G-08 GET `/api/tags`、POST `/api/tags`、DELETE `/api/tags/{id}` | 标签库；删除只解除 knowledge_tag / snippet_tag 关联，不删正文（FK 级联已保证） |
+| M4 代码库 | API-22 GET `/api/snippets`（language/tagId/keyword 筛选 + 分页） | 关键词覆盖标题、说明、正文 |
+| | API-23 POST `/api/snippets` | 代码正文非空且 ≤200000 字符；language 受控词表 java/sql/js/ts/vue/shell/text（非法 40001）；可选 projectId 校验归属 |
+| | API-24 POST `/api/snippets/{id}/copy` | `copy_count+1` 并返回 `{code, content, copyCount}`（返回内容以便粘贴） |
+| | API-42 GET `/api/snippets/{id}` | 详情（含 tags[]、projectName、copyCount）；`id+userId` |
+| | 补充 G-03 PUT/DELETE `/api/snippets/{id}` | 编辑与逻辑删除（同步索引与标签） |
+| | 标签 | 保存时可带 tagIds 写 snippet_tag；筛选用交集（language + tag） |
+| M5 Bug 实验室 | API-25 GET `/api/bugs`（projectId/status/keyword 筛选 + 分页） | |
+| | API-26 POST `/api/bugs` | 登记：标题必填、环境/错误信息/复现步骤可选（缺复现步骤给温和提示但允许）；status 默认 0；可选 projectId 校验归属；写入后 `MemoryIndexService.upsert`（标题+错误信息+环境）与相似预处理 |
+| | API-27 POST `/api/bugs/{id}/solution` | upsert `bug_solution`（cause/solution/refUrl/verified）；提交后状态置 2（已解决）并写 `resolved_at`；1:1（uk_bug_solution_bug）；状态单向 0→1→2→3，非法流转 40901 |
+| | API-28 GET `/api/bugs/{id}/similar` | 用标题+错误信息全文检索 `memory_item`（`MATCH(search_text) AGAINST(? IN BOOLEAN MODE)`，obj_type=4，排除自身，限 5 条）；无匹配返回空数组 |
+| | API-41 GET `/api/bugs/{id}` | 详情：solution 未提交时为 null；`id+userId` |
+| | 补充 G-04 PUT/DELETE `/api/bugs/{id}` | 编辑与逻辑删除（同步索引/级联） |
+| | 转知识 | 不新增接口：前端用 API-17 提交 `sourceType=3, sourceId=bugId`（草稿态 status=0） |
+
+### 3.2 前端交付清单
+
+- `views/knowledge/`：列表（分类树侧栏 + 标签筛选 + 关键词 + 分页）与详情页 `/knowledge/{id}`（三栏：分类树 / Markdown 正文（可用简单渲染或引入 `marked` + 白名单处理）/ 右侧标签、关联项目、状态操作）；支持新建/编辑/删除（二次确认）、标签管理、关联项目。
+- `views/snippet/`：左右布局（左侧列表按语言筛选分组，右侧等宽字体代码预览，右上角复制按钮调用 API-24 并提示“已复制”）+ 新建/编辑/删除、关联项目与标签。
+- `views/bug/`：列表（按项目、状态筛选）+ 详情 `/bugs/{id}`（现象—排查—原因—方案四段 + 右侧状态面板 + 相似问题列表 + “转为知识条目”按钮走 API-17）。
+- `api/knowledge.ts`、`api/snippet.ts`、`api/bug.ts` 及对应 TS 类型。
+
+### 3.3 验收与测试（AC-03 / AC-04 / AC-05）
+
+- 单元/接口测试至少覆盖：标题超 120 拒绝、空正文拒绝、代码超 20 万字符拒绝、标签删除后正文仍在、跨用户读/改/删/关联均 40301、`/knowledge/{id}` 未登录 401、无权限 40301、Bug 解决后 status=2 且 resolved_at 非空、相似问题返回 ≤5。
+- 前端 `npm run build` 通过；提交前在本机与登录态下点通主要路径（可用队友自测的 dev 账号，不要提交测试账号）。
+- 完成后按交接包第 13 节格式提交汇报，并更新 `docs/api.md`（若有新增/变更字段）。
+
+## 4. 队友 C 任务书：前端体验与智能页面
+
+分支：`feature/frontend-ai`（从 `dev` 切出）。后端依赖（队长交付）：M2 API-07/11 等（P2）；M6 API-29～31（P4）；M7 API-32～34、43～46（P5）；M8 API-35～38、47、48（P6）。接口契约以 `docs/api.md` 为准，可按契约先写页面与类型，接口连通后联调。
+
+### 4.1 优先做（不依赖后端就绪）
+
+- `components/`：`MarkdownPreview.vue`（渲染知识/日志 Markdown，前端白名单过滤脚本与危险属性）、`TagSelector.vue`、`EmptyState.vue`（统一空态：插画/图标 + 文案 + 主按钮）、`Pagination.vue`（封装 Element Plus 分页，沿用 page/size 约定）。
+- `api/sse.ts`：基于 `fetch` + `ReadableStream` 的 SSE 解析工具（POST、带 Bearer、支持 AbortController 停止生成、解析 event/data 行）。
+- 样式走查：核对卡片圆角、色板、状态胶囊、列表四态与 `layouts/MainLayout.vue` 细节（布局大改先与队长同步）。
+
+### 4.2 页面交付
+
+| 页面 | 路由 | 接口 | 要点 |
+| --- | --- | --- | --- |
+| 全局检索 | `/search?q=` | API-29 | 搜索框（支持 `-排除词`）、类型多选（全部/项目/知识/代码/Bug）、按类型分组展示命中条数与相关度、高亮关键词片段、顶部命中数与耗时、空结果提示并提供“新建知识”入口；筛选状态写入 URL |
+| AI 助手 | `/ai` | API-32、33、34、43～46 | 左侧会话列表（分页、按最近消息倒序、重命名、删除二次确认）；右侧对话区（SSE 增量渲染、停止生成、引用来源编号与正文上标对应、点击按 route 跳转 `/knowledge/{id}` `/bugs/{id}` `/snippets/{id}` 或 `/projects`）；输入框 Enter 发送 / Shift+Enter 换行，生成中禁用；保存为知识：弹窗可编辑标题/分类/正文 → API-34；错误气泡含错误码与“重试”并保留原问题；未检索到资料时的“资料不足”提示；AI 未启用时输入框置灰提示 |
+| 工作台 | `/dashboard` | API-35 | 四张统计卡片（进行中项目/待办任务/知识条目/已解决 Bug，点击带筛选跳对应列表）、最近活动（10 条，点击跳详情）、学习目标进度条、待办任务（按优先级，支持点击流转）、常用片段 Top3（点击复制）；新用户空状态引导“创建第一个项目” |
+| 个人成长 | `/growth` | API-36、37、47、48、38 | 学习目标列表（进度条、截止日期、新建/编辑/放弃）、近 6 个月投入柱状图（不引入图表库，用 CSS 或内联 SVG 实现，悬停显示明细）、学习记录流水（新增：内容/日期/耗时/可关联目标；删除二次确认）、导出个人资料包按钮（下载 JSON，文件名含账号与时间） |
+
+### 4.3 验收与测试
+
+- 以上页面在登录态下走通；`npm run build` 通过；AI 页面在 Mock 模式下验证正常回答、无资料“资料不足”、错误重试三条路径（后端 Mock 由队长提供，含 `#mock-timeout` 触发 50301）。
+- 不得用静态假数据冒充接口结果（接口未就绪时可显示骨架屏/空态，联调后必须走真实接口）。
+
+## 5. 协作规则
+
+- 分支：`main`（稳定交付）、`dev`（集成）、`feature/knowledge-assets`（B）、`feature/frontend-ai`（C）、`feature/core-*`（队长）。功能分支合入 `dev`，集成验证后由队长合入 `main`；每周至少一次联调演示。
+- 提交信息：`feat|fix|docs|refactor|test(scope): 简述`，例：`feat(knowledge): 知识条目 CRUD 与标签关联`。
+- 接口或数据库结构变更：先改 `docs/api.md`（字段/接口/错误码）→ 通知对方 → 再写代码；数据库保持 19 表不改表名/列名（如确需新增列先找队长评估并同步 database.md）。
+- 不提交 `.env`、密钥、数据库密码；日志不得打印密码/token；不写跨用户数据；不改他人目录文件。
+- 遇到阻塞先查 `docs/api.md` 与 `docs/database.md`，仍不明确找队长确认，不自行猜测改契约。
+- 阶段汇报格式（交接包第 13 节）：目标完成情况（对应 FR/AC）→ 新增/修改文件清单 → 数据库变更 → API 变更 → 本地运行命令与环境变量 → 自动化/手工测试结果（通过/失败/未测）→ 已知问题与风险 → 下一步。
+
+## 6. 可直接复制给队友的启动提示词
+
+### 给队友 B
+
+```text
+你用 DevOS 仓库（D:\summer\JAVAcode\DevOs）的 dev 分支切出 feature/knowledge-assets，负责 M3 技术知识库、M4 代码资产库、M5 Bug 经验实验室的全栈开发（后端 module/knowledge、module/snippet、module/bug 与对应前端 views/knowledge、views/snippet、views/bug）。
+先读：docs/team-assignment.md 第 2 节（现成基座）、第 3 节（你的任务书）、docs/api.md（接口契约与 DTO）、docs/database.md（表与字典）、DevOS-04-界面原型文档.docx 第 5、6 章。
+约束：只改你目录内的文件；归属校验在 Service 层做（UserContext.requireUserId() + user_id 条件，查不到 40301）；保存/删除后调用 MemoryIndexService.upsert/delete；ID 字符串化、时间格式化沿用现有基座。
+每完成一个模块先自测（mvn test + 接口冒烟 + npm run build），再按交接包第 13 节格式汇报，不要一次性把三个模块全写完才测。
+```
+
+### 给队友 C
+
+```text
+你用 DevOS 仓库（D:\summer\JAVAcode\DevOs）的 dev 分支切出 feature/frontend-ai，负责前端公共组件与 /search、/ai、/dashboard、/growth 四个页面（及 api/search.ts、api/ai.ts、api/dashboard.ts、api/goal.ts）。后端接口由队长提供，契约以 docs/api.md 为准。
+先读：docs/team-assignment.md 第 2.2 节（现成基座与约定）、第 4 节（你的任务书）、docs/api.md（接口与 DTO）、DevOS-04-界面原型文档.docx 第 3、7、8、9 章。
+约束：只改你目录内的文件；布局/路由/request.ts 大改先与队长同步；不得用静态假数据冒充真实接口；AI 流式用 fetch + ReadableStream 自行解析 SSE，支持停止生成；页面覆盖加载/有数据/空/出错四态。
+先做不依赖后端的公共组件与搜索页，接口就绪后逐页联调，每个页面完成后 npm run build 并按交接包第 13 节格式汇报。
+```

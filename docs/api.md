@@ -1,6 +1,6 @@
 # DevOS API 草案
 
-来源：`DevOS-02-设计文档 V1.0（2026-12-23 修订）`第 3 章表 3-3 / 表 3-4、`DevOS-04-界面原型文档`表 1-2。状态：**草案**（P0 输出，编码前确认）。
+来源：`DevOS-02-设计文档 V1.0（2026-12-23 修订）`第 3 章表 3-3 / 表 3-4、`DevOS-04-界面原型文档`表 1-2。状态：**已确认（2026-12-24）**，Q1～Q10 按建议默认执行；P1 已实现 API-01～06、G-01、G-09。
 
 ## 1. 通用约定
 
@@ -45,6 +45,14 @@
 - 状态流转：事务内 `SELECT ... FOR UPDATE` 后判断；非法流转 `40901`。
 - 限流：AI 问答与全局检索按用户 20 次/分钟，超限 `42901`（Redis 不可用时单机计数）。
 - 写接口可选请求头 `Idempotency-Key`（3 分钟内重复请求返回首次结果；未携带则退化为唯一索引 + 乐观锁）。
+
+### 1.4 实现补充约定（P1 落地）
+
+- 业务错误统一返回 HTTP 200，业务结果由响应体 `code` 表达；仅 Spring Security 过滤器链的认证/授权失败返回 HTTP 401 / 403（响应体仍是统一结构，code 为 40101 / 40301）。前端拦截器同时判断 `code === 40101` 与 HTTP 401。
+- 每个响应带 `X-Trace-Id` 响应头，与响应体 `traceId` 一致；`timestamp` 为 UTC+8 `yyyy-MM-dd HH:mm:ss`。
+- P1 已实现：`POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`、`GET/PUT /api/user/profile`、`PUT /api/user/password`、`GET/PUT /api/user/settings`、`GET /api/health`。
+- 注册成功返回 UserProfile；登录返回 `{token, expiresIn（秒，7200）, user}`；登录连续失败 5 次锁定 60 秒（内存计数，返回 42901）；登录失败统一 40101“账号或密码错误”。
+- 请求校验失败 40001（返回首个字段错误文案）；重复用户名/邮箱 40901。
 
 ## 2. 接口清单（API-01～API-48 + 健康检查）
 
@@ -140,7 +148,7 @@
 | 编号 | 方法 | 路径 | 说明 | 需求 |
 | --- | --- | --- | --- | --- |
 | API-39 | GET | `/api/admin/stats` | 管理员查看运行统计（ADMIN） | FR-1.4 / AC-09 |
-| （补充 G-01） | GET | `/api/health` | 健康检查，data `code=0` 表示正常（设计文档 5.2 要求） | AC-09 |
+| G-01（已确认 / 已实现） | GET | `/api/health` | 健康检查：`code=0`，data `{service, status:"UP", db:"UP"}`；数据库不可用返回 50301 | AC-09 |
 
 ## 3. 新增接口 DTO 与规则（设计文档表 3-4）
 
@@ -172,7 +180,7 @@
 
 ## 5. 附录 A：补充接口建议（需求有、48 条清单未列；**实施建议 / 待确认**）
 
-不擅自扩大范围；以下为对照 FR 清单发现的缺口，确认后补充实现并同步本节。
+不擅自扩大范围；以下为对照 FR 清单发现的缺口。**2026-12-24 确认：G-01、G-09 已实现；G-02～G-08、G-10、G-11 纳入后续阶段按模块归属实现；G-12 暂不实现（头像先填 URL）。**
 
 | 编号 | 方法 | 建议路径 | 依据需求 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -184,7 +192,7 @@
 | G-06 | POST / PUT / DELETE | `/api/projects/{id}/events`、`/api/projects/{id}/events/{eventId}` | FR-2.4 | 开发日志新增/编辑/删除（Q3：与 DB 文档“追加写”冲突） |
 | G-07 | POST/PUT/DELETE | `/api/categories`、`/api/categories/{id}` | FR-3.2 | 分类维护（API-19 仅查询） |
 | G-08 | GET / POST / DELETE | `/api/tags`、`/api/tags/{id}` | FR-3.2 / FR-4.2 | 标签库查询/新建/删除（删除只解除关联） |
-| G-09 | GET / PUT | `/api/user/settings` | FR-1.2 | 用户偏好（user_setting）读写（Q6） |
+| G-09（已实现） | GET / PUT | `/api/user/settings` | FR-1.2 | 用户偏好（user_setting）读写；PUT 支持部分字段，非法值 40001 |
 | G-10 | POST | `/api/admin/index/rebuild` | FR-6.4 | 管理员重建 memory_item 索引（ADMIN） |
 | G-11 | GET | `/api/links?srcType=&srcId=` | FR-6.2 / 界面原型 | 查询某资源的关联列表（项目/知识详情页展示） |
 | G-12 | POST | `/api/files/avatar` | FR-1.2 | 头像上传（仅图片 ≤2MB；Q9 建议暂不做，先填 URL） |
