@@ -43,6 +43,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '项目' }
       },
       {
+        path: 'projects/:id',
+        name: 'project-detail',
+        component: () => import('@/views/project/ProjectDetailView.vue'),
+        meta: { title: '项目详情' }
+      },
+      {
         path: 'knowledge',
         name: 'knowledge',
         component: () => import('@/views/knowledge/KnowledgeView.vue'),
