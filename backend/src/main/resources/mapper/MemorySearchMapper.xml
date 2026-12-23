@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.devos.module.memory.mapper.MemorySearchMapper">
+
+    <resultMap id="searchRowMap" type="com.devos.module.memory.mapper.MemorySearchRow">
+        <result column="obj_type" property="objType"/>
+        <result column="obj_id" property="objId"/>
+        <result column="title" property="title"/>
+        <result column="summary" property="summary"/>
+        <result column="keywords" property="keywords"/>
+        <result column="search_text" property="searchText"/>
+        <result column="score" property="score"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 可见性校验：源记录必须存在、归属当前用户且未删除；知识草稿永不参与检索，归档需显式包含 -->
+    <sql id="visibility">
+        <choose>
+            <when test="objType == 1">
+                AND EXISTS (SELECT 1 FROM project p WHERE p.id = m.obj_id AND p.user_id = m.user_id AND p.deleted = 0)
+            </when>
+            <when test="objType == 2">
+                AND EXISTS (SELECT 1 FROM knowledge_item k WHERE k.id = m.obj_id AND k.user_id = m.user_id AND k.deleted = 0
+                    <choose>
+                        <when test="includeArchived"> AND k.status IN (1, 2)</when>
+                        <otherwise> AND k.status = 1</otherwise>
+                    </choose>
+                )
+            </when>
+            <when test="objType == 3">
+                AND EXISTS (SELECT 1 FROM code_snippet s WHERE s.id = m.obj_id AND s.user_id = m.user_id AND s.deleted = 0)
+            </when>
+            <when test="objType == 4">
+                AND EXISTS (SELECT 1 FROM bug_record b WHERE b.id = m.obj_id AND b.user_id = m.user_id AND b.deleted = 0)
+            </when>
+        </choose>
+    </sql>
+
+    <select id="searchByType" resultMap="searchRowMap">
+        SELECT m.obj_type, m.obj_id, m.title, m.summary, m.keywords, m.search_text, m.updated_at,
+        <choose>
+            <when test="booleanExpr != null">
+                (MATCH(m.search_text) AGAINST(#{booleanExpr} IN BOOLEAN MODE)
+                 * (CASE WHEN m.title LIKE #{likePattern} THEN 3 WHEN m.keywords LIKE #{likePattern} THEN 2 ELSE 1 END)) AS score
+            </when>
+            <otherwise>
+                (CASE WHEN m.title LIKE #{likePattern} THEN 3 WHEN m.keywords LIKE #{likePattern} THEN 2 ELSE 1 END) AS score
+            </otherwise>
+        </choose>
+        FROM memory_item m
+        WHERE m.user_id = #{userId}
+          AND m.obj_type = #{objType}
+        <choose>
+            <when test="booleanExpr != null">
+                AND MATCH(m.search_text) AGAINST(#{booleanExpr} IN BOOLEAN MODE)
+            </when>
+            <otherwise>
+                AND m.search_text LIKE #{likePattern}
+            </otherwise>
+        </choose>
+        <include refid="visibility"/>
+        ORDER BY score DESC, m.updated_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByType" resultType="long">
+        SELECT COUNT(*)
+        FROM memory_item m
+        WHERE m.user_id = #{userId}
+          AND m.obj_type = #{objType}
+        <choose>
+            <when test="booleanExpr != null">
+                AND MATCH(m.search_text) AGAINST(#{booleanExpr} IN BOOLEAN MODE)
+            </when>
+            <otherwise>
+                AND m.search_text LIKE #{likePattern}
+            </otherwise>
+        </choose>
+        <include refid="visibility"/>
+    </select>
+
+</mapper>
