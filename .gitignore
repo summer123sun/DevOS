@@ -1,0 +1,28 @@
+# 构建产物
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# 本地环境与密钥（不得提交）
+.env
+.env.*
+!.env.example
+backend/.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# 日志与系统文件
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# 本地临时文件
+.tmp_extract/
+.rev-work/
+docs_design_extract.txt
+*.tmp

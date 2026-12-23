@@ -1,0 +1,91 @@
+# 分阶段实施计划
+
+原则：按阶段实施，每阶段先说明目标、涉及文件、数据库变化、接口变化与验证方式，编码→跑测试→修复→汇报，再进入下一阶段。不一次性生成整个系统。
+
+## 1. 阶段总览
+
+| 阶段 | 范围 | 里程碑产物 | 验收对应 |
+| --- | --- | --- | --- |
+| P0 方案与仓库（已完成） | 文档基线、ER/表结构、`schema.sql`、API 草案、方案文档 | Git 仓库 + 19 表已建 + docs | — |
+| P1 基础与认证 | M1 账户与认证 + 前后端工程骨架 | 可启动前后端；注册/登录/资料/改密/偏好；`/api/health`；双账号隔离基座 | AC-01、AC-09（部分） |
+| P2 项目管理 | M2 项目、任务、开发日志 | 项目 CRUD/归档/软删、概览计数、任务状态机、日志 | AC-02 |
+| P3 知识资产 | M3 知识库、M4 代码资产、M5 Bug 实验室（含 M6 索引写入） | 三类资料 CRUD/关联/标签/分类、Bug 解决方案与转知识、保存后写 memory_item | AC-03、AC-04、AC-05 |
+| P4 记忆引擎 | M6 统一索引维护、关联、全局搜索 | `/api/search` 分组检索 + 高亮、关联维护、索引重建命令 | AC-06 |
+| P5 AI 助手 | M7 会话、问答（SSE）、总结、保存 | `AiService` + `MockAiService`、会话管理、引用来源、确认后保存 | AC-07 |
+| P6 工作台与成长 | M8 工作台、学习目标/记录、导出 + 管理统计 | `/api/dashboard`、`/api/goals`、`/api/learning-records`、`/api/export`、`/api/admin/stats` | AC-08 |
+| P7 集成与交付 | 端到端联调、双账号越权测试、异常/降级测试、部署文件、演示数据、README | 验收记录（AC-01～AC-09）、docker compose/nginx、可复现启动说明 | 全部 |
+
+## 2. 各阶段详情
+
+### P0 方案与仓库（已完成）
+
+- 目标：读文档、建仓库、出 ER/表结构、SQL 与 API 草案。
+- 产物：`database/schema.sql`（已在 MySQL 8.0.44 实跑，19 表 + ngram 全文索引通过）、`database/seed.sql`（占位）、`docs/{architecture,database,api,plan,setup}.md`、`.env.example`、`.gitignore`、`README.md`。
+- 验证：`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='devos'` = 19。
+
+### P1 基础与认证（M1）
+
+- 目标：后端可启动并连上 `devos` 库；实现注册、登录、登出、个人资料查询/修改、修改密码、偏好设置、`/api/health`；前端可登录进入后台布局壳。
+- 涉及文件（计划）：`backend/pom.xml`、`application.yml`、`common/*`、`config/*`、`security/*`、`module/account/**`、`resources/mapper/*`；`frontend/` 初始化（`package.json`、`vite.config.ts`、`router`、`stores/user.ts`、`api/request.ts`、`views/account/LoginView.vue`、`RegisterView.vue`、`layouts/*`）。
+- 数据库：无结构变化；`user`、`user_setting` 开始写入。
+- 接口：API-01～06 + 补充 G-09（偏好，待确认）+ G-01（health，待确认）。
+- 验证：Maven 单元测试（JwtUtil、密码校验、注册重名校验）；curl 冒烟：注册→登录→带 token 调 profile→无 token 401→改密后旧密码失效；前端 `npm run build` 通过并浏览器实拍登录页。
+
+### P2 项目管理（M2）
+
+- 目标：项目列表/创建/编辑/归档/软删、项目概览（知识/代码/Bug/未完成任务计数 + 最近活动）、任务增改删与状态流转、开发日志增改删（待确认 Q3）。
+- 数据库：`project`、`project_task`、`project_event`、`memory_item`（项目索引）。
+- 接口：API-07～15 + 补充 G-05/G-06。
+- 验证：状态机非法流转 40901；乐观锁冲突 40901；第二账号访问 A 的项目返回 40301；概览计数与库中数据一致。
+
+### P3 知识资产（M3 + M4 + M5）
+
+- 目标：知识条目 CRUD、分类树、标签、项目关联（knowledge_relation→memory_link）；代码片段 CRUD、复制计数、按语言/标签筛选；Bug 登记/详情/原因方案/相似问题/转知识草稿；保存后写入 `memory_item`。
+- 数据库：`knowledge_item`、`knowledge_category`、`tag`、`knowledge_tag`、`code_snippet`、`snippet_tag`、`bug_record`、`bug_solution`、`memory_item`、`memory_link`。
+- 接口：API-16～28、API-40、API-41、API-42 + 补充 G-02/G-03/G-04/G-07/G-11/G-12/G-13。
+- 验证：知识标题 > 120 拒绝、空正文拒绝；代码 > 20 万字符拒绝；标签删除后正文保留；Bug→知识草稿 source_type=3；跨用户关联返回 40301。
+
+### P4 记忆引擎与全局搜索（M6）
+
+- 目标：全局搜索按类型分组、加权排序（标题 3/标签 2/正文 1）、高亮片段；关联列表与解除；索引重建（管理命令/接口，待确认 G-10）；索引失败补偿。
+- 接口：API-29～31、API-30/31 + 补充 G-08/G-10。
+- 验证：四类资料各建一条，同关键词命中类型与排序正确；删除一条后搜索消失；第二账号搜索不到 A 的数据；清空 `memory_item` 后重建，条目数与业务表一致。
+
+### P5 AI 助手（M7）
+
+- 目标：`AiService` 接口 + `MockAiService`（默认，`AI_PROVIDER=mock`）；API-32 SSE 流式问答（首问自动建会话并返回 conversationId）；会话列表/详情/重命名/删除；API-33 总结；API-34 保存为知识草稿（source_type=2）；资料不足直接返回、不调用模型；限流 20 次/分钟。
+- 接口：API-32、33、34、43～46。
+- 验证：提问命中已保存资料且 references 含 sourceType/sourceId/title/route；无资料返回“资料不足”；Mock 可模拟 50301 与 42901；另一账号访问会话返回 40301；未确认不落 `knowledge_item`。
+
+### P6 工作台与成长（M8）
+
+- 目标：`/api/dashboard` 一次聚合（进行中项目、待办任务、知识条目、已解决 Bug、最近活动、目标进度、常用片段）；学习目标查询/新增更新；学习记录新增/删除（goalId 校验归属、累加/回算 progress）；JSON 导出（不含 password_hash，文件名含账号与时间）；`/api/admin/stats`。
+- 接口：API-35～38、API-47、API-48、API-39。
+- 验证：统计与真实数据一致；第二账号导出内容不含 A 的数据；导出的 JSON 不含敏感字段；删除学习记录后累计时长减少。
+
+### P7 集成测试与交付
+
+- 目标：按 AC-01～AC-09 执行验收并留证（接口响应/截图）；补 `deploy/`（Docker Compose + Nginx）与 `docs/setup.md` 最终启动命令；`seed.sql` 演示数据；README 收口。
+- 验证：双账号交叉访问矩阵；AI 正常/无资料/不可用三态；`mvn clean package` + `npm run build` 成功；按文档从零启动冒烟。
+
+## 3. 待确认事项（影响实现方向的请优先回复）
+
+| 编号 | 事项 | 文档冲突 / 风险 | 建议默认 |
+| --- | --- | --- | --- |
+| Q1 | `uk_project_user_name(user_id, name, deleted)` 在 `deleted` 为 TINYINT 时，同一用户第二次软删同名项目会唯一键冲突 | 设计文档索引与软删策略冲突 | 软删时把 `name` 改写为 `原名#del#{id}` 再置 `deleted=1`，不删索引不改表 |
+| Q2 | 需求有但 48 条接口未覆盖的补充接口（见 api.md 附录 A） | 接口清单缺口 | 同意按附录 A 补充并回写 api.md |
+| Q3 | FR-2.4 要求开发日志可编辑删除；DB 文档写“日志为追加写，不提供修改接口” | 需求 vs 数据库文档冲突 | 以需求为准，支持编辑/删除；删除为软删或追加撤销记录由你定 |
+| Q4 | `learning_goal` 没有完成时间字段，需求表 5-1 说“完成时写入完成时间” | 字段缺失 | 用 `status=1` + `updated_at` 近似，不新增列（保持 19 表列不变） |
+| Q5 | FR-4.2 提“片段可设置分类”，DB 无分类字段；“未收录语言归入 Other”，枚举里只有 `text` | 字段/枚举缺口 | 不新增分类字段（分类用语言+标签替代）；枚举保留文档原值 |
+| Q6 | `user_setting` 偏好设置无对应接口（FR-1.2 提到界面偏好） | 接口清单缺口 | 新增 GET/PUT `/api/user/settings`（G-09） |
+| Q7 | 知识标题长度：需求 FR-3.1 写 ≤120 字，DB `title` 为 VARCHAR(200) | 校验口径 | 应用层按 120 校验（DB 长度仅作上限） |
+| Q8 | 管理员账号来源（API-39 需要 ADMIN；本期不提供自助提权） | 流程空白 | M1 完成后由 `seed.sql` 写入 1 个管理员 + 2 个演示账号 |
+| Q9 | 头像上传无对应接口，仅 `avatar_url` 字段 | 接口缺口 | P1 先支持填写 URL；如需上传再加 `POST /api/files/avatar`（暂不做） |
+| Q10 | Mock 模式如何覆盖 AC-07 的“无资料/不可用”两种场景 | 验证方式 | `MockAiService` 内置：检索 0 条→“资料不足”；问题含 `#mock-timeout`→50301；便于测试降级 |
+
+## 4. 已知风险
+
+- MySQL 全文检索中文依赖 ngram（已确认 `ngram_token_size=2`）；单字检索不支持，需在前端提示至少输入 2 个字符。
+- 软删除与唯一索引、外键 `ON DELETE SET NULL` 的组合需在实现时以 Service 层逻辑为主（项目/分类删除的“置空”在实际业务中通过软删或显式 UPDATE 实现）。
+- 本机无真实模型 Key，M7 仅 Mock 验证；真实模型接入留到后续（`AI_PROVIDER=openai-compatible`）。
+- Maven 未进 PATH，执行前需临时加入。

@@ -1,0 +1,198 @@
+# DevOS API 草案
+
+来源：`DevOS-02-设计文档 V1.0（2026-12-23 修订）`第 3 章表 3-3 / 表 3-4、`DevOS-04-界面原型文档`表 1-2。状态：**草案**（P0 输出，编码前确认）。
+
+## 1. 通用约定
+
+- 基础路径：`/api`（版本前缀 `/api/v1` 预留，本期直接用 `/api`）。
+- 请求/响应：`application/json; charset=utf-8`；ID 为 19 位雪花 ID，JSON 中**以字符串传输**。
+- 字段命名：接口 DTO 一律 camelCase；数据库 snake_case 映射。时间：`yyyy-MM-dd HH:mm:ss`（UTC+8）；日期：`yyyy-MM-dd`。
+- 鉴权：除 `POST /api/auth/register`、`POST /api/auth/login`、`GET /api/health` 外均需 `Authorization: Bearer <token>`（JWT HS256，2 小时，不自动续期）。
+- 归属校验：服务端从 JWT 取 `userId`，不信任前端传入的 userId；按“主键 + user_id”查询，查不到返回 `40301`（不区分不存在与无权）。`/api/admin/**` 需 `role=1`（ADMIN）。
+
+### 1.1 统一响应结构
+
+```json
+{
+  "code": 0,
+  "message": "成功",
+  "data": {},
+  "traceId": "a1b2c3d4",
+  "timestamp": "2026-12-23 21:30:00"
+}
+```
+
+分页 `data`：`{ "records": [], "total": 0, "page": 1, "size": 10 }`；查询参数 `page`（从 1 起）、`size`（默认 10，上限 100）、`sort`（形如 `createdAt,desc`，服务端字段白名单校验）。
+
+### 1.2 业务状态码
+
+| code | 含义 | 前端处理 |
+| --- | --- | --- |
+| 0 | 成功 | 按 data 渲染 |
+| 40001 | 参数校验失败 | 定位到表单项 |
+| 40101 | 未登录或凭证过期 | 清本地 token，跳转登录并带 `?redirect=` |
+| 40301 | 无权访问该资源 | 提示“资源不存在或无权访问” |
+| 40401 | 资源不存在 | 返回列表页 |
+| 40901 | 状态冲突（非法流转 / 并发修改 / 重名） | 提示刷新后重试 |
+| 42901 | 请求过于频繁 | 提示稍后再试 |
+| 50001 | 服务内部错误 | 兜底提示 + traceId |
+| 50301 | 外部依赖不可用（AI 超时 / 未配置） | 降级说明 |
+
+### 1.3 并发与幂等
+
+- 创建类：唯一索引兜底（`uk_project_user_name`、`uk_tag_user_name`），冲突转 `40901`。
+- 更新类：`version` 乐观锁，影响行数 0 → `40901`。
+- 状态流转：事务内 `SELECT ... FOR UPDATE` 后判断；非法流转 `40901`。
+- 限流：AI 问答与全局检索按用户 20 次/分钟，超限 `42901`（Redis 不可用时单机计数）。
+- 写接口可选请求头 `Idempotency-Key`（3 分钟内重复请求返回首次结果；未携带则退化为唯一索引 + 乐观锁）。
+
+## 2. 接口清单（API-01～API-48 + 健康检查）
+
+### M1 账户与认证
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-01 | POST | `/api/auth/register` | 注册账号（username 4～20 位字母数字下划线、email、password；同步创建默认 user_setting） | FR-1.1 |
+| API-02 | POST | `/api/auth/login` | 登录（账号为用户名或邮箱），签发 JWT；失败统一“账号或密码错误”，连续 5 次失败等 60 秒 | FR-1.1 |
+| API-03 | POST | `/api/auth/logout` | 退出登录（前端清除凭证） | FR-1.1 |
+| API-04 | GET | `/api/user/profile` | 查询当前用户资料（不含 password_hash） | FR-1.2 |
+| API-05 | PUT | `/api/user/profile` | 修改昵称、简介、头像 URL | FR-1.2 |
+| API-06 | PUT | `/api/user/password` | 修改密码（校验原密码） | FR-1.4 |
+
+### M2 项目管理
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-07 | GET | `/api/projects` | 分页查询项目（支持 status、keyword 筛选；默认按 last_active_at 倒序） | FR-2.1 |
+| API-08 | POST | `/api/projects` | 创建项目（名称同用户唯一） | FR-2.1 |
+| API-09 | PUT | `/api/projects/{id}` | 修改项目（含状态流转，乐观锁 version） | FR-2.1 |
+| API-10 | DELETE | `/api/projects/{id}` | 删除项目（软删除；任务/日志逻辑级联；知识/代码/Bug 保留并解除项目关联） | FR-2.1 |
+| API-11 | GET | `/api/projects/{id}/overview` | 项目概览：基本信息 + 关联数量（知识/代码/Bug/未完成任务）+ 最近活动 | FR-2.2 |
+| API-12 | GET | `/api/projects/{id}/tasks` | 查询项目任务（支持 status、priority 筛选） | FR-2.3 |
+| API-13 | POST | `/api/projects/{id}/tasks` | 新增任务 | FR-2.3 |
+| API-14 | PATCH | `/api/tasks/{id}/status` | 流转任务状态，body `{ targetStatus }` | FR-2.3 |
+| API-15 | GET | `/api/projects/{id}/events` | 查询项目开发日志（按 created_at 倒序） | FR-2.4 |
+
+### M3 技术知识库
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-16 | GET | `/api/knowledge` | 分页查询知识条目（categoryId、tagId、projectId、status、keyword 筛选） | FR-3.1 |
+| API-17 | POST | `/api/knowledge` | 新建知识条目（标题≤120 字、正文非空；sourceType=1 手工/3 Bug 转化） | FR-3.1 |
+| API-18 | PUT | `/api/knowledge/{id}` | 修改知识条目（含状态切换） | FR-3.1 |
+| API-19 | GET | `/api/categories` | 查询知识分类树（含各分类条目数） | FR-3.2 |
+| API-20 | POST | `/api/knowledge/{id}/tags` | 维护条目标签（全量替换/增删） | FR-3.2 |
+| API-21 | POST | `/api/knowledge/{id}/link` | 关联项目或代码片段（写 knowledge_relation） | FR-3.3 |
+| API-40 | GET | `/api/knowledge/{id}` | 知识详情（标题、正文、分类、标签、项目关联、状态及时间） | FR-3.1 / FR-3.2 |
+
+### M4 代码资产库
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-22 | GET | `/api/snippets` | 分页查询代码片段（language、tagId、keyword 筛选） | FR-4.1 |
+| API-23 | POST | `/api/snippets` | 保存代码片段（正文≤200000 字符，空正文拒绝） | FR-4.1 |
+| API-24 | POST | `/api/snippets/{id}/copy` | 记录复制次数并返回内容 | FR-4.3 |
+| API-42 | GET | `/api/snippets/{id}` | 代码片段详情（标题、语言、代码正文、说明、项目、标签、copyCount） | FR-4.1 / FR-4.2 |
+
+### M5 Bug 经验实验室
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-25 | GET | `/api/bugs` | 分页查询 Bug 记录（projectId、status、keyword 筛选） | FR-5.1 |
+| API-26 | POST | `/api/bugs` | 登记 Bug | FR-5.1 |
+| API-27 | POST | `/api/bugs/{id}/solution` | 提交原因与解决方案（状态自动置已解决并写 resolved_at；流转状态） | FR-5.2 |
+| API-28 | GET | `/api/bugs/{id}/similar` | 相似历史问题推荐（前 5 条） | FR-5.3 |
+| API-41 | GET | `/api/bugs/{id}` | Bug 详情（现象、环境、错误信息、复现步骤、状态及解决方案；无方案时 solution=null） | FR-5.1 / FR-5.2 |
+
+### M6 开发者记忆引擎
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-29 | GET | `/api/search` | 全局检索（`q` 关键词、`type` 类型过滤、分页；按类型分组，仅当前用户） | FR-6.3 |
+| API-30 | POST | `/api/links` | 新增内容关联（knowledge_relation） | FR-6.2 |
+| API-31 | DELETE | `/api/links/{id}` | 解除内容关联 | FR-6.2 |
+
+### M7 AI 助手
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-32 | POST | `/api/ai/chat` | AI 问答（SSE 流式）。请求可带 `conversationId`；首次不传由服务端创建会话，元数据返回 `conversationId`；结束事件返回 `references[]`（sourceType/sourceId/title/snippet/route） | FR-7.1 |
+| API-33 | POST | `/api/ai/summary` | 资料总结（选择一条或多条知识/项目日志/Bug，仅用所选内容） | FR-7.2 |
+| API-34 | POST | `/api/ai/save` | 保存问答/总结结果为知识条目草稿（source_type=2；用户确认后调用） | FR-7.3 |
+| API-43 | GET | `/api/ai/conversations` | 分页查询当前用户会话列表，按 updated_at 倒序 | FR-7.1 |
+| API-44 | GET | `/api/ai/conversations/{id}` | 查询指定会话及其消息（校验归属） | FR-7.1 |
+| API-45 | PATCH | `/api/ai/conversations/{id}` | 修改会话标题（1～100 字，仅本人） | FR-7.1 |
+| API-46 | DELETE | `/api/ai/conversations/{id}` | 删除会话及其消息（Service 级联清理，仅本人） | FR-7.1 |
+
+### M8 工作台与成长
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-35 | GET | `/api/dashboard` | 工作台概览数据（仅 /dashboard 使用，一次聚合） | FR-8.1 |
+| API-36 | GET | `/api/goals` | 查询学习目标与学习记录（含近 6 个月月度投入统计） | FR-8.2 |
+| API-37 | POST | `/api/goals` | 新增或更新学习目标 | FR-8.2 |
+| API-38 | GET | `/api/export` | 导出个人资料包（JSON，仅当前用户，不含 password_hash 等敏感字段） | FR-8.3 |
+| API-47 | POST | `/api/learning-records` | 新增学习记录（goalId 可空、content、studyDate、durationMinutes） | FR-8.2 |
+| API-48 | DELETE | `/api/learning-records/{id}` | 删除学习记录（仅本人） | FR-8.2 |
+
+### 管理与其他
+
+| 编号 | 方法 | 路径 | 说明 | 需求 |
+| --- | --- | --- | --- | --- |
+| API-39 | GET | `/api/admin/stats` | 管理员查看运行统计（ADMIN） | FR-1.4 / AC-09 |
+| （补充 G-01） | GET | `/api/health` | 健康检查，data `code=0` 表示正常（设计文档 5.2 要求） | AC-09 |
+
+## 3. 新增接口 DTO 与规则（设计文档表 3-4）
+
+| 编号 | 请求参数 / 请求体 | 响应 data 主要字段 | 权限与业务规则 |
+| --- | --- | --- | --- |
+| API-40 | 路径 id | id、title、content、summary、category(id,name)、tags[](id,name,color)、projects[](id,name)、status、sourceType、sourceId、viewCount、createdAt、updatedAt | 登录；主键+userId 查询；无权/不存在 40301 |
+| API-41 | 路径 id | id、title、environment、errorMessage、reproduceStep、status、projectId、projectName、happenedAt、resolvedAt、solution(cause,solution,refUrl,verified)、createdAt、updatedAt | 登录；无方案时 solution 为 null |
+| API-42 | 路径 id | id、title、language、code、description、projectId、projectName、tags[](id,name,color)、copyCount、createdAt、updatedAt | 登录；主键+userId |
+| API-43 | page、size | records[](id、title、model、messageCount、createdAt、updatedAt)、total、page、size | 仅当前用户；按 updated_at 倒序 |
+| API-44 | 路径 id | id、title、model、createdAt、updatedAt、messages[](id、role、content、refs[](sourceType、sourceId、title、snippet、route)、createdAt) | 越权 40301 |
+| API-45 | 路径 id；body `title`（非空 1～100 字） | id、title、updatedAt | 仅本人会话 |
+| API-46 | 路径 id | id（已删除会话 ID） | 仅本人；级联清理 ai_message |
+| API-47 | body：goalId（可空）、content（必填≤500 字）、studyDate（yyyy-MM-dd）、durationMinutes（≥0 整数） | id、goalId、content、studyDate、durationMinutes、createdAt | userId 取自 JWT；goalId 非空时校验目标存在且归属当前用户 |
+| API-48 | 路径 id | id（已删除记录 ID） | 仅本人；无权 40301 |
+
+## 4. 页面 ↔ 接口映射（界面原型文档表 1-2）
+
+| 页面 | 路径 | 主要接口 |
+| --- | --- | --- |
+| 登录页 | `/login` | API-02（注册 API-01） |
+| 工作台 | `/dashboard` | API-35 |
+| 项目列表 | `/projects` | API-07（详情 API-11～15） |
+| 知识详情 | `/knowledge/{id}` | API-40 / API-18 / API-19 / API-20 / API-21 |
+| 代码资产 | `/snippets` | API-22 / API-42 / API-23 / API-24 |
+| Bug 详情 | `/bugs/{id}` | API-41 / API-26 / API-27 / API-28（转知识走 API-17） |
+| 全局检索 | `/search` | API-29 |
+| AI 助手 | `/ai` | API-43～46 / API-32 / API-34 |
+| 个人成长 | `/growth` | API-36 / API-37 / API-47 / API-48 / API-38 |
+
+## 5. 附录 A：补充接口建议（需求有、48 条清单未列；**实施建议 / 待确认**）
+
+不擅自扩大范围；以下为对照 FR 清单发现的缺口，确认后补充实现并同步本节。
+
+| 编号 | 方法 | 建议路径 | 依据需求 | 说明 |
+| --- | --- | --- | --- | --- |
+| G-01 | GET | `/api/health` | 设计 5.2 / AC-09 | 见第 2 节，健康检查 |
+| G-02 | DELETE | `/api/knowledge/{id}` | FR-3.1 | 知识条目软删除（API-18 仅 UPDATE） |
+| G-03 | PUT / DELETE | `/api/snippets/{id}` | FR-4.1 | 代码片段编辑与软删除（非 copy） |
+| G-04 | PUT / DELETE | `/api/bugs/{id}` | FR-5.1 / FR-5.2 | Bug 编辑与软删除 |
+| G-05 | PUT / DELETE | `/api/tasks/{id}` | FR-2.3 | 任务编辑与删除（API-14 仅状态流转） |
+| G-06 | POST / PUT / DELETE | `/api/projects/{id}/events`、`/api/projects/{id}/events/{eventId}` | FR-2.4 | 开发日志新增/编辑/删除（Q3：与 DB 文档“追加写”冲突） |
+| G-07 | POST/PUT/DELETE | `/api/categories`、`/api/categories/{id}` | FR-3.2 | 分类维护（API-19 仅查询） |
+| G-08 | GET / POST / DELETE | `/api/tags`、`/api/tags/{id}` | FR-3.2 / FR-4.2 | 标签库查询/新建/删除（删除只解除关联） |
+| G-09 | GET / PUT | `/api/user/settings` | FR-1.2 | 用户偏好（user_setting）读写（Q6） |
+| G-10 | POST | `/api/admin/index/rebuild` | FR-6.4 | 管理员重建 memory_item 索引（ADMIN） |
+| G-11 | GET | `/api/links?srcType=&srcId=` | FR-6.2 / 界面原型 | 查询某资源的关联列表（项目/知识详情页展示） |
+| G-12 | POST | `/api/files/avatar` | FR-1.2 | 头像上传（仅图片 ≤2MB；Q9 建议暂不做，先填 URL） |
+
+## 6. 附录 B：文档间待确认冲突
+
+1. 交接包示例 `GET/PUT /api/users/me` 与设计文档 `GET/PUT /api/user/profile` 不一致 → 本草案以设计文档修订版为准。
+2. 需求 FR-2.4 要求日志可编辑删除，数据库文档写“追加写，不提供修改接口” → 见 Q3。
+3. 需求 FR-4.2“片段可设置分类”但无分类表/字段 → 见 Q5。
+4. 需求表 5-1“学习目标完成时写入完成时间”但 `learning_goal` 无该列 → 见 Q4。
+5. API-32 在需求中为“流式返回 + 元数据返回 conversationId + 结构化 references”，设计文档修订版补充了 SSE 与 API-43～46 会话管理 → 本草案按修订版实现。
