@@ -21,6 +21,7 @@ import java.util.Set;
 /**
  * M6 内容关联：业务资源关联（knowledge_relation）统一写 memory_link 多态字段。
  * src_type / dst_type：1 项目，2 知识，3 代码，4 Bug。
+ * 知识↔项目关联创建/解除时同步维护 knowledge_item.project_id，保证项目概览 knowledgeCount 与关联列表一致。
  */
 @Service
 public class MemoryLinkService {
@@ -75,6 +76,13 @@ public class MemoryLinkService {
         link.setRelation(relation);
         linkMapper.insert(link);
 
+        // 知识↔项目关联时双写 knowledge_item.project_id（项目概览与知识列表筛选均以 project_id 为准）
+        Long[] kp = knowledgeProjectPair(srcType, request.getSrcId(), dstType, request.getDstId());
+        if (kp != null) {
+            jdbcTemplate.update("UPDATE knowledge_item SET project_id = ? WHERE id = ? AND user_id = ? AND deleted = 0",
+                    kp[1], kp[0], userId);
+        }
+
         Long projectId = srcType == 1 ? request.getSrcId() : (dstType == 1 ? request.getDstId() : null);
         if (projectId != null) {
             addProjectEvent(userId, projectId, "新增内容关联",
@@ -92,6 +100,21 @@ public class MemoryLinkService {
             throw new BizException(ErrorCode.FORBIDDEN);
         }
         linkMapper.deleteById(id);
+        // 解除知识↔项目关联后，若该知识与该项目已无剩余关联，则清空 knowledge_item.project_id
+        Long[] kp = knowledgeProjectPair(link.getSrcType(), link.getSrcId(), link.getDstType(), link.getDstId());
+        if (kp != null) {
+            long remaining = linkMapper.selectCount(Wrappers.<MemoryLink>lambdaQuery()
+                    .eq(MemoryLink::getUserId, userId)
+                    .and(w -> w.eq(MemoryLink::getSrcType, 2).eq(MemoryLink::getSrcId, kp[0])
+                            .eq(MemoryLink::getDstType, 1).eq(MemoryLink::getDstId, kp[1])
+                            .or()
+                            .eq(MemoryLink::getSrcType, 1).eq(MemoryLink::getSrcId, kp[1])
+                            .eq(MemoryLink::getDstType, 2).eq(MemoryLink::getDstId, kp[0])));
+            if (remaining == 0) {
+                jdbcTemplate.update("UPDATE knowledge_item SET project_id = NULL WHERE id = ? AND user_id = ? AND project_id = ? AND deleted = 0",
+                        kp[0], userId, kp[1]);
+            }
+        }
         Long projectId = link.getSrcType() == 1 ? link.getSrcId() : (link.getDstType() == 1 ? link.getDstId() : null);
         if (projectId != null && titleOf(userId, 1, projectId) != null) {
             String srcTitle = titleOf(userId, link.getSrcType(), link.getSrcId());
@@ -140,6 +163,17 @@ public class MemoryLinkService {
             items.add(vo);
         }
         return items;
+    }
+
+    /** 若关联双方为「知识(2) ↔ 项目(1)」，返回 [knowledgeId, projectId]，否则返回 null */
+    private static Long[] knowledgeProjectPair(int srcType, Long srcId, int dstType, Long dstId) {
+        if (srcType == 2 && dstType == 1) {
+            return new Long[]{srcId, dstId};
+        }
+        if (srcType == 1 && dstType == 2) {
+            return new Long[]{dstId, srcId};
+        }
+        return null;
     }
 
     private String titleOf(Long userId, int type, Long id) {
