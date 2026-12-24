@@ -12,7 +12,7 @@
 | Docker | 29.9.3 | 可用（P7 部署阶段再用） |
 | Git | 2.51.0 | 可用 |
 
-数据库连接方式：本机用户环境变量已设置 `DB_PASSWORD`（root 密码），未设置 `DB_USER`；本期本地开发假定 `DB_USER=root`（待确认）。密码仅从环境变量读取，不写入任何提交文件。
+数据库连接方式：本机用户环境变量已设置 `DB_PASSWORD`（root 密码），未设置 `DB_USER`；本期本地开发确认 `DB_USER=root`（已确认，环境变量未设置时默认 root）。密码仅从环境变量读取，不写入任何提交文件。
 
 ## 2. 环境变量
 
@@ -21,7 +21,7 @@
 | 变量 | 说明 | 本地取值 |
 | --- | --- | --- |
 | `DB_URL` | JDBC 连接串 | `jdbc:mysql://localhost:3306/devos?...&serverTimezone=Asia/Shanghai` |
-| `DB_USER` | 数据库账号 | `root`（假定） |
+| `DB_USER` | 数据库账号 | `root`（已确认） |
 | `DB_PASSWORD` | 数据库密码 | 读取系统环境变量，不落盘 |
 | `JWT_SECRET` | HS256 密钥，≥ 32 字节 | 开发时由本地 `.env` 提供 |
 | `JWT_EXPIRE_HOURS` | 令牌有效期 | 2 |
@@ -48,6 +48,20 @@ MYSQL_PWD="$DB_PASSWORD" mysql -uroot --default-character-set=utf8mb4 < database
 - 账号：`admin / Admin@123456`（管理员）、`demo / Demo@123456`（普通用户，自带示例项目/知识/代码/Bug/学习目标/学习记录）。
 - 脚本全部使用 `INSERT IGNORE`，可重复执行；种子数据不直接写 `memory_item`。
 - 执行后以管理员身份登录并重建一次索引：`POST /api/admin/index/rebuild`（或网页端搜索前由管理员触发），否则演示数据暂不可被全文检索与 AI 问答引用。
+
+### 3.2 用 Docker 起 MySQL 8（队友本机推荐）
+
+> 注意：MariaDB 10.4 不支持 `FULLTEXT ... WITH PARSER ngram`，`schema.sql` 无法实跑，中文检索与 API-28 也无法复测，必须使用 MySQL 8。
+
+```bash
+# 在仓库根目录执行；首次启动会自动导入 database/schema.sql 与 database/seed.sql
+MYSQL_ROOT_PASSWORD=你的本地开发密码 docker compose -f deploy/docker-compose.dev.yml up -d
+# 连接参数（后端环境变量）：DB_URL=jdbc:mysql://localhost:3307/devos?...&serverTimezone=Asia/Shanghai  DB_USER=root  DB_PASSWORD=上面设置的密码
+# 重新初始化（清空数据卷）：docker compose -f deploy/docker-compose.dev.yml down -v 然后再 up
+```
+
+- 端口映射 `3307 → 3306`，避免与本机 3306 上已有的 MariaDB/MySQL 冲突；本机已有 MySQL 8 的可直接用 3306。
+- `docker-compose.dev.yml` 由队长维护；数据卷 `devos-dev-mysql-data` 仅在首次初始化时执行 `docker-entrypoint-initdb.d` 里的 schema/seed。
 
 ## 4. 启动命令（P1～P6 已实测）
 

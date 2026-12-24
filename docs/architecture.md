@@ -105,7 +105,7 @@ resources/
 - **状态机**：project 0→1→2→3→1；task 0/1→1/2/3，取消与重开为受控动作；bug 0→1→2→3 单向；非法流转 40901。
 - **并发**：`version` 乐观锁 + `deleted` 逻辑删除；唯一索引兜底重名；状态流转行锁；可选 `Idempotency-Key`（3 分钟，Redis 不可用时降级为单机）。
 - **记忆索引**：`memory_item` 保存 objType/objId/title/summary/keywords/searchText，`FULLTEXT ... WITH PARSER ngram`（token size 2）；事务提交后更新，失败记录待重试（补偿任务每 10 分钟）；检索权重：标题 3 / 标签 2 / 正文 1，必要时沿 `knowledge_relation` 做一层扩展。
-- **业务关联 vs 记忆关联**：`knowledge_relation` 是业务资源关联的逻辑名，沿用 `memory_link` 的多态字段（src/dst type+id+relation）存储；`memory_link` 仅用于 memory_item 之间的关系。不新增物理表（保持 19 张表）。
+- **业务关联 vs 记忆关联**：`knowledge_relation` 是业务资源关联的逻辑名，沿用 `memory_link` 的多态字段（src_type/src_id/dst_type/dst_id/relation）落地业务资源关联（项目/知识/代码/Bug 多态）；`memory_link` 不用于 `memory_item` 之间的物理关联（记忆关系由检索动态计算）。不新增物理表（保持 19 张表）。
 - **AI**：`AiService` 接口 + `MockAiService`（默认）。流程：识别用户→检索本人资料（最多 8 条、单条截断 800 字）→拼接带来源编号的上下文→调用模型（SSE）→返回 conversationId + references。检索无结果直接返回“资料不足”，不调用模型；超时/未配置返回 50301；结果必须用户编辑确认后经 API-34/API-17 保存为知识草稿。
 - **降级**：AI、缓存（无 Redis 时本地 Caffeine 60s 或直查）、全文索引（降级 LIKE）任一不可用不影响基础 CRUD 与搜索。
 - **安全**：BCrypt(10)；登录失败统一文案；日志脱敏（密码/令牌/密钥）；Markdown 前端白名单渲染、服务端过滤脚本标签；排序字段白名单。

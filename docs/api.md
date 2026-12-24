@@ -223,7 +223,15 @@
   - `POST /api/learning-records`（API-47）：`{goalId?, content, studyDate?, durationMinutes?}`，写入 `memory_item(obj_type=5)` 并推动目标进度（每条 +10%，单调不减，上限 100）；`DELETE /api/learning-records/{id}`（API-48）同步删除索引。
   - `GET /api/export`（API-38）：直接返回附件 JSON（**不包 Result**），`Content-Disposition: attachment; filename="devos-{username}-{yyyyMMdd-HHmmss}.json"`；字段 `exportVersion, exportedAt, account, projects, tasks, events, knowledge, snippets, bugs（嵌套 solutions[]）, learningGoals, learningRecords`；不含 `password_hash`、`user_id` 与 token；BIGINT 主键字符串化、时间统一格式。
   - `GET /api/admin/stats`（API-39，ADMIN）：`{userCount, projectCount, knowledgeCount, snippetCount, bugCount, conversationCount, memoryItemCount, learningRecordCount}`。
-  - 前端详情路由约定：项目 `/projects/{id}`、知识 `/knowledge/{id}`、代码 `/snippets/{id}`、Bug `/bugs/{id}`、学习记录 `/growth`；未匹配路径返回 `40401`。
+- 前端详情路由约定（由队长统一维护 `frontend/src/router/index.ts`，队友只替换对应视图文件，不改路由）：
+  - `/projects/:id` → name `project-detail` → `views/project/ProjectDetailView.vue`（已实现）
+  - `/knowledge/:id` → name `knowledge-detail` → `views/knowledge/KnowledgeDetailView.vue`
+  - `/snippets/:id` → name `snippet-detail` → `views/snippet/SnippetDetailView.vue`
+  - `/bugs/:id` → name `bug-detail` → `views/bug/BugDetailView.vue`
+  - 学习记录在 `/growth`；未匹配路径返回 `40401`。
+- 知识↔项目关联双写（API-21 / API-30 / API-31）：`memory_link` 中涉及「知识(2) ↔ 项目(1)」的关联（无论方向与 relation 取值）在创建时同步把该知识的 `knowledge_item.project_id` 置为该 `projectId`（最近一次关联为准，一条知识只保留一个所属项目）；`DELETE /api/links/{id}` 解除关联后，若该知识与该项目的关联已无剩余，则把 `knowledge_item.project_id` 置 NULL。M2 项目概览 `knowledgeCount` 与 API-16 知识列表 `projectId` 筛选均以 `knowledge_item.project_id` 为准。API-21 请复用 M6 `MemoryLinkService.create(LinkCreateRequest)`（自带归属校验 40301、重复关联 40901、写入 `project_event` 内容关联日志与 `project.last_active_at` 刷新），不要自行直插 `memory_link`。
+- API-19 分类 count 口径：每个分类节点的 `count` = 直接归属该分类（`category_id = 节点 id`）且 `deleted = 0` 的知识条目数（含草稿 0 / 已发布 1 / 归档 2），不含子分类，父节点不聚合子节点。
+- Markdown 渲染约定（前端）：知识正文 / 开发日志 / Bug 解决方案按「先整体 HTML 转义，再做受限 Markdown 渲染（标题、粗体、斜体、行内代码、代码块、有序/无序列表、引用、仅 http/https 链接、段落与换行）」展示，严禁对原始文本直接 `v-html`。队友 B 先在 `views/knowledge/` 内自研轻量组件（不引依赖、不改 package.json 与公共文件）；队友 C 的 `components/MarkdownPreview.vue` 交付后由队长评估再统一替换（props 约定 `source: string`）。
 
 ## 6. 附录 B：文档间待确认冲突
 

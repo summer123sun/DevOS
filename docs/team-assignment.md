@@ -54,8 +54,8 @@
 | | API-40 GET `/api/knowledge/{id}` | 返回 DTO 字段见 api.md 第 3 节：category(id,name)、tags[]、projects[]、status、sourceType、sourceId、viewCount 等；`id+userId` 查询，无权 40301；浏览时可累加 viewCount（可选） |
 | | API-19 GET `/api/categories` | 分类树（含条目数）；最多三层 |
 | | API-20 POST `/api/knowledge/{id}/tags` | 维护条目标签（body 传 tagIds 全量替换；标签须属于当前用户；不存在可自动创建由你定，需已在 api.md 注明） |
-| | API-21 POST `/api/knowledge/{id}/link` | 关联项目/代码/Bug：写 `memory_link`（src=知识，dst=目标，relation=related/belong/solve/cite 按入参）；目标必须存在且归属当前用户，否则 40301 |
-| | 补充 G-02 DELETE `/api/knowledge/{id}` | 逻辑删除（deleted=1），同时 `MemoryIndexService.delete`、清理 knowledge_tag / memory_link（或标记） |
+| | API-21 POST `/api/knowledge/{id}/link` | 关联项目/代码/Bug：复用 M6 MemoryLinkService.create(LinkCreateRequest)（写 memory_link + 项目事件 + 知识↔项目时双写 knowledge_item.project_id）；src=知识，dst=目标，relation=related/belong/solve/cite；目标必须存在且归属当前用户，否则 40301；重复关联 40901 |
+| | 补充 G-02 DELETE `/api/knowledge/{id}` | 逻辑删除（deleted=1），同时 `MemoryIndexService.delete`、清理 knowledge_tag / memory_link（或标记）；清理 `memory_link` 中 src/dst 为该知识的关联 |
 | | 补充 G-07 POST/PUT/DELETE `/api/categories`、`/api/categories/{id}` | 分类维护；删除分类时把条目的 category_id 置空 |
 | | 补充 G-08 GET `/api/tags`、POST `/api/tags`、DELETE `/api/tags/{id}` | 标签库；删除只解除 knowledge_tag / snippet_tag 关联，不删正文（FK 级联已保证） |
 | M4 代码库 | API-22 GET `/api/snippets`（language/tagId/keyword 筛选 + 分页） | 关键词覆盖标题、说明、正文 |
@@ -74,9 +74,9 @@
 
 ### 3.2 前端交付清单
 
-- `views/knowledge/`：列表（分类树侧栏 + 标签筛选 + 关键词 + 分页）与详情页 `/knowledge/{id}`（三栏：分类树 / Markdown 正文（可用简单渲染或引入 `marked` + 白名单处理）/ 右侧标签、关联项目、状态操作）；支持新建/编辑/删除（二次确认）、标签管理、关联项目。
-- `views/snippet/`：左右布局（左侧列表按语言筛选分组，右侧等宽字体代码预览，右上角复制按钮调用 API-24 并提示“已复制”）+ 新建/编辑/删除、关联项目与标签。
-- `views/bug/`：列表（按项目、状态筛选）+ 详情 `/bugs/{id}`（现象—排查—原因—方案四段 + 右侧状态面板 + 相似问题列表 + “转为知识条目”按钮走 API-17）。
+- `views/knowledge/`：列表（分类树侧栏 + 标签筛选 + 关键词 + 分页）与详情页 `views/knowledge/KnowledgeDetailView.vue`（路由 `/knowledge/:id`，三栏：分类树 / Markdown 正文（按 2026-12-24 决策：自研「先 HTML 转义再做受限 Markdown 渲染」组件，不引依赖，详见 api.md 5.1 与本文第 7 节 D2）/ 右侧标签、关联项目、状态操作）；支持新建/编辑/删除（二次确认）、标签管理、关联项目。
+- `views/snippet/`：左右布局（左侧列表按语言筛选分组，右侧等宽字体代码预览，右上角复制按钮调用 API-24 并提示“已复制”）+ 新建/编辑/删除、关联项目与标签；详情页 `views/snippet/SnippetDetailView.vue`（路由 `/snippets/:id`）。
+- `views/bug/`：列表（按项目、状态筛选）+ 详情页 `views/bug/BugDetailView.vue`（路由 `/bugs/:id`，现象—排查—原因—方案四段 + 右侧状态面板 + 相似问题列表 + “转为知识条目”按钮走 API-17）。
 - `api/knowledge.ts`、`api/snippet.ts`、`api/bug.ts` 及对应 TS 类型。
 
 ### 3.3 验收与测试（AC-03 / AC-04 / AC-05）
@@ -137,3 +137,18 @@
 约束：只改你目录内的文件；布局/路由/request.ts 大改先与队长同步；不得用静态假数据冒充真实接口；AI 流式用 fetch + ReadableStream 自行解析 SSE，支持停止生成；页面覆盖加载/有数据/空/出错四态。
 先做不依赖后端的公共组件与搜索页，接口就绪后逐页联调，每个页面完成后 npm run build 并按交接包第 13 节格式汇报。
 ```
+
+## 7. 队长决策记录与协作节奏（2026-12-24）
+
+| 编号 | 事项 | 决定 |
+| --- | --- | --- |
+| D1 | 详情路由 | 由队长在 `router/index.ts` 统一补齐 `/knowledge/:id`（`knowledge-detail`）、`/snippets/:id`（`snippet-detail`）、`/bugs/:id`（`bug-detail`），并放置对应占位视图（`KnowledgeDetailView.vue` / `SnippetDetailView.vue` / `BugDetailView.vue`）；队友只替换自己的视图文件，不改路由。 |
+| D2 | Markdown 渲染 | 队友 B 在 `views/knowledge/` 内自研「先整体 HTML 转义，再做受限 Markdown 渲染」组件（标题/粗体/斜体/行内代码/代码块/列表/引用/仅 http(s) 链接/段落换行），不引依赖、不改 `package.json` 与公共文件，禁止对原始文本直接 `v-html`；队友 C 的 `components/MarkdownPreview.vue`（props `source: string`）交付后由队长评估统一替换。 |
+| D3 | API-21 一致性 | 知识↔项目关联双写 `knowledge_item.project_id`，规则见 `docs/api.md` 5.1；API-21 复用 M6 `MemoryLinkService.create(...)`；M2 项目概览 `knowledgeCount` 与 API-16 `projectId` 筛选以 `knowledge_item.project_id` 为准。 |
+| D4 | 分类 count 口径 | `count` = 直接归属该分类且 `deleted=0` 的条目数（含草稿/已发布/归档），不含子分类。 |
+| D5 | memory_link 语义 | 业务资源关联表（多态 src/dst），不用于 `memory_item` 之间关系；`schema.sql` 注释与 `docs/database.md` 第 6 节已定稿。 |
+| D6 | DB_USER | 本地开发确认 `DB_USER=root`（环境变量未设置时默认 root）。 |
+| D7 | 推送权限 | 仓库协作者已生效（`ljyouo652`、`m-mjj` 均为 write）。推不上去是本地认证问题：用 `gh auth login` 选 HTTPS，或把本机 SSH 公钥加到自己的 GitHub 账号后 `ssh -T git@github.com` 验证。分支：功能分支 → `dev` → 队长验证后合 `main`；推送前先 `git pull --rebase origin <你的分支>` 同步队长的新提交。 |
+| D8 | 联调节奏 | 每个模块完成即自测并推分支；队长每周至少组织一次联调演示（三端合到 `dev` 跑通 AC），当前阶段先完成：B 的 M3/M4/M5 + C 的组件与四个页面。 |
+| D9 | P7 环境 | 必须用 MySQL 8 + ngram（MariaDB 10.4 不支持 `WITH PARSER ngram`，`schema.sql` 无法实跑）；队友可用 `deploy/docker-compose.dev.yml` 起 MySQL 8（3307 端口，自动导入 schema.sql + seed.sql），说明见 `docs/setup.md`；AC-06 / API-28 的最终复测由队长在 MySQL 8 环境统一执行。 |
+| D10 | 文档补记 | `docs/api.md` 5.1 需补记队友 B 阶段 1 的 8 项实现细节，待 B 提供清单后由队长补入。 |

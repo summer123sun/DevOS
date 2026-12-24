@@ -52,10 +52,13 @@ erDiagram
   bug_record ||--|| bug_solution : "1:1"
   ai_conversation ||--o{ ai_message : ""
   learning_goal ||--o{ learning_record : ""
-  memory_item }o..o{ memory_link : "逻辑记忆关系(无FK)"
+  project ||--o{ memory_link : "多态关联(无FK)"
+  knowledge_item ||--o{ memory_link : "多态关联(无FK)"
+  code_snippet ||--o{ memory_link : "多态关联(无FK)"
+  bug_record ||--o{ memory_link : "多态关联(无FK)"
 ```
 
-> 实线 = 数据库外键关系；`memory_item`/`memory_link` 为逻辑关联（无外键），通过 `obj_type + obj_id` 定位源记录，可重建。
+> 实线 = 数据库外键关系；`memory_item` 为逻辑检索索引（无外键，通过 `obj_type + obj_id` 定位源记录，可重建）；`memory_link` 为业务资源关联表（无外键，由 M6 MemoryLinkService 统一写入与校验归属）。
 
 ## 3. 索引设计
 
@@ -107,14 +110,15 @@ erDiagram
 
 ## 5. 执行与校验记录
 
-- 环境：MySQL 8.0.44（本机 3306），`DB_PASSWORD` 取自用户环境变量，`DB_USER=root`（假定）。
+- 环境：MySQL 8.0.44（本机 3306），`DB_PASSWORD` 取自用户环境变量，`DB_USER=root`（已确认，本地开发默认账号；环境变量未设置时默认 root）。
 - 执行 `database/schema.sql` 成功：`devos` 库 19 张表；`memory_item` 的 `ft_memory_search`（FULLTEXT，ngram）存在；`ngram_token_size=2`。
 - 注：`schema.sql` 头部含 `DROP TABLE`，仅用于初始化/重建。
 
-## 6. 与设计文档的偏差与待确认项
+## 6. 与设计文档的偏差（2026-12-24 已确认定稿）
 
-1. `knowledge_category.parent_id` 从 `NULL DEFAULT 0` 改为 `NOT NULL DEFAULT 0`（为唯一索引生效）——待确认。
-2. 补充 4 个索引（见上表）——待确认。
-3. `uk_project_user_name(user_id,name,deleted)`：`deleted` 为 TINYINT 时第二次软删同名项目唯一键冲突（Q1）；建议软删时改写 name 为 `原名#del#{id}`。
-4. `learning_goal` 缺少完成时间字段（Q4）；`code_snippet` 无“分类”字段、语言枚举无 `other`（Q5）。
-5. `memory_link` 同时被描述为“memory_item 之间的记忆关系”和“业务资源关联 knowledge_relation”存储表；实现按后者使用（业务关联），`memory_item` 之间不建物理关联——待确认。
+1. `knowledge_category.parent_id` 由 `NULL DEFAULT 0` 改为 `NOT NULL DEFAULT 0` —— 已确认并已落 `schema.sql`（保证唯一索引生效）。
+2. 补充 4 个索引（`memory_link.idx_link_dst`、`ai_conversation.idx_conv_user_updated`、`learning_goal.idx_goal_user_status`、`knowledge_category.uk_knowledge_category_parent_name`）—— 已确认并已落 `schema.sql`。
+3. `uk_project_user_name(user_id,name,deleted)` 二次软删同名项目唯一键冲突（Q1）—— 已确认：软删时把 `name` 改写为 `原名#del#{id}` 再置 `deleted=1`（M2 `ProjectService.delete` 已实现）。
+4. `learning_goal` 无完成时间字段（Q4）→ 用 `status=1` + `updated_at` 近似；`code_snippet` 无分类字段、语言枚举无 `other`（Q5）→ 不新增字段，按文档原枚举 —— 已确认。
+5. `memory_link` 语义（原两条描述矛盾）—— 已确认：`memory_link` 是业务资源关联表（`knowledge_relation` 按 `src_type/src_id/dst_type/dst_id/relation` 多态存储，类型 1 项目 / 2 知识 / 3 代码 / 4 Bug，关系词 belong/related/solve/cite），不用于 `memory_item` 之间关系；`schema.sql` 表注释已同步修正。
+6. 知识↔项目关联双写 —— 已确认：`knowledge_item.project_id` 是“知识所属项目”的单一投影（项目概览 `knowledgeCount`、知识列表 `projectId` 筛选均以它为准）；M6 `MemoryLinkService.create()` 在写入知识(2)↔项目(1) 的 `memory_link` 时同步把 `knowledge_item.project_id` 置为该 `projectId`（最近一次关联为准），`delete()` 解除关联后若该知识与该项目的关联已不存在则把 `project_id` 置 NULL；项目删除时 M2 已置空并清理关联。

@@ -295,7 +295,7 @@ CREATE TABLE `memory_link` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_link` (`user_id`, `src_type`, `src_id`, `dst_type`, `dst_id`, `relation`),
   KEY `idx_link_dst` (`user_id`, `dst_type`, `dst_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='业务资源关联表（knowledge_relation 按本表多态字段存储；memory_link 仅用于 memory_item 之间的记忆关系）';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='业务资源关联表（knowledge_relation 按本表多态字段存储：项目/知识/代码/Bug 之间的多态关联；不用于 memory_item 之间关系）';
 
 -- -----------------------------------------------------------------------------
 -- 5. AI 域
