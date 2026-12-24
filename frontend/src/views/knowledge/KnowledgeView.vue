@@ -247,6 +247,7 @@ import {
   deleteTagApi,
   flattenCategories,
   formatDateTime,
+  getKnowledgeApi,
   knowledgeStatusClass,
   listCategoriesApi,
   listKnowledgeApi,
@@ -453,12 +454,19 @@ function openCreateDialog() {
   } satisfies KnowledgeForm)
   dialogVisible.value = true
 }
-function openEditDialog(row: KnowledgeVO) {
+async function openEditDialog(row: KnowledgeVO) {
   editingId.value = row.id
   Object.assign(form, {
     title: row.title, content: '', categoryId: row.categoryId ?? '', projectId: row.projectId ?? '',
     status: row.status, keywords: row.keywords ?? '', tagIds: row.tags.map((t) => t.id), version: row.version
   } satisfies KnowledgeForm)
+  // API-16 列表不含正文，编辑前从 API-40 回填，避免误以为正文为空
+  try {
+    const detail = await getKnowledgeApi(row.id, true)
+    form.content = detail.content ?? ''
+  } catch (error) {
+    ElMessage.warning(getErrorMessage(error, '正文加载失败，留空则保留原正文'))
+  }
   dialogVisible.value = true
 }
 async function submitKnowledge() {
