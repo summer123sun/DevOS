@@ -49,16 +49,34 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '项目详情' }
       },
       {
+        path: 'knowledge/:id',
+        name: 'knowledge-detail',
+        component: () => import('@/views/knowledge/KnowledgeDetailView.vue'),
+        meta: { title: '知识详情' }
+      },
+      {
         path: 'knowledge',
         name: 'knowledge',
         component: () => import('@/views/knowledge/KnowledgeView.vue'),
         meta: { title: '知识' }
       },
       {
+        path: 'snippets/:id',
+        name: 'snippet-detail',
+        component: () => import('@/views/snippet/SnippetDetailView.vue'),
+        meta: { title: '代码详情' }
+      },
+      {
         path: 'snippets',
         name: 'snippets',
         component: () => import('@/views/snippet/SnippetView.vue'),
         meta: { title: '代码' }
+      },
+      {
+        path: 'bugs/:id',
+        name: 'bug-detail',
+        component: () => import('@/views/bug/BugDetailView.vue'),
+        meta: { title: 'Bug 详情' }
       },
       {
         path: 'bugs',
