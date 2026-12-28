@@ -8,7 +8,7 @@
       <el-button type="primary" :icon="Plus" @click="openCreateDialog">登记 Bug</el-button>
     </div>
 
-    <div class="page-card list-card">
+    <div v-reveal="0" v-spotlight class="page-card list-card">
       <div class="filter-bar">
         <el-input
           v-model="keywordInput"

@@ -9,12 +9,19 @@
         </div>
       </div>
 
-      <el-menu class="sidebar-menu" :default-active="activePath" router>
-        <el-menu-item v-for="item in navItems" :key="item.path" :index="item.path">
-          <el-icon><component :is="item.icon" /></el-icon>
-          <span>{{ item.title }}</span>
-        </el-menu-item>
-      </el-menu>
+      <div class="sidebar-menu-wrap">
+        <div
+          class="fluid-indicator"
+          :class="{ 'is-stretching': stretching }"
+          :style="indicatorStyle"
+        />
+        <el-menu ref="menuEl" class="sidebar-menu" :default-active="activePath" router>
+          <el-menu-item v-for="item in navItems" :key="item.path" :index="item.path">
+            <el-icon><component :is="item.icon" /></el-icon>
+            <span>{{ item.title }}</span>
+          </el-menu-item>
+        </el-menu>
+      </div>
 
       <div class="sidebar-footer">v0.1 · 课程设计</div>
     </aside>
@@ -23,7 +30,18 @@
       <header class="topbar">
         <div class="topbar-title">{{ pageTitle }}</div>
 
-        <el-dropdown trigger="click" @command="handleCommand">
+        <div class="topbar-actions">
+          <button
+            v-magnetic="0.22"
+            type="button"
+            class="overview-btn"
+            title="一键总览（Alt + O）"
+            @click="overviewRef?.open()"
+          >
+            <el-icon><Grid /></el-icon><span>总览</span>
+          </button>
+
+          <el-dropdown trigger="click" @command="handleCommand">
           <div class="user-trigger">
             <el-avatar :size="28" :src="userStore.profile?.avatarUrl || undefined" class="user-avatar">
               {{ userStore.avatarText }}
@@ -42,17 +60,21 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
+        </div>
       </header>
 
       <main class="page-content">
         <router-view />
       </main>
     </div>
+
+    <GlassDock />
+    <OverviewLauncher ref="overviewRef" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, type Component } from 'vue'
+import { computed, markRaw, nextTick, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -60,6 +82,7 @@ import {
   ChatDotRound,
   Collection,
   Folder,
+  Grid,
   Odometer,
   Search,
   Setting,
@@ -69,6 +92,8 @@ import {
   Warning
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import GlassDock from '@/motion/GlassDock.vue'
+import OverviewLauncher from '@/motion/OverviewLauncher.vue'
 
 interface NavItem {
   path: string
@@ -95,6 +120,30 @@ const userStore = useUserStore()
 
 const activePath = computed(() => route.path)
 const pageTitle = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : 'DevOS'))
+
+/* ① 流体高亮：滑块跟随激活项，切换时拉伸+回弹 */
+const menuEl = ref<HTMLElement | null>(null)
+const overviewRef = ref<InstanceType<typeof OverviewLauncher> | null>(null)
+const stretching = ref(false)
+const indicatorStyle = ref<Record<string, string>>({ transform: 'translateY(0px)', height: '42px' })
+let stretchTimer: ReturnType<typeof setTimeout> | null = null
+
+function syncIndicator() {
+  const inst = menuEl.value as unknown as { $el?: HTMLElement } | null
+  const root = inst?.$el ?? (menuEl.value as unknown as HTMLElement | null)
+  if (!root) return
+  const active = root.querySelector('.el-menu-item.is-active') as HTMLElement | null
+  if (!active) return
+  stretching.value = true
+  indicatorStyle.value = {
+    transform: `translateY(${active.offsetTop}px)`,
+    height: `${active.offsetHeight}px`
+  }
+  if (stretchTimer) clearTimeout(stretchTimer)
+  stretchTimer = setTimeout(() => { stretching.value = false }, 380)
+}
+watch(activePath, () => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
+onMounted(() => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
 
 async function handleCommand(command: string | number | object): Promise<void> {
   if (command === 'settings') {
@@ -167,10 +216,13 @@ async function handleCommand(command: string | number | object): Promise<void> {
   color: rgba(255, 255, 255, 0.48);
 }
 
-.sidebar-menu {
+.sidebar-menu-wrap {
+  position: relative;
   flex: 1;
-  padding: 12px 0;
   overflow-y: auto;
+}
+.sidebar-menu {
+  padding: 12px 0;
   border-right: none;
   background: transparent;
   --el-menu-bg-color: transparent;
@@ -182,6 +234,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
 }
 
 .sidebar-menu :deep(.el-menu-item) {
+  position: relative;
+  z-index: 1;
   height: 42px;
   margin: 2px 12px;
   line-height: 42px;
@@ -196,13 +250,17 @@ async function handleCommand(command: string | number | object): Promise<void> {
 
 .sidebar-menu :deep(.el-menu-item:hover) {
   color: var(--devos-color-sidebar-text-strong);
+  background: rgba(255, 255, 255, 0.07);
 }
 
+/* 选中背景交给 .fluid-indicator 液体滑块 */
 .sidebar-menu :deep(.el-menu-item.is-active) {
   font-weight: 600;
   color: #ffffff;
-  background: var(--devos-color-primary);
-  box-shadow: 0 4px 12px rgba(102, 88, 217, 0.32);
+  background: transparent;
+}
+.sidebar-menu :deep(.el-menu-item.is-active:hover) {
+  background: transparent;
 }
 
 .sidebar-footer {
@@ -237,6 +295,17 @@ async function handleCommand(command: string | number | object): Promise<void> {
   font-weight: 600;
   color: var(--devos-color-text);
 }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.overview-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: 8px;
+  border: 1px solid var(--devos-color-border);
+  background: var(--devos-color-primary-soft);
+  color: var(--devos-color-primary);
+  font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.overview-btn:hover { background: var(--devos-color-primary-light); border-color: var(--devos-color-primary); }
 
 .user-trigger {
   display: flex;

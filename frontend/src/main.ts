@@ -5,6 +5,8 @@ import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@/assets/styles/variables.css'
 import '@/assets/styles/global.css'
+import '@/motion/motion.css'
+import { installMotionDirectives } from '@/motion/directives'
 
 // 默认浅色模式（雾白 + 靛紫）；dark/css-vars.css 仅预留给辅助深色模式切换
 import App from './App.vue'
@@ -39,4 +41,5 @@ setUnauthorizedHandler((hadToken) => {
 
 app.use(router)
 app.use(ElementPlus, { locale: zhCn })
+installMotionDirectives(app)
 app.mount('#app')

@@ -13,7 +13,7 @@
 
     <div class="snippet-layout">
       <!-- 左侧：按语言分组的片段列表 -->
-      <section class="page-card list-panel">
+      <section v-reveal="0" v-spotlight class="page-card list-panel">
         <div class="filter-bar">
           <el-input
             v-model="keywordInput"
@@ -86,7 +86,7 @@
       </section>
 
       <!-- 右侧：代码预览 -->
-      <section class="page-card preview-panel">
+      <section v-reveal="80" v-spotlight class="page-card preview-panel">
         <div v-if="detailLoading" class="preview-state"><el-skeleton :rows="8" animated /></div>
         <div v-else-if="previewError" class="state-block">
           <el-icon class="state-icon"><WarningFilled /></el-icon>

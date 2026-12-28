@@ -13,7 +13,7 @@
 
     <div class="knowledge-layout">
       <!-- 左侧分类树 -->
-      <aside class="page-card category-panel">
+      <aside v-reveal="0" v-spotlight class="page-card category-panel">
         <div class="panel-head">
           <span class="panel-title">分类</span>
           <el-button link type="primary" :icon="Plus" @click="openCategoryDialog">新建</el-button>
@@ -50,7 +50,7 @@
       </aside>
 
       <!-- 右侧列表 -->
-      <section class="page-card list-card">
+      <section v-reveal="80" v-spotlight class="page-card list-card">
         <div class="filter-bar">
           <el-input
             v-model="keywordInput"

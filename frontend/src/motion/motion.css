@@ -1,0 +1,195 @@
+/* ==========================================================================
+   DevOS 交互动效层（8 项）
+   ① 流体高亮  ② 卡片追光  ③ 错落浮现  ④ 原位展开
+   ⑤ 磁吸按钮  ⑥ 一键总览  ⑦ 透视轮播  ⑧ 玻璃停靠栏
+   全部基于 transform / opacity，零外部依赖，尊重 prefers-reduced-motion
+   ========================================================================== */
+
+/* ① 流体高亮：导航指示块像液体一样拉伸、滑动、回弹 */
+.fluid-indicator {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  z-index: 0;
+  border-radius: var(--devos-radius-btn);
+  background: var(--devos-color-primary);
+  box-shadow: 0 4px 14px rgba(102, 88, 217, 0.34);
+  pointer-events: none;
+  will-change: transform, height;
+  transition:
+    transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 260ms ease;
+}
+/* 切换瞬间液体拉伸（横向收缩、纵向拉长）再回弹 */
+.fluid-indicator.is-stretching {
+  border-radius: 18px;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    height 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    border-radius 340ms ease;
+}
+
+/* ② 卡片追光：径向光晕跟随鼠标 */
+.motion-spotlight {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+.motion-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    rgba(102, 88, 217, 0.13),
+    rgba(139, 124, 246, 0.05) 42%,
+    transparent 70%
+  );
+  transition: opacity 260ms ease-out;
+}
+.motion-spotlight.is-spotting::before { opacity: 1; }
+.motion-spotlight > * { position: relative; z-index: 1; }
+
+/* ③ 错落浮现：进入视口按序入场 */
+.motion-reveal {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.motion-reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ⑤ 磁吸按钮：弹性追随鼠标 */
+.motion-magnetic {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+.motion-magnetic.is-magnetized {
+  transition: transform 140ms ease-out;
+}
+
+/* ⑥ 一键总览：页面缩排成网格，沉浸式导航 */
+.overview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 18, 36, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: ov-fade 220ms ease-out both;
+}
+.overview-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 40px;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  color: #fff;
+}
+.overview-title { font-size: 18px; font-weight: 600; letter-spacing: 0.4px; }
+.overview-hint { font-size: 12px; color: rgba(255, 255, 255, 0.7); }
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+  perspective: 1200px;
+}
+.overview-tile {
+  position: relative;
+  height: 128px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 12px 32px rgba(10, 8, 24, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px;
+  cursor: pointer;
+  color: var(--devos-color-text);
+  font-family: inherit;
+  text-align: left;
+  transform-origin: center center;
+  animation: ov-tile-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 260ms ease;
+}
+.overview-tile:hover {
+  transform: translateY(-6px) scale(1.05);
+  box-shadow: 0 20px 44px rgba(102, 88, 217, 0.32);
+}
+.overview-tile.is-current {
+  border: 2px solid var(--devos-color-primary);
+}
+.overview-tile-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--devos-color-primary-light);
+  color: var(--devos-color-primary);
+  font-size: 17px;
+}
+.overview-tile-name { font-size: 15px; font-weight: 600; }
+@keyframes ov-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ov-tile-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.86) rotateX(-10deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ④ 原位展开：FLIP 放大至全屏再缩回 */
+.flip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 18, 36, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: ov-fade 220ms ease-out both;
+}
+.flip-card {
+  position: fixed;
+  z-index: 81;
+  border-radius: 16px;
+  background: var(--devos-color-surface);
+  border: 1px solid var(--devos-color-border);
+  box-shadow: 0 24px 64px rgba(20, 18, 36, 0.28);
+  overflow: auto;
+  will-change: transform, width, height;
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 480ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluid-indicator, .motion-spotlight::before, .motion-reveal,
+  .motion-magnetic, .overview-tile, .flip-card {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .motion-reveal { opacity: 1; transform: none; }
+}
