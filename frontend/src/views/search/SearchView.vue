@@ -463,8 +463,8 @@ watch(
 
 .hit-snippet :deep(mark) {
   padding: 0 2px;
-  color: #903a32;
-  background: #fdf0e5;
+  color: var(--el-color-danger-dark-2);
+  background: var(--el-color-warning-light-9);
   border-radius: 3px;
 }
 

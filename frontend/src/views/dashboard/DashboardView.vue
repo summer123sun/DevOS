@@ -261,8 +261,8 @@ const statCards = computed<StatCard[]>(() => {
       label: '进行中项目',
       value: Number(stats?.activeProjectCount ?? 0),
       icon: markRaw(Folder),
-      color: '#2b5797',
-      bg: '#eaf1fb',
+      color: 'var(--devos-color-primary)',
+      bg: 'var(--devos-color-primary-light)',
       route: '/projects'
     },
     {
@@ -270,8 +270,8 @@ const statCards = computed<StatCard[]>(() => {
       label: '待办任务',
       value: Number(stats?.todoTaskCount ?? 0),
       icon: markRaw(List),
-      color: '#c07000',
-      bg: '#f9f1e6',
+      color: 'var(--devos-color-warning)',
+      bg: 'var(--el-color-warning-light-9)',
       anchor: 'tasks'
     },
     {
@@ -279,8 +279,8 @@ const statCards = computed<StatCard[]>(() => {
       label: '知识条目',
       value: Number(stats?.knowledgeCount ?? 0),
       icon: markRaw(Collection),
-      color: '#2e7d4f',
-      bg: '#eaf2ee',
+      color: 'var(--devos-color-success)',
+      bg: 'var(--el-color-success-light-9)',
       route: '/knowledge'
     },
     {
@@ -288,8 +288,8 @@ const statCards = computed<StatCard[]>(() => {
       label: '已解决 Bug',
       value: Number(stats?.resolvedBugCount ?? 0),
       icon: markRaw(Warning),
-      color: '#b4483f',
-      bg: '#f8edec',
+      color: 'var(--devos-color-danger)',
+      bg: 'var(--el-color-danger-light-9)',
       route: '/bugs'
     }
   ]
@@ -558,12 +558,12 @@ onMounted(() => {
 
 .badge-warning {
   color: var(--devos-color-warning);
-  background: #f9f1e6;
+  background: var(--el-color-warning-light-9);
 }
 
 .badge-danger {
   color: var(--devos-color-danger);
-  background: #f8edec;
+  background: var(--el-color-danger-light-9);
 }
 
 .task-main {

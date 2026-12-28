@@ -88,8 +88,11 @@ export interface SaveKnowledgePayload {
 /* ---------- 接口封装 ---------- */
 
 /** API-43 会话列表（按最近消息时间倒序） */
-export function listConversationsApi(params: PageQuery = {}): Promise<PageResult<ConversationVO>> {
-  return get<PageResult<ConversationVO>>('/ai/conversations', { params })
+export function listConversationsApi(
+  params: PageQuery = {},
+  silent = false
+): Promise<PageResult<ConversationVO>> {
+  return get<PageResult<ConversationVO>>('/ai/conversations', { params, silent })
 }
 
 /** API-44 会话详情与历史消息；silent 为 true 时由页面展示错误态 */

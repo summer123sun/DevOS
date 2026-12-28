@@ -552,7 +552,7 @@ onMounted(() => {
 }
 
 .goal-card.status-1 {
-  background: #f3f9f5;
+  background: var(--el-color-success-light-9);
 }
 
 .goal-card.status-2 {
@@ -588,12 +588,12 @@ onMounted(() => {
 
 .st-done {
   color: var(--devos-color-success);
-  background: #eaf2ee;
+  background: var(--el-color-success-light-9);
 }
 
 .st-drop {
   color: var(--devos-color-text-muted);
-  background: #eef2f7;
+  background: var(--devos-color-border-light);
 }
 
 .goal-desc {

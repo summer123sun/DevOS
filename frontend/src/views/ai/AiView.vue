@@ -12,6 +12,16 @@
       </div>
 
       <EmptyState
+        v-else-if="convError"
+        title="会话加载失败"
+        :description="convError"
+        :icon="WarnIcon"
+        action-text="重试"
+        compact
+        @action="loadConversations"
+      />
+
+      <EmptyState
         v-else-if="conversations.length === 0"
         title="还没有会话"
         description="在右侧输入问题开始第一次提问"
@@ -78,8 +88,23 @@
       </el-alert>
 
       <div ref="messagesEl" class="message-scroll">
+        <!-- 会话历史加载中 -->
+        <div v-if="detailLoading" class="detail-loading">
+          <el-skeleton :rows="5" animated />
+        </div>
+
+        <!-- 会话历史加载失败 -->
+        <EmptyState
+          v-else-if="detailError"
+          title="会话加载失败"
+          :description="detailError"
+          :icon="WarnIcon"
+          action-text="重试"
+          @action="openConversation(pendingDetailId, true)"
+        />
+
         <!-- 空态：引导 + 示例问题 -->
-        <div v-if="messages.length === 0" class="chat-empty">
+        <div v-else-if="messages.length === 0" class="chat-empty">
           <EmptyState
             title="基于你的知识库提问"
             description="回答只依据当前账号保存的项目、知识、代码与 Bug 资料；没有相关资料时会直接提示“资料不足”。"
@@ -220,6 +245,7 @@ import {
   Edit,
   Promotion,
   VideoPause,
+  Warning,
   WarningFilled
 } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -242,6 +268,7 @@ import { ApiError, getErrorMessage } from '@/api/request'
 const SAMPLE_QUESTIONS = ['这个项目的技术栈是什么？', '缓存相关的知识有哪些？', '最近解决过的 Bug 怎么处理的？']
 
 const ChatIcon = markRaw(ChatDotRound)
+const WarnIcon = markRaw(Warning)
 const EditIcon = markRaw(Edit)
 const DeleteIcon = markRaw(Delete)
 const DocumentAddIcon = markRaw(DocumentAdd)
@@ -269,12 +296,16 @@ const convTotal = ref(0)
 const convPage = ref(1)
 const convSize = ref(10)
 const convLoading = ref(false)
+const convError = ref('')
 
 /* ---------- 当前会话 ---------- */
 const activeId = ref('')
 const activeTitle = ref('新对话')
 const activeModel = ref('')
 const messages = ref<ChatItem[]>([])
+const detailLoading = ref(false)
+const detailError = ref('')
+const pendingDetailId = ref('')
 const messagesEl = ref<HTMLElement | null>(null)
 
 /* ---------- 输入与流式 ---------- */
@@ -296,13 +327,15 @@ function nextKey(prefix: string): string {
 
 async function loadConversations(): Promise<void> {
   convLoading.value = true
+  convError.value = ''
   try {
-    const data = await listConversationsApi({ page: convPage.value, size: convSize.value })
+    const data = await listConversationsApi({ page: convPage.value, size: convSize.value }, true)
     conversations.value = data.records
     convTotal.value = data.total
-  } catch {
+  } catch (error) {
     conversations.value = []
     convTotal.value = 0
+    convError.value = getErrorMessage(error, '会话列表加载失败，请稍后重试')
   } finally {
     convLoading.value = false
   }
@@ -319,12 +352,16 @@ async function bootstrap(): Promise<void> {
   await loadConversations()
 }
 
-async function openConversation(id: string): Promise<void> {
+async function openConversation(id: string, force = false): Promise<void> {
   if (streaming.value) {
     ElMessage.warning('请先停止当前生成')
     return
   }
-  if (id === activeId.value) return
+  if (!id) return
+  if (id === activeId.value && !force) return
+  pendingDetailId.value = id
+  detailLoading.value = true
+  detailError.value = ''
   try {
     const detail = await getConversationApi(id, true)
     activeId.value = detail.id
@@ -340,7 +377,9 @@ async function openConversation(id: string): Promise<void> {
     }))
     await scrollToBottom()
   } catch (error) {
-    ElMessage.error(getErrorMessage(error, '会话加载失败'))
+    detailError.value = getErrorMessage(error, '会话加载失败，请稍后重试')
+  } finally {
+    detailLoading.value = false
   }
 }
 
@@ -353,6 +392,8 @@ function startNewConversation(): void {
   activeTitle.value = '新对话'
   activeModel.value = ''
   messages.value = []
+  detailError.value = ''
+  pendingDetailId.value = ''
 }
 
 async function renameConversation(item: ConversationVO): Promise<void> {
@@ -424,6 +465,7 @@ async function send(questionOverride?: string, options: { appendUser?: boolean }
   if (!question) return
 
   const appendUser = options.appendUser !== false
+  detailError.value = ''
   if (appendUser) {
     appendMessage({
       key: nextKey('u'),
@@ -747,6 +789,10 @@ onMounted(() => {
   overflow-y: auto;
 }
 
+.detail-loading {
+  padding: 8px 4px;
+}
+
 .chat-empty {
   display: flex;
   flex-direction: column;
@@ -831,8 +877,8 @@ onMounted(() => {
 }
 
 .bubble-error {
-  background: #f8edec;
-  border: 1px solid #f0dad8;
+  background: var(--el-color-danger-light-9);
+  border: 1px solid var(--el-color-danger-light-8);
 }
 
 .error-head {
