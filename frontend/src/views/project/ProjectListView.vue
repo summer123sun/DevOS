@@ -705,15 +705,15 @@ onBeforeUnmount(() => {
 }
 
 .status-0 {
-  color: #5a6b82;
-  background: #eef2f7;
-  border-color: #d5deea;
+  color: var(--devos-color-text-secondary);
+  background: #2d3035;
+  border-color: #3a3e45;
 }
 
 .status-1 {
   color: var(--devos-color-primary);
   background: var(--devos-color-primary-light);
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .status-2 {
@@ -723,9 +723,9 @@ onBeforeUnmount(() => {
 }
 
 .status-3 {
-  color: #6b7280;
-  background: #f3f4f6;
-  border-color: #e2e5ea;
+  color: var(--devos-color-text-muted);
+  background: #2d3035;
+  border-color: #3a3e45;
 }
 
 .pill-caret {
@@ -759,7 +759,7 @@ onBeforeUnmount(() => {
 .metric-badge:hover {
   color: var(--devos-color-primary);
   background: var(--devos-color-primary-light);
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .metric-num {

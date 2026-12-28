@@ -528,10 +528,10 @@ onBeforeUnmount(() => { if (keywordTimer) clearTimeout(keywordTimer) })
 .group-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 8px; }
 .group-count { font-size: 11.5px; color: var(--devos-color-text-muted); }
 .language-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--devos-color-primary-light); color: var(--devos-color-primary); font-size: 11.5px; font-weight: 600; }
-.lang-sql { background: #f5efe6; color: var(--devos-color-warning); }
-.lang-js, .lang-ts { background: #eef4ea; color: var(--devos-color-success); }
-.lang-vue { background: #eaf5f1; color: #23705a; }
-.lang-shell { background: #f1f3f6; color: #5a6b82; }
+.lang-sql { background: var(--el-color-warning-light-9); color: var(--devos-color-warning); }
+.lang-js, .lang-ts { background: var(--el-color-success-light-9); color: var(--devos-color-success); }
+.lang-vue { background: var(--el-color-success-light-9); color: var(--devos-color-success); }
+.lang-shell { background: #2d3035; color: var(--devos-color-text-secondary); }
 .snippet-item {
   display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 10px;
   border: 0; border-radius: var(--devos-radius-btn); background: none;
@@ -555,7 +555,7 @@ onBeforeUnmount(() => { if (keywordTimer) clearTimeout(keywordTimer) })
 .row-tag { margin-right: 5px; }
 .code-block {
   margin: 0; padding: 16px 18px; border-radius: var(--devos-radius-card);
-  background: #1f2937; color: #e6edf7; font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
+  background: #191b1e; color: #e6edf7; font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
   font-size: 12.5px; line-height: 1.75; overflow-x: auto; max-height: 520px; white-space: pre;
 }
 .code-input :deep(textarea) { font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 12.5px; }

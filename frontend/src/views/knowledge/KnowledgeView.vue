@@ -632,9 +632,9 @@ onBeforeUnmount(() => { if (keywordTimer) clearTimeout(keywordTimer) })
   display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
   border: 1px solid transparent;
 }
-.status-0 { background: #f1f3f6; color: #5a6b82; border-color: #d9e0e9; }
+.status-0 { background: #2d3035; color: var(--devos-color-text-secondary); border-color: #3a3e45; }
 .status-1 { background: var(--el-color-success-light-9); color: var(--devos-color-success); border-color: var(--el-color-success-light-7); }
-.status-2 { background: #f5efe6; color: var(--devos-color-warning); border-color: #e8d7bd; }
+.status-2 { background: var(--el-color-warning-light-9); color: var(--devos-color-warning); border-color: var(--el-color-warning-light-7); }
 .pagination-bar { display: flex; justify-content: flex-end; margin-top: 14px; }
 .form-full { width: 100%; }
 .tag-create { display: flex; gap: 8px; margin-bottom: 14px; }

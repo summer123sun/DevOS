@@ -2,8 +2,12 @@ import { createApp } from 'vue'
 import ElementPlus, { ElMessage } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@/assets/styles/variables.css'
 import '@/assets/styles/global.css'
+
+// 深色主题：启用 Element Plus 暗色变量（与 variables.css 的深墨灰 + 信号橙对齐）
+document.documentElement.classList.add('dark')
 import App from './App.vue'
 import router from './router'
 import { pinia } from './stores'

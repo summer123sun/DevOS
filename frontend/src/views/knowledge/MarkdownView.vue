@@ -179,7 +179,7 @@ const html = computed(() => renderMarkdown(props.source))
   margin: 0 0 12px;
   padding: 12px 14px;
   border-radius: var(--devos-radius-card);
-  background: #1f2937;
+  background: #191b1e;
   color: #e6edf7;
   font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
   font-size: 12.5px;

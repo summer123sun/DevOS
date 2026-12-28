@@ -124,8 +124,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
   display: flex;
   flex-direction: column;
   width: var(--devos-sidebar-width);
-  background: linear-gradient(180deg, #22385c 0%, #16233a 100%);
-  box-shadow: 2px 0 8px rgba(15, 30, 55, 0.12);
+  background: #191b1e;
+  border-right: 1px solid var(--devos-color-border-light);
 }
 
 .sidebar-brand {
@@ -134,7 +134,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
   gap: 10px;
   height: var(--devos-header-height);
   padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--devos-color-border-light);
 }
 
 .brand-mark {
@@ -145,8 +145,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
   height: 30px;
   font-size: 17px;
   font-weight: 700;
-  color: var(--devos-color-primary);
-  background: #ffffff;
+  color: #ffffff;
+  background: var(--devos-color-primary);
   border-radius: 8px;
 }
 
@@ -165,7 +165,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
 
 .brand-sub {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--devos-color-text-muted);
 }
 
 .sidebar-menu {
@@ -175,8 +175,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
   border-right: none;
   background: transparent;
   --el-menu-bg-color: transparent;
-  --el-menu-text-color: #c5d2e4;
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.08);
+  --el-menu-text-color: var(--devos-color-text-secondary);
+  --el-menu-hover-bg-color: var(--devos-color-surface-raised);
   --el-menu-active-color: #ffffff;
   --el-menu-item-height: 42px;
 }
@@ -194,21 +194,21 @@ async function handleCommand(command: string | number | object): Promise<void> {
 }
 
 .sidebar-menu :deep(.el-menu-item:hover) {
-  color: #ffffff;
+  color: var(--devos-color-text);
 }
 
 .sidebar-menu :deep(.el-menu-item.is-active) {
   font-weight: 600;
   color: #ffffff;
-  background: var(--devos-color-primary);
-  box-shadow: 0 4px 10px rgba(10, 24, 48, 0.28);
+  background: var(--devos-color-surface-raised);
+  box-shadow: inset 2px 0 0 var(--devos-color-primary);
 }
 
 .sidebar-footer {
   padding: 12px 16px;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--devos-color-text-muted);
+  border-top: 1px solid var(--devos-color-border-light);
 }
 
 .layout-body {

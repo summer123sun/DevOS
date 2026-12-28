@@ -65,9 +65,9 @@ const features: FeatureItem[] = [
   padding: 56px 64px 40px;
   color: #ffffff;
   background:
-    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.14), transparent 46%),
-    radial-gradient(circle at 86% 82%, rgba(120, 170, 255, 0.22), transparent 50%),
-    linear-gradient(150deg, #2b5797 0%, #1d3a66 55%, #14294a 100%);
+    radial-gradient(circle at 84% 86%, rgba(255, 86, 35, 0.16), transparent 50%),
+    linear-gradient(160deg, #24272b 0%, #1e2023 60%, #191b1e 100%);
+  border-right: 1px solid var(--devos-color-border-light);
 }
 
 .brand-top {
@@ -89,8 +89,8 @@ const features: FeatureItem[] = [
   height: 40px;
   font-size: 22px;
   font-weight: 700;
-  color: var(--devos-color-primary);
-  background: #ffffff;
+  color: #ffffff;
+  background: var(--devos-color-primary);
   border-radius: 10px;
 }
 
