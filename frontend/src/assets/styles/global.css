@@ -81,9 +81,7 @@ select {
   box-shadow: none;
 }
 
-.page-card + .page-card {
-  margin-top: var(--devos-content-gap);
-}
+/* 卡片间距统一由父容器的 grid/flex gap 控制，避免相邻外边距误伤并排卡片 */
 
 /* 空状态占位卡片 */
 .placeholder-card {
