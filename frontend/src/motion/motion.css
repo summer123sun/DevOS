@@ -23,8 +23,8 @@
   opacity: 0;
   background: radial-gradient(
     280px circle at var(--mx) var(--my),
-    rgba(102, 88, 217, 0.13),
-    rgba(139, 124, 246, 0.05) 42%,
+    rgba(var(--mod-accent-rgb, 102, 88, 217), 0.15),
+    rgba(var(--mod-accent-rgb, 102, 88, 217), 0.05) 42%,
     transparent 70%
   );
   transition: opacity 260ms ease-out;

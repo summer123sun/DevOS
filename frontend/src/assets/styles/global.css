@@ -59,12 +59,24 @@ select {
 }
 
 .page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 4px;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.3px;
   line-height: 1.35;
   color: var(--devos-color-text);
+}
+/* 模块主题色竖标，随板块变色 */
+.page-title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--mod-accent, var(--devos-color-primary));
 }
 
 .page-desc {

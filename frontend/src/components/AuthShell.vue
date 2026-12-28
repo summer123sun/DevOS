@@ -12,7 +12,7 @@
         </p>
         <ul class="brand-features">
           <li v-for="item in features" :key="item.title" class="feature-item">
-            <el-icon class="feature-icon"><component :is="item.icon" /></el-icon>
+            <el-icon class="feature-icon" :style="{ background: item.color }"><component :is="item.icon" /></el-icon>
             <div class="feature-text">
               <span class="feature-title">{{ item.title }}</span>
               <span class="feature-desc">{{ item.desc }}</span>
@@ -38,14 +38,15 @@ interface FeatureItem {
   title: string
   desc: string
   icon: Component
+  color: string
 }
 
-// 品牌区特性短语（与项目定位保持一致）
+// 品牌区特性短语（与项目定位保持一致），图标取各模块主题色
 const features: FeatureItem[] = [
-  { title: '集中管理', desc: '项目、任务、知识笔记、代码片段与 Bug 经验统一沉淀', icon: markRaw(Collection) },
-  { title: '统一检索', desc: '跨知识、代码、Bug 的内容关联与快速定位', icon: markRaw(Search) },
-  { title: 'AI 助手', desc: '基于个人知识库的问答、资料总结与内容归档', icon: markRaw(ChatDotRound) },
-  { title: '成长追踪', desc: '学习目标与投入记录，持续积累个人数字资产', icon: markRaw(TrendCharts) }
+  { title: '集中管理', desc: '项目、任务、知识笔记、代码片段与 Bug 经验统一沉淀', icon: markRaw(Collection), color: '#3b7ddd' },
+  { title: '统一检索', desc: '跨知识、代码、Bug 的内容关联与快速定位', icon: markRaw(Search), color: '#0e9aa7' },
+  { title: 'AI 助手', desc: '基于个人知识库的问答、资料总结与内容归档', icon: markRaw(ChatDotRound), color: '#9b51e0' },
+  { title: '成长追踪', desc: '学习目标与投入记录，持续积累个人数字资产', icon: markRaw(TrendCharts), color: '#d94f8c' }
 ]
 </script>
 
@@ -132,8 +133,8 @@ const features: FeatureItem[] = [
   height: 34px;
   font-size: 18px;
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
+  border-radius: 9px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .feature-text {

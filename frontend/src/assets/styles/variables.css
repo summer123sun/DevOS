@@ -4,6 +4,8 @@
 :root {
   /* 品牌色：靛蓝紫，唯一主强调色 */
   --devos-color-primary: #6658d9;
+  --mod-accent: #6658d9;
+  --mod-accent-rgb: 102, 88, 217;
   --devos-color-primary-hover: #8b7cf6;
   --devos-color-primary-active: #5346c4;
   --devos-color-primary-light: #eeebff;
@@ -141,4 +143,159 @@ html.dark {
   --el-border-color: #34314f;
   --el-border-color-light: #2b2842;
   --el-border-color-lighter: #282640;
+}
+
+/* 模块主题色：data-module 驱动，各板块主色与 Element 组件色阶联动 */
+[data-module="dashboard"] {
+  --mod-accent: #6658D9;
+  --mod-accent-rgb: 102, 88, 217;
+  --devos-color-primary: #6658D9;
+  --devos-color-primary-hover: #948ae4;
+  --devos-color-primary-active: #5246ae;
+  --devos-color-primary-light: #f0eefb;
+  --devos-color-primary-soft: #f6f5fd;
+  --el-color-primary: #6658D9;
+  --el-color-primary-light-3: #948ae4;
+  --el-color-primary-light-5: #b2acec;
+  --el-color-primary-light-7: #d1cdf4;
+  --el-color-primary-light-8: #e0def7;
+  --el-color-primary-light-9: #f0eefb;
+  --el-color-primary-dark-2: #5246ae;
+  --el-fill-color-light: #f6f5fd;
+}
+[data-module="projects"] {
+  --mod-accent: #3B7DDD;
+  --mod-accent-rgb: 59, 125, 221;
+  --devos-color-primary: #3B7DDD;
+  --devos-color-primary-hover: #76a4e7;
+  --devos-color-primary-active: #2f64b1;
+  --devos-color-primary-light: #ebf2fc;
+  --devos-color-primary-soft: #f3f7fd;
+  --el-color-primary: #3B7DDD;
+  --el-color-primary-light-3: #76a4e7;
+  --el-color-primary-light-5: #9dbeee;
+  --el-color-primary-light-7: #c4d8f5;
+  --el-color-primary-light-8: #d8e5f8;
+  --el-color-primary-light-9: #ebf2fc;
+  --el-color-primary-dark-2: #2f64b1;
+  --el-fill-color-light: #f3f7fd;
+}
+[data-module="knowledge"] {
+  --mod-accent: #1F9D6B;
+  --mod-accent-rgb: 31, 157, 107;
+  --devos-color-primary: #1F9D6B;
+  --devos-color-primary-hover: #62ba97;
+  --devos-color-primary-active: #197e56;
+  --devos-color-primary-light: #e9f5f0;
+  --devos-color-primary-soft: #f2f9f6;
+  --el-color-primary: #1F9D6B;
+  --el-color-primary-light-3: #62ba97;
+  --el-color-primary-light-5: #8fceb5;
+  --el-color-primary-light-7: #bce2d3;
+  --el-color-primary-light-8: #d2ebe1;
+  --el-color-primary-light-9: #e9f5f0;
+  --el-color-primary-dark-2: #197e56;
+  --el-fill-color-light: #f2f9f6;
+}
+[data-module="snippets"] {
+  --mod-accent: #D9822B;
+  --mod-accent-rgb: 217, 130, 43;
+  --devos-color-primary: #D9822B;
+  --devos-color-primary-hover: #e4a86b;
+  --devos-color-primary-active: #ae6822;
+  --devos-color-primary-light: #fbf2ea;
+  --devos-color-primary-soft: #fdf8f2;
+  --el-color-primary: #D9822B;
+  --el-color-primary-light-3: #e4a86b;
+  --el-color-primary-light-5: #ecc095;
+  --el-color-primary-light-7: #f4dabf;
+  --el-color-primary-light-8: #f7e6d5;
+  --el-color-primary-light-9: #fbf2ea;
+  --el-color-primary-dark-2: #ae6822;
+  --el-fill-color-light: #fdf8f2;
+}
+[data-module="bugs"] {
+  --mod-accent: #DC5656;
+  --mod-accent-rgb: 220, 86, 86;
+  --devos-color-primary: #DC5656;
+  --devos-color-primary-hover: #e68989;
+  --devos-color-primary-active: #b04545;
+  --devos-color-primary-light: #fceeee;
+  --devos-color-primary-soft: #fdf5f5;
+  --el-color-primary: #DC5656;
+  --el-color-primary-light-3: #e68989;
+  --el-color-primary-light-5: #eeaaaa;
+  --el-color-primary-light-7: #f4cccc;
+  --el-color-primary-light-8: #f8dddd;
+  --el-color-primary-light-9: #fceeee;
+  --el-color-primary-dark-2: #b04545;
+  --el-fill-color-light: #fdf5f5;
+}
+[data-module="search"] {
+  --mod-accent: #0E9AA7;
+  --mod-accent-rgb: 14, 154, 167;
+  --devos-color-primary: #0E9AA7;
+  --devos-color-primary-hover: #56b8c1;
+  --devos-color-primary-active: #0b7b86;
+  --devos-color-primary-light: #e7f5f6;
+  --devos-color-primary-soft: #f1f9fa;
+  --el-color-primary: #0E9AA7;
+  --el-color-primary-light-3: #56b8c1;
+  --el-color-primary-light-5: #86ccd3;
+  --el-color-primary-light-7: #b7e1e5;
+  --el-color-primary-light-8: #cfebed;
+  --el-color-primary-light-9: #e7f5f6;
+  --el-color-primary-dark-2: #0b7b86;
+  --el-fill-color-light: #f1f9fa;
+}
+[data-module="ai"] {
+  --mod-accent: #9B51E0;
+  --mod-accent-rgb: 155, 81, 224;
+  --devos-color-primary: #9B51E0;
+  --devos-color-primary-hover: #b985e9;
+  --devos-color-primary-active: #7c41b3;
+  --devos-color-primary-light: #f5eefc;
+  --devos-color-primary-soft: #f9f5fd;
+  --el-color-primary: #9B51E0;
+  --el-color-primary-light-3: #b985e9;
+  --el-color-primary-light-5: #cda8f0;
+  --el-color-primary-light-7: #e1cbf6;
+  --el-color-primary-light-8: #ebdcf9;
+  --el-color-primary-light-9: #f5eefc;
+  --el-color-primary-dark-2: #7c41b3;
+  --el-fill-color-light: #f9f5fd;
+}
+[data-module="growth"] {
+  --mod-accent: #D94F8C;
+  --mod-accent-rgb: 217, 79, 140;
+  --devos-color-primary: #D94F8C;
+  --devos-color-primary-hover: #e484ae;
+  --devos-color-primary-active: #ae3f70;
+  --devos-color-primary-light: #fbedf4;
+  --devos-color-primary-soft: #fdf4f8;
+  --el-color-primary: #D94F8C;
+  --el-color-primary-light-3: #e484ae;
+  --el-color-primary-light-5: #eca7c6;
+  --el-color-primary-light-7: #f4cadc;
+  --el-color-primary-light-8: #f7dce8;
+  --el-color-primary-light-9: #fbedf4;
+  --el-color-primary-dark-2: #ae3f70;
+  --el-fill-color-light: #fdf4f8;
+}
+[data-module="settings"] {
+  --mod-accent: #5A6B8C;
+  --mod-accent-rgb: 90, 107, 140;
+  --devos-color-primary: #5A6B8C;
+  --devos-color-primary-hover: #8c97ae;
+  --devos-color-primary-active: #485670;
+  --devos-color-primary-light: #eef0f4;
+  --devos-color-primary-soft: #f5f6f8;
+  --el-color-primary: #5A6B8C;
+  --el-color-primary-light-3: #8c97ae;
+  --el-color-primary-light-5: #acb5c6;
+  --el-color-primary-light-7: #ced3dc;
+  --el-color-primary-light-8: #dee1e8;
+  --el-color-primary-light-9: #eef0f4;
+  --el-color-primary-dark-2: #485670;
+  --el-fill-color-light: #f5f6f8;
 }

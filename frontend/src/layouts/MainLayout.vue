@@ -1,5 +1,5 @@
 <template>
-  <div class="main-layout">
+  <div class="main-layout" :data-module="currentModule">
     <header class="floating-header">
       <div class="glass-pill">
         <div class="pill-brand" @click="go('/dashboard')">
@@ -20,6 +20,7 @@
             type="button"
             class="pill-nav-item"
             :class="{ 'is-active': isActive(item.path) }"
+            :style="{ '--item-accent': moduleColor(item.path) }"
             @click="go(item.path)"
           >
             <el-icon class="pill-icon"><component :is="item.icon" /></el-icon>
@@ -112,8 +113,20 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const activePath = computed(() => route.path)
+/** 路由首段映射到模块主题色（详情页如 /projects/:id 归属 projects） */
+const currentModule = computed(() => {
+  const seg = activePath.value.split('/').filter(Boolean)[0] || 'dashboard'
+  return (navItems as NavItem[]).some((n) => n.path === '/' + seg) ? seg : 'dashboard'
+})
 const isActive = (path: string) => path === '/' ? activePath.value === '/' : activePath.value === path || activePath.value.startsWith(path + '/')
 const go = (path: string) => { void router.push(path) }
+/** 每个导航项的主题色（与 variables.css 的 data-module 色板一致） */
+const MODULE_COLORS: Record<string, string> = {
+  dashboard: '#6658d9', projects: '#3b7ddd', knowledge: '#1f9d6b',
+  snippets: '#d9822b', bugs: '#dc5656', search: '#0e9aa7',
+  ai: '#9b51e0', growth: '#d94f8c', settings: '#5a6b8c'
+}
+const moduleColor = (path: string) => MODULE_COLORS[path.split('/').filter(Boolean)[0] || 'dashboard'] || '#6658d9'
 
 /* ① 流体高亮：水平滑块跟随激活导航项，切换时拉伸+弹性回弹 */
 const navEl = ref<HTMLElement | null>(null)
@@ -200,8 +213,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
   font-size: 15px;
   font-weight: 700;
   color: #ffffff;
-  background: var(--devos-color-primary);
-  box-shadow: 0 3px 10px rgba(102, 88, 217, 0.32);
+  background: var(--mod-accent);
+  box-shadow: 0 3px 10px rgba(var(--mod-accent-rgb), 0.32);
 }
 .brand-name {
   font-size: 15px;
@@ -228,8 +241,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
   height: 100%;
   z-index: 0;
   border-radius: 999px;
-  background: var(--devos-color-primary);
-  box-shadow: 0 4px 14px rgba(102, 88, 217, 0.32);
+  background: var(--mod-accent);
+  box-shadow: 0 4px 14px rgba(var(--mod-accent-rgb), 0.32);
   pointer-events: none;
   will-change: transform, width;
   transition:
@@ -264,7 +277,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
   cursor: pointer;
   transition: color 180ms ease;
 }
-.pill-nav-item:hover { color: var(--devos-color-text); }
+.pill-nav-item:hover { color: var(--item-accent, var(--devos-color-primary)); }
 .pill-nav-item.is-active { color: #ffffff; font-weight: 600; }
 .pill-icon { font-size: 15px; transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 /* ⑧ 玻璃胶囊图标波浪放大反馈 */
@@ -287,12 +300,12 @@ async function handleCommand(command: string | number | object): Promise<void> {
   border: 1px solid var(--devos-color-border);
   border-radius: 10px;
   background: var(--devos-color-primary-soft);
-  color: var(--devos-color-primary);
+  color: var(--mod-accent);
   font-size: 15px;
   cursor: pointer;
   transition: background 180ms ease, border-color 180ms ease;
 }
-.overview-btn:hover { background: var(--devos-color-primary-light); border-color: var(--devos-color-primary); }
+.overview-btn:hover { background: var(--devos-color-primary-light); border-color: var(--mod-accent); }
 .user-trigger { display: flex; align-items: center; cursor: pointer; outline: none; }
 .user-avatar {
   font-size: 13px;
