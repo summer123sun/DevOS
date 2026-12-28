@@ -15,15 +15,15 @@
   --devos-color-sidebar-text: #b9b5d1;
   --devos-color-sidebar-text-strong: #ffffff;
 
-  /* 中性色：雾白内容区 + 纯白卡片 + 弱边框 */
-  --devos-color-bg: #f7f8fc;
-  --devos-color-surface: #ffffff;
-  --devos-color-surface-raised: #f2f3f9;
-  --devos-color-border: #e8eaf1;
-  --devos-color-border-light: #f0f1f6;
+  /* 中性色：纯白工作区 + 无边框灰衬垫（Adam Perlis：white bg / gray mat / cards with no borders） */
+  --devos-color-bg: #ffffff;
+  --devos-color-surface: #f5f5f8;
+  --devos-color-surface-raised: #ececf1;
+  --devos-color-border: #ececf2;
+  --devos-color-border-light: #f2f2f6;
   --devos-color-text: #25283a;
-  --devos-color-text-secondary: #626782;
-  --devos-color-text-muted: #9297b0;
+  --devos-color-text-secondary: #6a6f86;
+  --devos-color-text-muted: #9a9fb3;
 
   /* 状态色：清晰克制 */
   --devos-color-success: #1f9d6b;
@@ -35,8 +35,8 @@
   --devos-header-height: 64px;
   --devos-content-gap: 20px;
 
-  /* 圆角：8–14px，适量不夸张 */
-  --devos-radius-card: 12px;
+  /* 圆角：灰衬垫大圆角，胶囊导航 999px */
+  --devos-radius-card: 16px;
   --devos-radius-btn: 8px;
   --devos-radius-sm: 6px;
 
@@ -93,7 +93,7 @@
   --el-color-error-dark-2: #b04040;
 
   --el-bg-color: #ffffff;
-  --el-bg-color-page: #f7f8fc;
+  --el-bg-color-page: #ffffff;
   --el-bg-color-overlay: #ffffff;
   --el-fill-color-blank: #ffffff;
   --el-fill-color-light: #f5f3ff;

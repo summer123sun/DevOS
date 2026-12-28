@@ -1,84 +1,79 @@
 <template>
   <div class="main-layout">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <span class="brand-mark">D</span>
-        <div class="brand-text">
+    <header class="floating-header">
+      <div class="glass-pill">
+        <div class="pill-brand" @click="go('/dashboard')">
+          <span class="brand-mark">D</span>
           <span class="brand-name">DevOS</span>
-          <span class="brand-sub">开发者工作空间</span>
         </div>
-      </div>
 
-      <div class="sidebar-menu-wrap">
-        <div
-          class="fluid-indicator"
-          :class="{ 'is-stretching': stretching }"
-          :style="indicatorStyle"
-        />
-        <el-menu ref="menuEl" class="sidebar-menu" :default-active="activePath" router>
-          <el-menu-item v-for="item in navItems" :key="item.path" :index="item.path">
-            <el-icon><component :is="item.icon" /></el-icon>
-            <span>{{ item.title }}</span>
-          </el-menu-item>
-        </el-menu>
-      </div>
-
-      <div class="sidebar-footer">v0.1 · 课程设计</div>
-    </aside>
-
-    <div class="layout-body">
-      <header class="topbar">
-        <div class="topbar-title">{{ pageTitle }}</div>
-
-        <div class="topbar-actions">
+        <nav ref="navEl" class="pill-nav">
+          <!-- ① 流体高亮：水平滑块跟随激活项，拉伸+回弹 -->
+          <div
+            class="fluid-pill"
+            :class="{ 'is-stretching': stretching }"
+            :style="indicatorStyle"
+          />
           <button
-            v-magnetic="0.22"
+            v-for="item in navItems"
+            :key="item.path"
+            type="button"
+            class="pill-nav-item"
+            :class="{ 'is-active': isActive(item.path) }"
+            @click="go(item.path)"
+          >
+            <el-icon class="pill-icon"><component :is="item.icon" /></el-icon>
+            <span>{{ item.title }}</span>
+          </button>
+        </nav>
+
+        <div class="pill-actions">
+          <button
+            v-magnetic="0.2"
             type="button"
             class="overview-btn"
             title="一键总览（Alt + O）"
             @click="overviewRef?.open()"
           >
-            <el-icon><Grid /></el-icon><span>总览</span>
+            <el-icon><Grid /></el-icon>
           </button>
 
           <el-dropdown trigger="click" @command="handleCommand">
-          <div class="user-trigger">
-            <el-avatar :size="28" :src="userStore.profile?.avatarUrl || undefined" class="user-avatar">
-              {{ userStore.avatarText }}
-            </el-avatar>
-            <span class="user-name">{{ userStore.displayName }}</span>
-            <el-icon class="user-arrow"><ArrowDown /></el-icon>
-          </div>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="settings">
-                <el-icon><Setting /></el-icon>设置
-              </el-dropdown-item>
-              <el-dropdown-item command="logout" divided>
-                <el-icon><SwitchButton /></el-icon>退出登录
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+            <div class="user-trigger">
+              <el-avatar :size="28" :src="userStore.profile?.avatarUrl || undefined" class="user-avatar">
+                {{ userStore.avatarText }}
+              </el-avatar>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="settings">
+                  <el-icon><Setting /></el-icon>设置
+                </el-dropdown-item>
+                <el-dropdown-item command="logout" divided>
+                  <el-icon><SwitchButton /></el-icon>退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <main class="page-content">
+    <main class="page-content">
+      <div class="content-inner">
         <router-view />
-      </main>
-    </div>
+      </div>
+    </main>
 
-    <GlassDock />
     <OverviewLauncher ref="overviewRef" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, nextTick, onMounted, ref, watch, type Component } from 'vue'
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
-  ArrowDown,
   ChatDotRound,
   Collection,
   Folder,
@@ -92,7 +87,6 @@ import {
   Warning
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
-import GlassDock from '@/motion/GlassDock.vue'
 import OverviewLauncher from '@/motion/OverviewLauncher.vue'
 
 interface NavItem {
@@ -101,16 +95,15 @@ interface NavItem {
   icon: Component
 }
 
-// 侧栏导航固定顺序：工作台、项目、知识、代码、Bug、全局检索、AI 助手、个人成长、设置
 const navItems: NavItem[] = [
   { path: '/dashboard', title: '工作台', icon: markRaw(Odometer) },
   { path: '/projects', title: '项目', icon: markRaw(Folder) },
   { path: '/knowledge', title: '知识', icon: markRaw(Collection) },
   { path: '/snippets', title: '代码', icon: markRaw(Tickets) },
   { path: '/bugs', title: 'Bug', icon: markRaw(Warning) },
-  { path: '/search', title: '全局检索', icon: markRaw(Search) },
-  { path: '/ai', title: 'AI 助手', icon: markRaw(ChatDotRound) },
-  { path: '/growth', title: '个人成长', icon: markRaw(TrendCharts) },
+  { path: '/search', title: '检索', icon: markRaw(Search) },
+  { path: '/ai', title: 'AI', icon: markRaw(ChatDotRound) },
+  { path: '/growth', title: '成长', icon: markRaw(TrendCharts) },
   { path: '/settings', title: '设置', icon: markRaw(Setting) }
 ]
 
@@ -119,31 +112,32 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const activePath = computed(() => route.path)
-const pageTitle = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : 'DevOS'))
+const isActive = (path: string) => path === '/' ? activePath.value === '/' : activePath.value === path || activePath.value.startsWith(path + '/')
+const go = (path: string) => { void router.push(path) }
 
-/* ① 流体高亮：滑块跟随激活项，切换时拉伸+回弹 */
-const menuEl = ref<HTMLElement | null>(null)
+/* ① 流体高亮：水平滑块跟随激活导航项，切换时拉伸+弹性回弹 */
+const navEl = ref<HTMLElement | null>(null)
 const overviewRef = ref<InstanceType<typeof OverviewLauncher> | null>(null)
 const stretching = ref(false)
-const indicatorStyle = ref<Record<string, string>>({ transform: 'translateY(0px)', height: '42px' })
+const indicatorStyle = ref<Record<string, string>>({ transform: 'translateX(0px)', width: '0px' })
 let stretchTimer: ReturnType<typeof setTimeout> | null = null
 
 function syncIndicator() {
-  const inst = menuEl.value as unknown as { $el?: HTMLElement } | null
-  const root = inst?.$el ?? (menuEl.value as unknown as HTMLElement | null)
+  const root = navEl.value
   if (!root) return
-  const active = root.querySelector('.el-menu-item.is-active') as HTMLElement | null
+  const active = root.querySelector('.pill-nav-item.is-active') as HTMLElement | null
   if (!active) return
   stretching.value = true
   indicatorStyle.value = {
-    transform: `translateY(${active.offsetTop}px)`,
-    height: `${active.offsetHeight}px`
+    transform: `translateX(${active.offsetLeft}px)`,
+    width: `${active.offsetWidth}px`
   }
   if (stretchTimer) clearTimeout(stretchTimer)
   stretchTimer = setTimeout(() => { stretching.value = false }, 380)
 }
 watch(activePath, () => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
-onMounted(() => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
+onMounted(() => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60); window.addEventListener('resize', syncIndicator) })
+onBeforeUnmount(() => { window.removeEventListener('resize', syncIndicator) })
 
 async function handleCommand(command: string | number | object): Promise<void> {
   if (command === 'settings') {
@@ -164,165 +158,142 @@ async function handleCommand(command: string | number | object): Promise<void> {
   background: var(--devos-color-bg);
 }
 
-.sidebar {
-  position: fixed;
+/* 顶部悬浮液态玻璃胶囊导航（Adam Perlis：a header that's just a small pill） */
+.floating-header {
+  position: sticky;
   top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 20;
+  z-index: 40;
   display: flex;
-  flex-direction: column;
-  width: var(--devos-sidebar-width);
-  background: var(--devos-color-sidebar);
+  justify-content: center;
+  padding: 18px 24px 0;
 }
-
-.sidebar-brand {
+.glass-pill {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: var(--devos-header-height);
-  padding: 0 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 16px;
+  max-width: 100%;
+  padding: 7px 10px 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 30px rgba(37, 40, 58, 0.08), 0 1px 2px rgba(37, 40, 58, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
-
+.pill-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 12px;
+  border-right: 1px solid var(--devos-color-border);
+  cursor: pointer;
+  flex: none;
+}
 .brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  font-size: 17px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 15px;
   font-weight: 700;
   color: #ffffff;
   background: var(--devos-color-primary);
-  border-radius: 9px;
+  box-shadow: 0 3px 10px rgba(102, 88, 217, 0.32);
 }
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
 .brand-name {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: var(--devos-color-sidebar-text-strong);
-}
-
-.brand-sub {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.48);
-}
-
-.sidebar-menu-wrap {
-  position: relative;
-  flex: 1;
-  overflow-y: auto;
-}
-.sidebar-menu {
-  padding: 12px 0;
-  border-right: none;
-  background: transparent;
-  --el-menu-bg-color: transparent;
-  --el-menu-text-color: var(--devos-color-sidebar-text);
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.07);
-  --el-menu-active-color: #ffffff;
-  --el-menu-item-height: 42px;
-  transition: color 180ms ease-out;
-}
-
-.sidebar-menu :deep(.el-menu-item) {
-  position: relative;
-  z-index: 1;
-  height: 42px;
-  margin: 2px 12px;
-  line-height: 42px;
-  font-size: 13px;
-  border-radius: var(--devos-radius-btn);
-  transition: background-color 180ms ease-out, color 180ms ease-out;
-}
-
-.sidebar-menu :deep(.el-menu-item .el-icon) {
-  font-size: 16px;
-}
-
-.sidebar-menu :deep(.el-menu-item:hover) {
-  color: var(--devos-color-sidebar-text-strong);
-  background: rgba(255, 255, 255, 0.07);
-}
-
-/* 选中背景交给 .fluid-indicator 液体滑块 */
-.sidebar-menu :deep(.el-menu-item.is-active) {
-  font-weight: 600;
-  color: #ffffff;
-  background: transparent;
-}
-.sidebar-menu :deep(.el-menu-item.is-active:hover) {
-  background: transparent;
-}
-
-.sidebar-footer {
-  padding: 12px 18px;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.38);
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.layout-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  margin-left: var(--devos-sidebar-width);
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--devos-header-height);
-  padding: 0 var(--devos-space-lg);
-  background: var(--devos-color-surface);
-  border-bottom: 1px solid var(--devos-color-border);
-}
-
-.topbar-title {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.3px;
   color: var(--devos-color-text);
 }
-.topbar-actions { display: flex; align-items: center; gap: 12px; }
-.overview-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 34px; padding: 0 14px; border-radius: 8px;
-  border: 1px solid var(--devos-color-border);
-  background: var(--devos-color-primary-soft);
-  color: var(--devos-color-primary);
-  font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease;
-}
-.overview-btn:hover { background: var(--devos-color-primary-light); border-color: var(--devos-color-primary); }
 
-.user-trigger {
+.pill-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pill-nav::-webkit-scrollbar { display: none; }
+
+/* ① 流体高亮水平滑块 */
+.fluid-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--devos-color-primary);
+  box-shadow: 0 4px 14px rgba(102, 88, 217, 0.32);
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 260ms ease;
+}
+.fluid-pill.is-stretching {
+  border-radius: 14px;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    width 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    border-radius 340ms ease;
+}
+
+.pill-nav-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--devos-color-text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.pill-nav-item:hover { color: var(--devos-color-text); }
+.pill-nav-item.is-active { color: #ffffff; font-weight: 600; }
+.pill-icon { font-size: 15px; transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* ⑧ 玻璃胶囊图标波浪放大反馈 */
+.pill-nav-item:hover .pill-icon { transform: scale(1.18); }
+
+.pill-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 10px;
-  cursor: pointer;
-  border-radius: var(--devos-radius-btn);
-  outline: none;
-  transition: background-color 0.2s;
+  padding-left: 8px;
+  border-left: 1px solid var(--devos-color-border);
+  flex: none;
 }
-
-.user-trigger:hover {
+.overview-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--devos-color-border);
+  border-radius: 10px;
   background: var(--devos-color-primary-soft);
+  color: var(--devos-color-primary);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
 }
-
+.overview-btn:hover { background: var(--devos-color-primary-light); border-color: var(--devos-color-primary); }
+.user-trigger { display: flex; align-items: center; cursor: pointer; outline: none; }
 .user-avatar {
   font-size: 13px;
   font-weight: 600;
@@ -330,44 +301,21 @@ async function handleCommand(command: string | number | object): Promise<void> {
   background: var(--devos-color-primary);
 }
 
-.user-name {
-  max-width: 140px;
-  overflow: hidden;
-  font-size: 13px;
-  color: var(--devos-color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.user-arrow {
-  font-size: 12px;
-  color: var(--devos-color-text-muted);
-}
-
 .page-content {
-  flex: 1;
-  padding: var(--devos-content-gap);
+  padding: 12px 24px 64px;
+}
+.content-inner {
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
-@media (max-width: 860px) {
-  .sidebar {
-    width: 64px;
-  }
-
-  .brand-text,
-  .brand-sub,
-  .sidebar-footer,
-  .sidebar-menu :deep(.el-menu-item span) {
-    display: none;
-  }
-
-  .sidebar-brand {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .layout-body {
-    margin-left: 64px;
-  }
+@media (max-width: 720px) {
+  .pill-brand .brand-name { display: none; }
+  .pill-brand { padding-right: 8px; }
+  .pill-nav-item span { display: none; }
+  .pill-nav-item { padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fluid-pill, .pill-nav-item, .pill-icon { transition-duration: 0.01ms !important; }
 }
 </style>

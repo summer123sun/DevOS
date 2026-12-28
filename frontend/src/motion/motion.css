@@ -5,30 +5,7 @@
    全部基于 transform / opacity，零外部依赖，尊重 prefers-reduced-motion
    ========================================================================== */
 
-/* ① 流体高亮：导航指示块像液体一样拉伸、滑动、回弹 */
-.fluid-indicator {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  z-index: 0;
-  border-radius: var(--devos-radius-btn);
-  background: var(--devos-color-primary);
-  box-shadow: 0 4px 14px rgba(102, 88, 217, 0.34);
-  pointer-events: none;
-  will-change: transform, height;
-  transition:
-    transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    height 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    border-radius 260ms ease;
-}
-/* 切换瞬间液体拉伸（横向收缩、纵向拉长）再回弹 */
-.fluid-indicator.is-stretching {
-  border-radius: 18px;
-  transition:
-    transform 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
-    height 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
-    border-radius 340ms ease;
-}
+/* ① 流体高亮：水平胶囊滑块见 MainLayout.vue 的 .fluid-pill（随无侧栏顶部导航迁移） */
 
 /* ② 卡片追光：径向光晕跟随鼠标 */
 .motion-spotlight {
@@ -186,7 +163,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fluid-indicator, .motion-spotlight::before, .motion-reveal,
+  .fluid-pill, .motion-spotlight::before, .motion-reveal,
   .motion-magnetic, .overview-tile, .flip-card {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
