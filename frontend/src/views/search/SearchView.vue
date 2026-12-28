@@ -350,7 +350,7 @@ watch(
   padding: 1px 8px;
   font-size: 12px;
   line-height: 20px;
-  background: #ffffff;
+  background: var(--devos-color-surface);
   border: 1px solid;
   border-radius: 999px;
 }

@@ -221,6 +221,18 @@
         <el-form-item label="标题" required>
           <el-input v-model="saveForm.title" maxlength="120" show-word-limit placeholder="不超过 120 字" />
         </el-form-item>
+        <el-form-item label="分类">
+          <el-select
+            v-model="saveForm.categoryId"
+            clearable
+            :loading="categoryLoading"
+            :disabled="!categoryAvailable"
+            :placeholder="categoryPlaceholder"
+            :style="{ width: '100%' }"
+          >
+            <el-option v-for="item in categoryOptions" :key="item.id" :label="item.label" :value="item.id" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="正文" required>
           <el-input v-model="saveForm.content" type="textarea" :autosize="{ minRows: 8, maxRows: 16 }" />
         </el-form-item>
@@ -235,7 +247,7 @@
 </template>
 
 <script setup lang="ts">
-import { markRaw, nextTick, onMounted, ref } from 'vue'
+import { computed, markRaw, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -254,10 +266,12 @@ import {
   deleteConversationApi,
   getConversationApi,
   listConversationsApi,
+  listKnowledgeCategoriesApi,
   parseChatEvent,
   renameConversationApi,
   saveAsKnowledgeApi,
   type ConversationVO,
+  type KnowledgeCategoryNode,
   type MessageRole,
   type ReferenceVO
 } from '@/api/ai'
@@ -318,7 +332,47 @@ let keySeed = 0
 /* ---------- 保存为知识 ---------- */
 const saveDialogVisible = ref(false)
 const saving = ref(false)
-const saveForm = ref({ title: '', content: '' })
+const saveForm = ref({ title: '', content: '', categoryId: '' })
+
+/* 分类来自 API-19（队友 B）。dev 基线上尚未上线，取不到时置灰并说明，不伪造选项。 */
+const categoryLoading = ref(false)
+const categoryAvailable = ref(false)
+const categoryOptions = ref<{ id: string; label: string }[]>([])
+const categoryPlaceholder = computed(() => {
+  if (categoryLoading.value) return '分类加载中…'
+  if (!categoryAvailable.value) return '分类接口未上线，可保存后在知识页设置'
+  return categoryOptions.value.length ? '可不选' : '暂无分类，可保存后在知识页新建'
+})
+
+/** 把分类树压平成带层级前缀的选项，最多三层 */
+function flattenCategories(nodes: KnowledgeCategoryNode[], depth = 0): { id: string; label: string }[] {
+  const result: { id: string; label: string }[] = []
+  for (const node of nodes ?? []) {
+    if (!node?.id) continue
+    const count = typeof node.count === 'number' ? `（${node.count}）` : ''
+    result.push({ id: node.id, label: `${'　'.repeat(depth)}${node.name}${count}` })
+    if (node.children?.length && depth < 2) {
+      result.push(...flattenCategories(node.children, depth + 1))
+    }
+  }
+  return result
+}
+
+async function loadCategories(): Promise<void> {
+  if (categoryAvailable.value || categoryLoading.value) return
+  categoryLoading.value = true
+  try {
+    const tree = await listKnowledgeCategoriesApi(true)
+    categoryOptions.value = flattenCategories(Array.isArray(tree) ? tree : [])
+    categoryAvailable.value = true
+  } catch {
+    // 接口未上线或无权限：保持置灰，保存时不带 categoryId
+    categoryAvailable.value = false
+    categoryOptions.value = []
+  } finally {
+    categoryLoading.value = false
+  }
+}
 
 function nextKey(prefix: string): string {
   keySeed += 1
@@ -625,9 +679,11 @@ function openSaveDialog(item: ChatItem): void {
   }
   saveForm.value = {
     title: item.question ? item.question.slice(0, 60) : 'AI 问答整理',
-    content: item.content
+    content: item.content,
+    categoryId: ''
   }
   saveDialogVisible.value = true
+  void loadCategories()
 }
 
 async function submitSave(): Promise<void> {
@@ -643,7 +699,11 @@ async function submitSave(): Promise<void> {
   }
   saving.value = true
   try {
-    const saved = await saveAsKnowledgeApi({ title, content })
+    const saved = await saveAsKnowledgeApi({
+      title,
+      content,
+      categoryId: categoryAvailable.value && saveForm.value.categoryId ? saveForm.value.categoryId : undefined
+    })
     saveDialogVisible.value = false
     ElMessageBox.confirm(`已保存为知识草稿「${saved.title}」，是否立即打开编辑？`, '保存成功', {
       confirmButtonText: '去查看',
@@ -858,7 +918,7 @@ onMounted(() => {
 }
 
 .avatar-user {
-  color: #ffffff;
+  color: var(--devos-color-surface);
   background: var(--devos-color-primary);
 }
 
@@ -880,7 +940,7 @@ onMounted(() => {
 }
 
 .bubble-user {
-  color: #ffffff;
+  color: var(--devos-color-surface);
   white-space: pre-wrap;
   word-break: break-word;
   background: var(--devos-color-primary);

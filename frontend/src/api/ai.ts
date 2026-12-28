@@ -85,6 +85,25 @@ export interface SaveKnowledgePayload {
   sourceMessageId?: string
 }
 
+/** API-33 资料总结：仅使用所选资料，不调用外部检索 */
+export interface SummaryPayload {
+  sourceType: 'knowledge' | 'event' | 'bug'
+  sourceIds: string[]
+  mode: 'summary' | 'troubleshoot' | 'organize'
+}
+
+/**
+ * 知识分类节点（API-19 由队友 B 提供）。
+ * 这里只读消费，用于「保存为知识」选择分类；B 的分支合入后可迁移到 api/knowledge.ts。
+ */
+export interface KnowledgeCategoryNode {
+  id: string
+  name: string
+  parentId?: string | null
+  count?: number
+  children?: KnowledgeCategoryNode[] | null
+}
+
 /* ---------- 接口封装 ---------- */
 
 /** API-43 会话列表（按最近消息时间倒序） */
@@ -113,6 +132,27 @@ export function deleteConversationApi(id: string): Promise<{ id: string }> {
 /** API-34 用户确认后保存为知识草稿（source_type=2、status=0） */
 export function saveAsKnowledgeApi(data: SaveKnowledgePayload): Promise<SavedKnowledgeVO> {
   return post<SavedKnowledgeVO>('/ai/save', data)
+}
+
+/** API-33 资料总结结果（对应后端 SummaryVO） */
+export interface SummaryVO {
+  content: string
+  model: string
+  sourceCount: number
+  references: ReferenceVO[]
+}
+
+/** API-33 资料总结（对所选知识/日志/Bug 生成总结，供详情页调用） */
+export function summaryApi(data: SummaryPayload): Promise<SummaryVO> {
+  return post<SummaryVO>('/ai/summary', data)
+}
+
+/**
+ * API-19 知识分类树（队友 B 提供）。
+ * silent 为 true 时由调用方降级处理：dev 基线上该接口尚未上线，返回 40401。
+ */
+export function listKnowledgeCategoriesApi(silent = true): Promise<KnowledgeCategoryNode[]> {
+  return get<KnowledgeCategoryNode[]>('/categories', { silent })
 }
 
 /** 解析一条 SSE data 文本为事件对象，无法识别时返回 null */

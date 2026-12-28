@@ -263,7 +263,8 @@ const statCards = computed<StatCard[]>(() => {
       icon: markRaw(Folder),
       color: 'var(--devos-color-primary)',
       bg: 'var(--devos-color-primary-light)',
-      route: '/projects'
+      // 卡片语义是「进行中」，跳转时带上状态筛选（项目列表读 URL 的 status）
+      route: '/projects?status=1'
     },
     {
       key: 'task',
@@ -290,7 +291,8 @@ const statCards = computed<StatCard[]>(() => {
       icon: markRaw(Warning),
       color: 'var(--devos-color-danger)',
       bg: 'var(--el-color-danger-light-9)',
-      route: '/bugs'
+      // 卡片语义是「已解决」，Bug 列表同样按 URL 的 status 筛选
+      route: '/bugs?status=2'
     }
   ]
 })
@@ -324,9 +326,9 @@ function handleStatClick(card: StatCard): void {
 }
 
 function progressColor(progress: number): string {
-  if (progress >= 100) return '#2e7d4f'
-  if (progress >= 60) return '#2b5797'
-  return '#c07000'
+  if (progress >= 100) return 'var(--devos-color-success)'
+  if (progress >= 60) return 'var(--devos-color-primary)'
+  return 'var(--devos-color-warning)'
 }
 
 async function advanceTask(task: DashboardTask): Promise<void> {

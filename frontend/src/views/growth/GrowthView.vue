@@ -94,8 +94,8 @@
 
         <div v-else class="chart">
           <div class="chart-y">
-            <span>{{ formatMinutes(maxMonthlyMinutes) }}</span>
-            <span>{{ formatMinutes(Math.round(maxMonthlyMinutes / 2)) }}</span>
+            <span>{{ formatMinutes(chartAxisMax) }}</span>
+            <span>{{ formatMinutes(Math.round(chartAxisMax / 2)) }}</span>
             <span>0</span>
           </div>
           <div class="chart-bars">
@@ -317,7 +317,13 @@ const openGoalOptions = computed(() => activeGoals.value)
 
 const maxMonthlyMinutes = computed(() => {
   const list = data.value?.monthlyStats ?? []
-  return Math.max(...list.map((item) => item.totalMinutes), 1)
+  return Math.max(...list.map((item) => item.totalMinutes), 0)
+})
+
+/** 坐标轴上限：向上取整到 30 分钟的倍数；全零时用 60 分钟兜底，避免出现重复刻度 */
+const chartAxisMax = computed(() => {
+  const max = maxMonthlyMinutes.value
+  return max <= 0 ? 60 : Math.ceil(max / 30) * 30
 })
 
 function formatMinutes(minutes: number): string {
@@ -335,14 +341,14 @@ function monthLabel(month: string): string {
 
 function barHeight(minutes: number): string {
   if (!minutes) return '2px'
-  const ratio = Math.max(minutes / maxMonthlyMinutes.value, 0.06)
+  const ratio = Math.max(minutes / chartAxisMax.value, 0.06)
   return `${Math.round(ratio * 100)}%`
 }
 
 function progressColor(progress: number): string {
-  if (progress >= 100) return '#2e7d4f'
-  if (progress >= 60) return '#2b5797'
-  return '#c07000'
+  if (progress >= 100) return 'var(--devos-color-success)'
+  if (progress >= 60) return 'var(--devos-color-primary)'
+  return 'var(--devos-color-warning)'
 }
 
 function todayString(): string {
@@ -673,17 +679,17 @@ onMounted(() => {
 .chart-bar {
   width: 60%;
   max-width: 46px;
-  background: linear-gradient(180deg, #4a78b8 0%, #2b5797 100%);
+  background: linear-gradient(180deg, var(--el-color-primary-light-3) 0%, var(--devos-color-primary) 100%);
   border-radius: 6px 6px 2px 2px;
   transition: height 0.3s ease;
 }
 
 .chart-bar.is-empty {
-  background: #dfe6ef;
+  background: var(--el-border-color);
 }
 
 .chart-bar.is-current {
-  background: linear-gradient(180deg, #6b8fbe 0%, #3a6aa8 100%);
+  background: linear-gradient(180deg, var(--devos-color-primary) 0%, var(--devos-color-primary-active) 100%);
   box-shadow: 0 0 0 1px rgba(43, 87, 151, 0.2) inset;
 }
 

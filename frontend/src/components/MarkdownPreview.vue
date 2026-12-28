@@ -221,7 +221,7 @@ const html = computed(() => {
   font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
   font-size: 12.5px;
   line-height: 1.6;
-  background: #f6f8fb;
+  background: var(--devos-color-primary-soft);
   border: 1px solid var(--devos-color-border-light);
   border-radius: var(--devos-radius-btn);
 }
@@ -230,7 +230,7 @@ const html = computed(() => {
   padding: 1px 5px;
   font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
   font-size: 12.5px;
-  color: #23406b;
+  color: var(--devos-color-primary-active);
   background: var(--devos-color-primary-light);
   border-radius: var(--devos-radius-sm);
 }
