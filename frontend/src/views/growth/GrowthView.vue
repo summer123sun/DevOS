@@ -181,6 +181,11 @@
         <el-form-item label="进度">
           <el-slider v-model="goalForm.progress" :step="10" show-stops :format-tooltip="(value: number) => `${value}%`" />
         </el-form-item>
+        <el-form-item v-if="goalForm.id" label="状态">
+          <el-select v-model="goalForm.status" :style="{ width: '100%' }">
+            <el-option v-for="(label, value) in GOAL_STATUS_LABELS" :key="value" :label="label" :value="Number(value) as GoalStatus" />
+          </el-select>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="goalDialogVisible = false">取消</el-button>
@@ -281,7 +286,8 @@ const goalForm = reactive<{
   description: string
   targetDate: string
   progress: number
-}>({ id: '', title: '', description: '', targetDate: '', progress: 0 })
+  status: GoalStatus
+}>({ id: '', title: '', description: '', targetDate: '', progress: 0, status: 0 })
 
 const goalRules: FormRules = {
   title: [{ required: true, message: '请输入目标名称', trigger: 'blur' }]
@@ -367,6 +373,7 @@ function openGoalDialog(goal?: GoalVO): void {
   goalForm.description = goal?.description ?? ''
   goalForm.targetDate = goal?.targetDate ?? ''
   goalForm.progress = goal?.progress ?? 0
+  goalForm.status = goal?.status ?? 0
   goalDialogVisible.value = true
 }
 
@@ -383,7 +390,9 @@ async function submitGoal(): Promise<void> {
       title: goalForm.title.trim(),
       description: goalForm.description.trim() || undefined,
       targetDate: goalForm.targetDate || null,
-      progress: goalForm.progress
+      progress: goalForm.progress,
+      // 编辑时允许改状态，便于把误标完成/放弃的目标重新置为进行中
+      status: goalForm.id ? goalForm.status : undefined
     })
     ElMessage.success(goalForm.id ? '目标已更新' : '目标已创建')
     goalDialogVisible.value = false
@@ -752,5 +761,31 @@ onMounted(() => {
   margin-left: 8px;
   font-size: 12px;
   color: var(--devos-color-text-muted);
+}
+
+/* 窄屏：记录行堆叠，图表柱标签不挤压 */
+@media (max-width: 640px) {
+  .record-item {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .record-date {
+    flex: 1 1 100%;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .chart {
+    height: 168px;
+  }
+
+  .chart-bars {
+    gap: 4px;
+  }
+
+  .goal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

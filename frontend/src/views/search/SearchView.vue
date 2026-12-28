@@ -494,4 +494,29 @@ watch(
   font-size: 12px;
   color: var(--devos-color-text-muted);
 }
+
+/* 窄屏：命中行允许换行，标题不再被相关度挤压 */
+@media (max-width: 640px) {
+  .hit-head {
+    flex-wrap: wrap;
+  }
+
+  .hit-title {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .hit-score {
+    margin-left: 0;
+  }
+
+  .hit-snippet,
+  .hit-foot {
+    margin-left: 0;
+  }
+
+  .result-summary {
+    align-items: flex-start;
+  }
+}
 </style>

@@ -664,4 +664,25 @@ onMounted(() => {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 极窄内容区：统计卡单列，避免标题被逐字挤压换行 */
+@media (max-width: 640px) {
+  .stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-card {
+    padding: 12px 14px;
+  }
+
+  .activity-item,
+  .task-item,
+  .snippet-item {
+    flex-wrap: wrap;
+  }
+
+  .activity-time {
+    margin-left: auto;
+  }
+}
 </style>

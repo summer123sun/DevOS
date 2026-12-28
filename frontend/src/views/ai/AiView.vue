@@ -367,14 +367,21 @@ async function openConversation(id: string, force = false): Promise<void> {
     activeId.value = detail.id
     activeTitle.value = detail.title || '未命名会话'
     activeModel.value = detail.model
-    messages.value = (detail.messages ?? []).map((message) => ({
-      key: nextKey('m'),
-      role: message.role,
-      content: message.content,
-      refs: message.refs ?? [],
-      createdAt: message.createdAt,
-      status: 'done' as const
-    }))
+    const history = detail.messages ?? []
+    let lastQuestion = ''
+    messages.value = history.map((message) => {
+      if (message.role === 0) lastQuestion = message.content
+      return {
+        key: nextKey('m'),
+        role: message.role,
+        content: message.content,
+        refs: message.refs ?? [],
+        createdAt: message.createdAt,
+        status: 'done' as const,
+        // 助手消息记住上一条提问，便于“保存为知识”回填标题与失败重试
+        question: message.role === 1 ? lastQuestion : undefined
+      }
+    })
     await scrollToBottom()
   } catch (error) {
     detailError.value = getErrorMessage(error, '会话加载失败，请稍后重试')
@@ -542,6 +549,14 @@ async function send(questionOverride?: string, options: { appendUser?: boolean }
     controller = null
     // 会话列表需要反映消息数与最新时间
     await loadConversations()
+    // 服务端在返回 error 事件前已建好会话并落库用户消息，但错误事件里没有 conversationId；
+    // 此时认领列表中最新的会话，避免重试时重复新建会话。
+    if (!activeId.value && conversations.value.length > 0) {
+      const latest = conversations.value[0]
+      activeId.value = latest.id
+      activeTitle.value = latest.title || question.slice(0, 30)
+      activeModel.value = latest.model
+    }
     await scrollToBottom()
   }
 }
@@ -1000,5 +1015,37 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* 窄屏：会话列表与对话区上下堆叠，避免固定 264px 侧栏把对话区挤出视口 */
+@media (max-width: 900px) {
+  .ai-view {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .conv-panel {
+    flex: none;
+    max-height: 220px;
+  }
+
+  .chat-panel {
+    min-height: 460px;
+  }
+
+  .bubble-wrap {
+    max-width: 100%;
+  }
+
+  .chat-input {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
 }
 </style>
