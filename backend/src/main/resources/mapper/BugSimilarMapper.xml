@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.devos.module.bug.mapper.BugSimilarMapper">
+
+    <resultMap id="similarBugMap" type="com.devos.module.bug.vo.SimilarBugVO">
+        <result column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="environment" property="environment"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="status" property="status"/>
+        <result column="score" property="score"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- API-28：memory_item(obj_type=4) 全文检索，排除自身，仅返回归属当前用户且未删除的 Bug -->
+    <select id="findSimilar" resultMap="similarBugMap">
+        SELECT m.obj_id AS id, b.title, b.environment, b.error_message, b.status, b.updated_at,
+               (MATCH(m.search_text) AGAINST(#{booleanExpr} IN BOOLEAN MODE)
+                * (CASE WHEN m.title LIKE #{likePattern} THEN 3 WHEN m.keywords LIKE #{likePattern} THEN 2 ELSE 1 END)) AS score
+        FROM memory_item m
+        JOIN bug_record b ON b.id = m.obj_id AND b.user_id = m.user_id AND b.deleted = 0
+        WHERE m.user_id = #{userId}
+          AND m.obj_type = 4
+          AND m.obj_id &lt;&gt; #{excludeId}
+          AND MATCH(m.search_text) AGAINST(#{booleanExpr} IN BOOLEAN MODE)
+        ORDER BY score DESC, b.updated_at DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
