@@ -6,8 +6,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@/assets/styles/variables.css'
 import '@/assets/styles/global.css'
 
-// 深色主题：启用 Element Plus 暗色变量（与 variables.css 的深墨灰 + 信号橙对齐）
-document.documentElement.classList.add('dark')
+// 默认浅色模式（雾白 + 靛紫）；dark/css-vars.css 仅预留给辅助深色模式切换
 import App from './App.vue'
 import router from './router'
 import { pinia } from './stores'

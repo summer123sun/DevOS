@@ -108,3 +108,12 @@ select {
   line-height: 1.5;
   color: var(--devos-color-text-muted);
 }
+
+/* 轻量微交互：卡片悬浮反馈，仅服务于交互，180ms ease-out */
+.page-card {
+  transition: box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+.page-card:hover {
+  border-color: #d9d5f5;
+  box-shadow: 0 4px 16px rgba(102, 88, 217, 0.08), 0 1px 3px rgba(37, 40, 58, 0.04);
+}

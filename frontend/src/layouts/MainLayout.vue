@@ -124,8 +124,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
   display: flex;
   flex-direction: column;
   width: var(--devos-sidebar-width);
-  background: #191b1e;
-  border-right: 1px solid var(--devos-color-border-light);
+  background: var(--devos-color-sidebar);
 }
 
 .sidebar-brand {
@@ -133,21 +132,21 @@ async function handleCommand(command: string | number | object): Promise<void> {
   align-items: center;
   gap: 10px;
   height: var(--devos-header-height);
-  padding: 0 16px;
-  border-bottom: 1px solid var(--devos-color-border-light);
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   font-size: 17px;
   font-weight: 700;
   color: #ffffff;
   background: var(--devos-color-primary);
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 .brand-text {
@@ -160,33 +159,35 @@ async function handleCommand(command: string | number | object): Promise<void> {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.6px;
-  color: #ffffff;
+  color: var(--devos-color-sidebar-text-strong);
 }
 
 .brand-sub {
   font-size: 11px;
-  color: var(--devos-color-text-muted);
+  color: rgba(255, 255, 255, 0.48);
 }
 
 .sidebar-menu {
   flex: 1;
-  padding: 10px 0;
+  padding: 12px 0;
   overflow-y: auto;
   border-right: none;
   background: transparent;
   --el-menu-bg-color: transparent;
-  --el-menu-text-color: var(--devos-color-text-secondary);
-  --el-menu-hover-bg-color: var(--devos-color-surface-raised);
+  --el-menu-text-color: var(--devos-color-sidebar-text);
+  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.07);
   --el-menu-active-color: #ffffff;
   --el-menu-item-height: 42px;
+  transition: color 180ms ease-out;
 }
 
 .sidebar-menu :deep(.el-menu-item) {
   height: 42px;
-  margin: 2px 10px;
+  margin: 2px 12px;
   line-height: 42px;
   font-size: 13px;
   border-radius: var(--devos-radius-btn);
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
 .sidebar-menu :deep(.el-menu-item .el-icon) {
@@ -194,21 +195,21 @@ async function handleCommand(command: string | number | object): Promise<void> {
 }
 
 .sidebar-menu :deep(.el-menu-item:hover) {
-  color: var(--devos-color-text);
+  color: var(--devos-color-sidebar-text-strong);
 }
 
 .sidebar-menu :deep(.el-menu-item.is-active) {
   font-weight: 600;
   color: #ffffff;
-  background: var(--devos-color-surface-raised);
-  box-shadow: inset 2px 0 0 var(--devos-color-primary);
+  background: var(--devos-color-primary);
+  box-shadow: 0 4px 12px rgba(102, 88, 217, 0.32);
 }
 
 .sidebar-footer {
-  padding: 12px 16px;
+  padding: 12px 18px;
   font-size: 11px;
-  color: var(--devos-color-text-muted);
-  border-top: 1px solid var(--devos-color-border-light);
+  color: rgba(255, 255, 255, 0.38);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .layout-body {

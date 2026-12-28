@@ -1,36 +1,44 @@
-/* DevOS 设计变量（深色主题，配色取自 Awwwards SOTD「Vast」：深墨灰 #2A2C2F + 信号橙 #FF5623） */
+/* DevOS 设计变量（雾白 + 靛紫 + 石墨灰，默认浅色模式）
+   视觉定位：Linear 的简洁 + Notion 的内容组织 + Raycast 的效率感 + AI 产品的智能交互
+   配色来源：DevOS UI Design Direction（Primary #6658D9 / Sidebar #29263D / Background #F7F8FC） */
 :root {
-  /* 品牌色：唯一高亮色，仅用于主操作、焦点与选中态 */
-  --devos-color-primary: #ff5623;
-  --devos-color-primary-hover: #e84818;
-  --devos-color-primary-active: #cc3c11;
-  --devos-color-primary-light: #3a2720;
-  --devos-color-primary-soft: #2b211d;
+  /* 品牌色：靛蓝紫，唯一主强调色 */
+  --devos-color-primary: #6658d9;
+  --devos-color-primary-hover: #8b7cf6;
+  --devos-color-primary-active: #5346c4;
+  --devos-color-primary-light: #eeebff;
+  --devos-color-primary-soft: #f5f3ff;
 
-  /* 中性色：三档深墨灰 + 细线，靠明度差拉开层级 */
-  --devos-color-bg: #1a1c1f;
-  --devos-color-surface: #24272b;
-  --devos-color-surface-raised: #2a2c2f;
-  --devos-color-border: #35383d;
-  --devos-color-border-light: #2d3035;
-  --devos-color-text: #edeef0;
-  --devos-color-text-secondary: #a2a8b0;
-  --devos-color-text-muted: #6f767f;
+  /* 深色侧栏专用 */
+  --devos-color-sidebar: #29263d;
+  --devos-color-sidebar-raised: #332f4a;
+  --devos-color-sidebar-text: #b9b5d1;
+  --devos-color-sidebar-text-strong: #ffffff;
 
-  /* 语义色：降饱和，保证深色底上的可辨识度 */
-  --devos-color-success: #3fb983;
-  --devos-color-warning: #dfa23c;
-  --devos-color-danger: #e05c52;
+  /* 中性色：雾白内容区 + 纯白卡片 + 弱边框 */
+  --devos-color-bg: #f7f8fc;
+  --devos-color-surface: #ffffff;
+  --devos-color-surface-raised: #f2f3f9;
+  --devos-color-border: #e8eaf1;
+  --devos-color-border-light: #f0f1f6;
+  --devos-color-text: #25283a;
+  --devos-color-text-secondary: #626782;
+  --devos-color-text-muted: #9297b0;
+
+  /* 状态色：清晰克制 */
+  --devos-color-success: #1f9d6b;
+  --devos-color-warning: #d9822b;
+  --devos-color-danger: #dc5656;
 
   /* 布局尺寸 */
-  --devos-sidebar-width: 212px;
-  --devos-header-height: 56px;
-  --devos-content-gap: 16px;
+  --devos-sidebar-width: 240px;
+  --devos-header-height: 64px;
+  --devos-content-gap: 20px;
 
-  /* 圆角 */
-  --devos-radius-card: 10px;
-  --devos-radius-btn: 7px;
-  --devos-radius-sm: 4px;
+  /* 圆角：8–14px，适量不夸张 */
+  --devos-radius-card: 12px;
+  --devos-radius-btn: 8px;
+  --devos-radius-sm: 6px;
 
   /* 间距 */
   --devos-space-xs: 8px;
@@ -39,80 +47,98 @@
   --devos-space-lg: 24px;
   --devos-space-xl: 32px;
 
-  /* 字体 */
-  --devos-font-family: 'Inter', 'Microsoft YaHei', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
-    'Helvetica Neue', Arial, sans-serif;
-  --devos-font-size-base: 13px;
-  --devos-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --devos-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.48);
+  /* 字体：英文 Inter，中文思源黑体，代码 JetBrains Mono */
+  --devos-font-family: 'Inter', 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei',
+    'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --devos-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Menlo', monospace;
+  --devos-font-size-base: 14px;
+  --devos-shadow-card: 0 1px 3px rgba(37, 40, 58, 0.04), 0 1px 2px rgba(37, 40, 58, 0.03);
+  --devos-shadow-pop: 0 12px 32px rgba(37, 40, 58, 0.12);
 
-  --el-border-radius-base: 7px;
-  --el-border-radius-small: 4px;
+  /* Element Plus 品牌与语义主色（浅色模式） */
+  --el-color-primary: #6658d9;
+  --el-color-primary-light-3: #8b7cf6;
+  --el-color-primary-light-5: #aba0f9;
+  --el-color-primary-light-7: #cbc4fb;
+  --el-color-primary-light-8: #ded9fc;
+  --el-color-primary-light-9: #eeebff;
+  --el-color-primary-dark-2: #5346c4;
+  --el-color-success: #1f9d6b;
+  --el-color-success-light-3: #53bb8d;
+  --el-color-success-light-5: #86d2b0;
+  --el-color-success-light-7: #b9e7d3;
+  --el-color-success-light-8: #d4f1e4;
+  --el-color-success-light-9: #e8f8f0;
+  --el-color-success-dark-2: #187e55;
+  --el-color-warning: #d9822b;
+  --el-color-warning-light-3: #e6a45e;
+  --el-color-warning-light-5: #eec18f;
+  --el-color-warning-light-7: #f6dcc0;
+  --el-color-warning-light-8: #fae9d7;
+  --el-color-warning-light-9: #fdf5eb;
+  --el-color-warning-dark-2: #ad6821;
+  --el-color-danger: #dc5656;
+  --el-color-danger-light-3: #e58484;
+  --el-color-danger-light-5: #eeb1b1;
+  --el-color-danger-light-7: #f6d3d3;
+  --el-color-danger-light-8: #fae6e6;
+  --el-color-danger-light-9: #fdf2f2;
+  --el-color-danger-dark-2: #b04040;
+  --el-color-error: #dc5656;
+  --el-color-error-light-3: #e58484;
+  --el-color-error-light-5: #eeb1b1;
+  --el-color-error-light-7: #f6d3d3;
+  --el-color-error-light-8: #fae6e6;
+  --el-color-error-light-9: #fdf2f2;
+  --el-color-error-dark-2: #b04040;
+
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f7f8fc;
+  --el-bg-color-overlay: #ffffff;
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-light: #f5f3ff;
+  --el-fill-color-lighter: #f7f8fc;
+  --el-fill-color: #f2f3f9;
+  --el-fill-color-dark: #e8eaf1;
+  --el-text-color-primary: #25283a;
+  --el-text-color-regular: #3c4059;
+  --el-text-color-secondary: #626782;
+  --el-text-color-placeholder: #9297b0;
+  --el-text-color-disabled: #b6bad0;
+  --el-border-color: #e8eaf1;
+  --el-border-color-light: #e8eaf1;
+  --el-border-color-lighter: #f0f1f6;
+  --el-border-color-extra-light: #f6f7fb;
+  --el-border-color-dark: #d5d8e6;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
   --el-font-family: var(--devos-font-family);
-  --el-font-size-base: 13px;
+  --el-font-size-base: 14px;
+  --el-mask-color: rgba(37, 40, 58, 0.45);
+  --el-box-shadow-light: 0 4px 16px rgba(37, 40, 58, 0.08);
 }
 
-/* Element Plus 暗色令牌：dark/css-vars.css 在 html.dark 下定义了默认蓝与深灰，
-   需在同一选择器下覆盖为深墨灰 + 信号橙（后加载的同优先级规则胜出） */
+/* 辅助深色模式（预留切换，不默认启用；保留靛紫品牌色一致） */
 html.dark {
-  --el-color-primary: #ff5623;
-  --el-color-primary-rgb: 255, 86, 35;
-  --el-color-primary-light-3: #ff8059;
-  --el-color-primary-light-5: #ffa382;
-  --el-color-primary-light-7: #ffc6b1;
-  --el-color-primary-light-8: #ffd8ca;
-  --el-color-primary-light-9: #3a2720;
-  --el-color-primary-dark-2: #cc3c11;
-
-  --el-color-success: #3fb983;
-  --el-color-success-light-3: #6ccba0;
-  --el-color-success-light-5: #95d9bc;
-  --el-color-success-light-7: #bee7d5;
-  --el-color-success-light-8: #d3efe2;
-  --el-color-success-light-9: #1b332a;
-  --el-color-success-dark-2: #2f9467;
-
-  --el-color-warning: #dfa23c;
-  --el-color-warning-light-3: #e7b868;
-  --el-color-warning-light-5: #edce94;
-  --el-color-warning-light-7: #f4e0bf;
-  --el-color-warning-light-8: #f7ead4;
-  --el-color-warning-light-9: #352b1c;
-  --el-color-warning-dark-2: #b07d2b;
-
-  --el-color-danger: #e05c52;
-  --el-color-danger-light-3: #e8837b;
-  --el-color-danger-light-5: #efaaa4;
-  --el-color-danger-light-7: #f5cbc7;
-  --el-color-danger-light-8: #f8dedb;
-  --el-color-danger-light-9: #372220;
-  --el-color-danger-dark-2: #b3463e;
-  --el-color-error: #e05c52;
-  --el-color-error-light-3: #e8837b;
-  --el-color-error-light-5: #efaaa4;
-  --el-color-error-light-7: #f5cbc7;
-  --el-color-error-light-8: #f8dedb;
-  --el-color-error-light-9: #372220;
-  --el-color-error-dark-2: #b3463e;
-
-  --el-bg-color: #24272b;
-  --el-bg-color-page: #1a1c1f;
-  --el-bg-color-overlay: #2a2c2f;
-  --el-fill-color-blank: #24272b;
-  --el-fill-color-light: #2a2c2f;
-  --el-fill-color-lighter: #2d3035;
-  --el-fill-color: #2a2c2f;
-  --el-fill-color-dark: #35383d;
-  --el-text-color-primary: #edeef0;
-  --el-text-color-regular: #d3d7dc;
-  --el-text-color-secondary: #a2a8b0;
-  --el-text-color-placeholder: #6f767f;
-  --el-text-color-disabled: #5a6068;
-  --el-border-color: #35383d;
-  --el-border-color-light: #2d3035;
-  --el-border-color-lighter: #2a2c2f;
-  --el-border-color-extra-light: #24272b;
-  --el-border-color-dark: #43474e;
-  --el-mask-color: rgba(10, 11, 13, 0.72);
-  --el-box-shadow-light: 0 0 12px rgba(0, 0, 0, 0.4);
+  --devos-color-bg: #161526;
+  --devos-color-surface: #1f1d33;
+  --devos-color-surface-raised: #282640;
+  --devos-color-border: #34314f;
+  --devos-color-border-light: #2b2842;
+  --devos-color-text: #eef0fb;
+  --devos-color-text-secondary: #a8a6c4;
+  --devos-color-text-muted: #77759a;
+  --el-bg-color: #1f1d33;
+  --el-bg-color-page: #161526;
+  --el-bg-color-overlay: #282640;
+  --el-fill-color-blank: #1f1d33;
+  --el-fill-color-light: #282640;
+  --el-fill-color-lighter: #2b2842;
+  --el-text-color-primary: #eef0fb;
+  --el-text-color-regular: #d2d1e6;
+  --el-text-color-secondary: #a8a6c4;
+  --el-text-color-placeholder: #77759a;
+  --el-border-color: #34314f;
+  --el-border-color-light: #2b2842;
+  --el-border-color-lighter: #282640;
 }

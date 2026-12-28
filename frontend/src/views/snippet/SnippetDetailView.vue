@@ -253,7 +253,7 @@ onMounted(() => { void fetchAll() })
 .lang-sql { background: var(--el-color-warning-light-9); color: var(--devos-color-warning); }
 .lang-js, .lang-ts { background: var(--el-color-success-light-9); color: var(--devos-color-success); }
 .lang-vue { background: var(--el-color-success-light-9); color: var(--devos-color-success); }
-.lang-shell { background: #2d3035; color: var(--devos-color-text-secondary); }
+.lang-shell { background: #f2f3f9; color: var(--devos-color-text-secondary); }
 .row-tag { margin: 0 5px 5px 0; }
 .link-list { margin-top: 4px; }
 .link-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--devos-color-border-light); }
@@ -263,7 +263,7 @@ onMounted(() => { void fetchAll() })
 .code-card { padding: 18px; min-height: 480px; }
 .code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .code-caption { margin-right: 10px; font-size: 14px; font-weight: 600; }
-.code-block { margin: 0; padding: 16px 18px; border-radius: var(--devos-radius-card); background: #191b1e; color: #e6edf7; font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 12.5px; line-height: 1.75; overflow-x: auto; max-height: 640px; white-space: pre; }
+.code-block { margin: 0; padding: 16px 18px; border-radius: var(--devos-radius-card); background: #1e1b33; color: #e8e6f8; font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 12.5px; line-height: 1.75; overflow-x: auto; max-height: 640px; white-space: pre; }
 .detail-loading { padding: 22px; }
 .state-block { padding: 46px 20px; text-align: center; color: var(--devos-color-text-secondary); }
 .state-icon { font-size: 30px; color: var(--devos-color-warning); }

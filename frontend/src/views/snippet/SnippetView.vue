@@ -531,7 +531,7 @@ onBeforeUnmount(() => { if (keywordTimer) clearTimeout(keywordTimer) })
 .lang-sql { background: var(--el-color-warning-light-9); color: var(--devos-color-warning); }
 .lang-js, .lang-ts { background: var(--el-color-success-light-9); color: var(--devos-color-success); }
 .lang-vue { background: var(--el-color-success-light-9); color: var(--devos-color-success); }
-.lang-shell { background: #2d3035; color: var(--devos-color-text-secondary); }
+.lang-shell { background: #f2f3f9; color: var(--devos-color-text-secondary); }
 .snippet-item {
   display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 10px;
   border: 0; border-radius: var(--devos-radius-btn); background: none;
@@ -555,7 +555,7 @@ onBeforeUnmount(() => { if (keywordTimer) clearTimeout(keywordTimer) })
 .row-tag { margin-right: 5px; }
 .code-block {
   margin: 0; padding: 16px 18px; border-radius: var(--devos-radius-card);
-  background: #191b1e; color: #e6edf7; font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
+  background: #1e1b33; color: #e8e6f8; font-family: 'Consolas', 'Menlo', 'Courier New', monospace;
   font-size: 12.5px; line-height: 1.75; overflow-x: auto; max-height: 520px; white-space: pre;
 }
 .code-input :deep(textarea) { font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 12.5px; }

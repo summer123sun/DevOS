@@ -65,9 +65,8 @@ const features: FeatureItem[] = [
   padding: 56px 64px 40px;
   color: #ffffff;
   background:
-    radial-gradient(circle at 84% 86%, rgba(255, 86, 35, 0.16), transparent 50%),
-    linear-gradient(160deg, #24272b 0%, #1e2023 60%, #191b1e 100%);
-  border-right: 1px solid var(--devos-color-border-light);
+    radial-gradient(circle at 82% 88%, rgba(139, 124, 246, 0.16), transparent 52%),
+    var(--devos-color-sidebar);
 }
 
 .brand-top {
@@ -91,7 +90,7 @@ const features: FeatureItem[] = [
   font-weight: 700;
   color: #ffffff;
   background: var(--devos-color-primary);
-  border-radius: 10px;
+  border-radius: 11px;
 }
 
 .logo-name {
