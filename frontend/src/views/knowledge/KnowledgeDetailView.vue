@@ -331,7 +331,7 @@ onMounted(() => { void fetchAll() })
 .state-title { margin: 10px 0 4px; font-size: 14px; color: var(--devos-color-text); }
 .state-desc { margin: 0 0 14px; font-size: 12.5px; }
 .status-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; }
-.status-0 { background: #f2f3f9; color: var(--devos-color-text-secondary); border-color: #e4e6f0; }
+.status-0 { background: rgba(255, 255, 255, 0.07); color: var(--devos-color-text-secondary); border-color: rgba(255, 255, 255, 0.14); }
 .status-1 { background: var(--el-color-success-light-9); color: var(--devos-color-success); border-color: var(--el-color-success-light-7); }
 .status-2 { background: var(--el-color-warning-light-9); color: var(--devos-color-warning); border-color: var(--el-color-warning-light-7); }
 .info-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

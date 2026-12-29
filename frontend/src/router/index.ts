@@ -97,6 +97,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'AI 助手' }
       },
       {
+        path: 'memory-graph',
+        name: 'memory-graph',
+        component: () => import('@/views/memory/MemoryGraphView.vue'),
+        meta: { title: '记忆图谱' }
+      },
+      {
         path: 'growth',
         name: 'growth',
         component: () => import('@/views/growth/GrowthView.vue'),

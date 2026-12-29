@@ -338,7 +338,7 @@ onMounted(() => { void fetchAll() })
 .detail-section { margin-top: 20px; }
 .section-title { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--devos-color-text); }
 .section-text { margin: 0; font-size: 13px; line-height: 1.8; color: var(--devos-color-text); white-space: pre-wrap; word-break: break-word; }
-.error-block { margin: 0; padding: 12px 14px; border-radius: var(--devos-radius-card); background: #1e1b33; color: #f7c5c5; font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.error-block { margin: 0; padding: 12px 14px; border-radius: var(--devos-radius-card); background: #0c1026; color: #f9b0ba; font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
 .solution-block { margin-bottom: 12px; padding: 10px 12px; border-radius: var(--devos-radius-btn); background: var(--devos-color-primary-soft); }
 .solution-label { margin-bottom: 5px; font-size: 12px; font-weight: 600; color: var(--devos-color-primary); }
 .ref-link { font-size: 12.5px; color: var(--devos-color-primary); text-decoration: underline; word-break: break-all; }
@@ -354,7 +354,7 @@ onMounted(() => { void fetchAll() })
 .info-actions { display: flex; gap: 8px; margin-top: 12px; }
 .info-line { margin-top: 8px; font-size: 11.5px; color: var(--devos-color-text-muted); }
 .status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
-.status-0 { background: #f2f3f9; color: var(--devos-color-text-secondary); border-color: #e4e6f0; }
+.status-0 { background: rgba(255, 255, 255, 0.07); color: var(--devos-color-text-secondary); border-color: rgba(255, 255, 255, 0.14); }
 .status-1 { background: var(--el-color-warning-light-9); color: var(--devos-color-warning); border-color: var(--el-color-warning-light-7); }
 .status-2 { background: var(--el-color-success-light-9); color: var(--devos-color-success); border-color: var(--el-color-success-light-7); }
 .status-3 { background: var(--devos-color-primary-light); color: var(--devos-color-primary); border-color: var(--el-color-primary-light-7); }

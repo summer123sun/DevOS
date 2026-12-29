@@ -706,8 +706,8 @@ onBeforeUnmount(() => {
 
 .status-0 {
   color: var(--devos-color-text-secondary);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .status-1 {
@@ -724,8 +724,8 @@ onBeforeUnmount(() => {
 
 .status-3 {
   color: var(--devos-color-text-muted);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .pill-caret {

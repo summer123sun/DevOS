@@ -1,4 +1,4 @@
-/* 全局基础样式与通用页面元素 */
+/* 全局基础样式与通用页面元素（Aurora Glassmorphism） */
 *,
 *::before,
 *::after {
@@ -22,13 +22,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-p,
-ul {
+h1, h2, h3, h4, h5, p, ul {
   margin: 0;
 }
 
@@ -38,45 +32,36 @@ ul {
 }
 
 a {
-  color: var(--devos-color-primary);
+  color: var(--mod-accent, var(--devos-color-primary));
   text-decoration: none;
 }
+a:hover { color: var(--devos-color-primary-hover); }
 
-a:hover {
-  color: var(--devos-color-primary-hover);
-}
-
-button,
-input,
-textarea,
-select {
-  font-family: inherit;
-}
+button, input, textarea, select { font-family: inherit; }
 
 /* 页面标题区 */
-.page-head {
-  margin-bottom: var(--devos-content-gap);
-}
+.page-head { margin-bottom: var(--devos-content-gap); }
 
 .page-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   margin-bottom: 4px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.4px;
   line-height: 1.35;
   color: var(--devos-color-text);
 }
-/* 模块主题色竖标，随板块变色 */
+/* 模块主题色极光竖标 */
 .page-title::before {
   content: '';
   flex: none;
   width: 4px;
-  height: 20px;
-  border-radius: 3px;
-  background: var(--mod-accent, var(--devos-color-primary));
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--mod-accent), rgba(var(--mod-accent-rgb), 0.35));
+  box-shadow: 0 0 12px rgba(var(--mod-accent-rgb), 0.55);
 }
 
 .page-desc {
@@ -84,16 +69,11 @@ select {
   color: var(--devos-color-text-secondary);
 }
 
-/* 通用内容卡片：无边框灰衬垫（Adam Perlis：cards with no borders / gray mat） */
+/* 通用内容卡片：由 aurora.css 的 .page-card 中景玻璃提供 */
 .page-card {
   padding: 24px;
-  background: var(--devos-color-surface);
-  border: none;
   border-radius: var(--devos-radius-card);
-  box-shadow: none;
 }
-
-/* 卡片间距统一由父容器的 grid/flex gap 控制，避免相邻外边距误伤并排卡片 */
 
 /* 空状态占位卡片 */
 .placeholder-card {
@@ -102,15 +82,11 @@ select {
   justify-content: center;
   min-height: 360px;
 }
-
 .placeholder-card .el-empty__description p {
   color: var(--devos-color-text-secondary);
   font-size: 14px;
 }
-
-.placeholder-card .el-empty__image {
-  opacity: 0.9;
-}
+.placeholder-card .el-empty__image { opacity: 0.9; }
 
 /* 表单辅助 */
 .form-tip {
@@ -120,11 +96,5 @@ select {
   color: var(--devos-color-text-muted);
 }
 
-/* 微交互：灰衬垫悬浮时轻微加深，仅服务于交互，180ms ease-out */
-.page-card {
-  transition: background-color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out;
-}
-.page-card:hover {
-  background-color: #f0f0f5;
-  box-shadow: 0 4px 18px rgba(37, 40, 58, 0.05);
-}
+.text-muted { color: var(--devos-color-text-muted); }
+.text-secondary { color: var(--devos-color-text-secondary); }

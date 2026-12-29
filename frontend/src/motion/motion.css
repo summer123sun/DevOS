@@ -23,8 +23,8 @@
   opacity: 0;
   background: radial-gradient(
     280px circle at var(--mx) var(--my),
-    rgba(var(--mod-accent-rgb, 102, 88, 217), 0.15),
-    rgba(var(--mod-accent-rgb, 102, 88, 217), 0.05) 42%,
+    rgba(var(--mod-accent-rgb, 139, 124, 248), 0.22),
+    rgba(var(--mod-accent-rgb, 139, 124, 248), 0.07) 42%,
     transparent 70%
   );
   transition: opacity 260ms ease-out;
@@ -97,9 +97,10 @@
   position: relative;
   height: 128px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 12px 32px rgba(10, 8, 24, 0.24);
+  background: linear-gradient(145deg, rgba(44, 50, 100, 0.78), rgba(22, 27, 60, 0.74));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(4, 6, 22, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -127,7 +128,8 @@
   color: var(--devos-color-primary);
   font-size: 17px;
 }
-.overview-tile-name { font-size: 15px; font-weight: 600; }
+.overview-tile-name { font-size: 15px; font-weight: 600; color: var(--devos-color-text); }
+.overview-tile-group { color: var(--devos-color-text-muted); }
 @keyframes ov-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ov-tile-in {
   from { opacity: 0; transform: translateY(24px) scale(0.86) rotateX(-10deg); }
@@ -148,9 +150,10 @@
   position: fixed;
   z-index: 81;
   border-radius: 16px;
-  background: var(--devos-color-surface);
-  border: 1px solid var(--devos-color-border);
-  box-shadow: 0 24px 64px rgba(20, 18, 36, 0.28);
+  background: linear-gradient(150deg, rgba(34, 40, 84, 0.94), rgba(16, 20, 46, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 28px 72px rgba(4, 6, 22, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(30px);
   overflow: auto;
   will-change: transform, width, height;
   transition:

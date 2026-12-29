@@ -974,8 +974,8 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 
 .status-0 {
   color: var(--devos-color-text-secondary);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .status-1 {
@@ -992,8 +992,8 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 
 .status-3 {
   color: var(--devos-color-text-muted);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .pill-caret {
@@ -1204,8 +1204,8 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 
 .priority-0 {
   color: var(--devos-color-text-secondary);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .priority-1 {
@@ -1228,8 +1228,8 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 
 .task-status-0 {
   color: var(--devos-color-text-secondary);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .task-status-1 {
@@ -1246,8 +1246,8 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 
 .task-status-3 {
   color: var(--devos-color-text-muted);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .due-overdue-text {
@@ -1368,8 +1368,8 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 
 .event-type-0 {
   color: var(--devos-color-text-secondary);
-  background: #f2f3f9;
-  border-color: #e4e6f0;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .event-type-1 {

@@ -4,11 +4,13 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@/assets/styles/variables.css'
+import '@/assets/styles/aurora.css'
 import '@/assets/styles/global.css'
 import '@/motion/motion.css'
 import { installMotionDirectives } from '@/motion/directives'
 
-// 默认浅色模式（雾白 + 靛紫）；dark/css-vars.css 仅预留给辅助深色模式切换
+// Premium Aurora Glassmorphism：启用 Element Plus 暗色变量基底，叠加极光玻璃令牌
+document.documentElement.classList.add('dark')
 import App from './App.vue'
 import router from './router'
 import { pinia } from './stores'
