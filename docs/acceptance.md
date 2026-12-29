@@ -87,7 +87,8 @@
 
 - 本地方式（已多次实测）：`schema.sql` 在 MySQL 8.0.44 实跑（19 表 + ngram 索引）；`seed.sql` 实跑；后端 `mvn test` 6/6、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 `code=0, status=UP, db=UP`；前端 `npm run build` 通过。
 - Docker 全栈（2026-12-29 新增）：`backend/Dockerfile`、`frontend/Dockerfile`、`frontend/nginx/default.conf`、`deploy/docker-compose.yml`（mysql + backend + frontend）、`deploy/.env.example`；`docker compose -f deploy/docker-compose.yml config` 解析通过（exit 0）。
-- 未验证：本机 Docker daemon 未运行，**未实机 `docker compose up -d --build`**；启动 Docker 后需复测容器健康检查、前端 Nginx 代理 `/api` 与 SSE 流式。
+- Docker 全栈实跑（2026-12-29 16:32～16:40，Docker Desktop 已启动）：`docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d --build` 成功，`mysql` / `backend` / `frontend` 三容器均为 `healthy`；`http://localhost:8088/api/health` → `code=0, status=UP, db=UP`；`/` 与 `/knowledge` 返回 200（Vue Router history 回退正常）；容器内 `devos` 库 19 张表、账号 admin/demo 就绪；管理员重建索引得 `{project:2, knowledge:3, snippet:2, bug:1, learningRecord:4, total:12}`；中文检索「缓存穿透」按「知识 / Bug」分组各命中 1 条；`POST /api/ai/chat` 经 Nginx 返回 `text/event-stream;charset=UTF-8` + `Transfer-Encoding: chunked`，事件序列 `meta → delta×N → done`，**首个事件 0.101s 到达**（证明 Nginx 未缓冲 SSE）。
+- 已知限制：容器内 Maven 直连中央仓库较慢，`backend/Dockerfile` 默认改用阿里云镜像并提供 `deploy/docker-compose.prebuilt.yml` 快速路径（本机 `mvn package` 后直接用 jar 构建镜像）。
 
 ## 3. 待补证据（页面级 / 实机）
 

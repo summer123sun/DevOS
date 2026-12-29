@@ -36,4 +36,10 @@ docker compose -f deploy/docker-compose.yml down -v   # 停止并删除数据卷
 
 - 演示账号：`admin / Admin@123456`、`demo / Demo@123456`（见 `database/seed.sql`）；seed 后管理员登录调用 `POST /api/admin/index/rebuild` 重建检索索引，否则演示数据暂不可被全文检索与 AI 引用。
 - 环境变量模板见 `deploy/.env.example`（`deploy/.env` 已被 `.gitignore` 忽略，不要提交）。
-- 校验状态：`docker compose -f deploy/docker-compose.yml config` 已通过（2026-12-29）；本机 Docker daemon 当时未运行，**尚未实机 `up --build`**，启动 Docker 后需复测容器健康检查与前端代理。
+- 校验与实跑状态（2026-12-29）：`docker compose config` 通过；**已实机 `up -d --build`**——mysql / backend / frontend 三容器全部 `healthy`；`http://localhost:8088/api/health` 返回 `status: UP, db: UP`；前端 `/` 与 `/knowledge`（history 回退）均 200；容器内库 19 张表、演示账号 admin/demo 就绪；管理员调用 `/api/admin/index/rebuild` 得 12 条索引；中文检索「缓存穿透」按知识 / Bug 分组命中；SSE（`/api/ai/chat`）经 Nginx 返回 `text/event-stream`、chunked，首事件 0.1s 到达（代理未缓冲）。
+- 构建耗时与网络：容器内 Maven 直连中央仓库较慢，`backend/Dockerfile` 已默认使用阿里云镜像（`--build-arg MAVEN_MIRROR_URL=` 可覆盖）。急需快速起环境时用预构建 jar 路径：
+  ```bash
+  cd backend && mvn -q -B -DskipTests package && cd ..
+  docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d
+  ```
+- 停止与重置：`docker compose -f deploy/docker-compose.yml down` / `down -v`（后者删除数据卷，下次启动重新导入 schema + seed）。

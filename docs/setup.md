@@ -75,7 +75,7 @@ docker compose -f deploy/docker-compose.yml down -v   # 停止并清空数据卷
 
 - 服务：`mysql`（mysql:8.0，自动导入 schema + seed）、`backend`（backend/Dockerfile，Maven + JRE 21）、`frontend`（frontend/Dockerfile，Node 构建 + Nginx，`/api` 反代 backend:8080，SSE 不做代理缓冲）。
 - 详细说明与变量表见 `deploy/README.md` 与 `deploy/.env.example`。
-- 状态：`docker compose -f deploy/docker-compose.yml config` 已通过（2026-12-29）；本机 Docker daemon 未运行，尚未实机 `up --build`（启动 Docker Desktop 后复测）。
+- 状态（2026-12-29）：`config` 通过，且**已实机 `up -d --build`**——三容器全部 `healthy`，前端 8088 可访问并正常代理 `/api` 与 SSE 流式。快速路径（先在本机 `mvn package` 再起容器）：`docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d`。
 
 ## 4. 启动命令（P1～P6 已实测）
 
