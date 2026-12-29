@@ -310,15 +310,15 @@ onMounted(async () => {
 .core-orbit {
   transform-box: view-box;
   transform-origin: 500px 310px;
-  animation: core-spin 18s linear infinite;
+  animation: core-spin 12s linear infinite;
 }
 .core-float {
-  animation: core-float 3.8s ease-in-out infinite;
+  animation: core-float 2.4s ease-in-out infinite;
 }
 @keyframes core-spin { to { transform: rotate(360deg); } }
 @keyframes core-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
+  0%, 100% { transform: translateY(6px); }
+  50% { transform: translateY(-20px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .core-orbit, .core-float { animation: none; }
