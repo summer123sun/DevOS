@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | B-1 | 补发阶段 1「8 项实现细节清单」并按 5.2 标差异 | ✅ 已交付 `T3-3/api-5.1-implementation-details.md`；`T3-3/api-5.2-diff.md` 标出 3 处差异及修正建议 |
 | B-2 | D14 统一 `MarkdownPreview`、删 `MarkdownView.vue` | ✅ 提交 `31ae989`，知识详情白名单渲染与 XSS 转义实测通过 |
-| B-3 | 确认 `api/aurora.ts` 不再被我的文件引用 | ✅ 我的目录零引用（`git grep 'api/aurora'` 仅命中 C 的四页）；且 `origin/feature/frontend-ai` 上四页已改用 C 的 API 层、该文件已不存在，队长 K-2 无需再清理 |
+| B-3 | 确认 `api/aurora.ts` 不再被我的文件引用 | ✅ 我的目录零引用（`git grep 'api/aurora'` 仅命中 C 的四页）；C 分支四页已改用 C 的 API 层且零引用。但 C 在 `a293da8` 合并 `integration/stage3` 后重新带回 `api/aurora.ts`、`MarkdownView.vue` 与旧版 `MemoryGraphView.vue`，已按 B-6 上报（`merge-risk-report.md`），由队长 K-1/K-2 处理 |
 | B-4 | 页面级 AC 留证，截图文件名 ASCII | ✅ `T3-3/ac-evidence-ac03-ac04-ac05-ac06.md` + 11 张 ASCII 命名截图（`T3-3/screenshots/`），交接材料文件名同步 ASCII |
 | B-5 | 索引一致性自查确认清单 | ✅ `T3-3/index-sync-audit.md`：13 个写入入口逐一核对，无遗漏 |
 | B-6 | 缺陷值守 | ⏳ 合并后 48 小时内响应队长缺陷单，只改自己目录 |
@@ -41,6 +41,7 @@
 | `T3-3/index-sync-audit.md` | 13 个写入入口索引一致性确认清单 |
 | `T3-3/screenshots/*.png`（11 张） | AC-03～AC-06 页面级截图 |
 | `final-self-test-report.md` | 本报告 |
+| `merge-risk-report.md` | B-6 跨分支合并风险上报（C 分支回退 D14/D16 与 aurora.ts 重新引入） |
 
 ## 3. 数据库变更
 
@@ -81,11 +82,11 @@ cd frontend && npm run build
 
 1. **本机 MariaDB 10.4 不支持 ngram**：中文全文检索与 API-28 相似推荐在本机走降级路径；正式验收以队长机 MySQL 8 + ngram 为准（已完成，157/157）。
 2. **历史提交信息前缀**：本分支早期 18 个 `style(...)` 与 1 个 git 自动生成的 `Revert "..."` 不在 9.7 枚举 `feat|fix|docs|refactor|test` 内。这些提交已推送且被 `dev` 合并（`2590e10`），按「禁止强改历史」未重写；本次及后续新提交全部使用规范前缀。
-3. **`api/aurora.ts` 残留于本分支**：我的文件零引用，C 分支已删除该文件，队长 K-1/K-2 合并时注意不要带回；我未自行删除以避免跨分支冲突。
+3. **跨分支回退风险（2026-12-29 16:40 核对）**：C 分支 `0523b31` 因合并 `integration/stage3` 重新带回 `api/aurora.ts`、`MarkdownView.vue` 与旧版 `MemoryGraphView.vue`（D14/D16 与 K-2 受影响）；我的目录零引用 `aurora.ts`。已按 B-6 写成 3 张缺陷单上报（`merge-risk-report.md`），由队长 K-1/K-2 合并时取 B 分支版本并删旧文件，我未改动 C 分支。
 4. **`docs/api.md` 5.2 三处文字口径**：见 `T3-3/api-5.2-diff.md`，建议队长在 K-3 文档定稿时修正，无需改后端或冒烟脚本。
 5. **Aurora 深色主题对比度**：C 的四页需走 `variables.css` 语义变量，由队长 K-2 合并后复核。
 
 ## 8. 下一步
 
-1. 队长按 K-1/K-2 合并 `feature/frontend-ai` 到 `dev` 并清理 `api/aurora.ts`，按 K-3 采纳 5.2 三处修正、汇总 AC 留证。
+1. 队长按 K-1/K-2 合并 `feature/frontend-ai` 到 `dev`，按 `merge-risk-report.md` 取 B 分支的 `KnowledgeDetailView.vue` 与 `MemoryGraphView.vue`、删除 `MarkdownView.vue` 与 `api/aurora.ts`；按 K-3 采纳 5.2 三处修正、汇总 AC 留证。
 2. 我按 B-6 在合并后 48 小时内值守缺陷单，仅修 `module/{knowledge,snippet,bug}`、`views/{knowledge,snippet,bug}` 与 `views/memory`；公共文件或他人目录问题报队长。
