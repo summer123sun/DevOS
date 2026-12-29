@@ -6,8 +6,9 @@
     <div class="aurora-blob aurora-blob-3" />
     <div class="aurora-blob aurora-blob-4" />
 
-    <!-- 高清明亮 3D 玻璃丝带：纯矢量多层叠加，零 feGaussianBlur，整层 GPU 合成飘动 -->
-    <svg class="aurora-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <!-- 高清明亮 3D 玻璃丝带：SVG 静态光栅化一次，动画只作用在外层 div（纯 GPU 合成） -->
+    <div class="ribbon-layer">
+      <svg class="aurora-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="ribbonBody" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#b3a4ff" stop-opacity="0.82" />
@@ -54,7 +55,8 @@
         <path d="M-160 246 C 260 646, 620 126, 980 546 S 1440 706, 1800 286"
           fill="none" stroke="url(#ribbonSheen)" stroke-width="1.8" stroke-linecap="round" opacity="0.38" />
       </g>
-    </svg>
+      </svg>
+    </div>
 
     <div class="aurora-vignette" />
   </div>
@@ -114,17 +116,20 @@
   animation: drift-1 36s ease-in-out infinite alternate-reverse;
 }
 
-/* 整层 GPU 合成，飘动时不重绘矢量内容 */
-.aurora-ribbon {
+/* 动画只作用在普通 div：SVG 光栅化一次缓存为纹理，之后纯 GPU 位移，不重绘矢量 */
+.ribbon-layer {
   position: absolute;
-  inset: 0;
+  inset: -4%;
+  will-change: transform;
+  transform: translateZ(0);
+  animation: ribbon-drift 32s ease-in-out infinite alternate;
+  /* 略微放大以避免边缘位移动画露出空白 */
+}
+.aurora-ribbon {
   width: 100%;
   height: 100%;
   display: block;
   opacity: 0.72;
-  will-change: transform;
-  transform: translateZ(0);
-  animation: ribbon-drift 28s ease-in-out infinite alternate;
 }
 /* 柔和暗角，无硬边 */
 .aurora-vignette {
@@ -133,25 +138,25 @@
   background: radial-gradient(ellipse 120% 120% at 50% 45%, transparent 58%, rgba(4, 6, 18, 0.42) 100%);
 }
 
+/* 全部动画仅用 translate3d：纯 GPU 位图平移，零 scale/rotate 触发的重光栅化 */
 @keyframes drift-1 {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(80px, 60px, 0) scale(1.14); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(80px, 60px, 0); }
 }
 @keyframes drift-2 {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(-90px, 80px, 0) scale(1.1); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-90px, 80px, 0); }
 }
 @keyframes drift-3 {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(60px, -70px, 0) scale(1.16); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(60px, -70px, 0); }
 }
-/* 整层缓慢飘动，零滤镜重算 */
 @keyframes ribbon-drift {
-  0%   { transform: translate3d(-14px, 10px, 0) scale(1.01) rotate(-0.4deg); }
-  50%  { transform: translate3d(18px, -16px, 0) scale(1.03) rotate(0.35deg); }
-  100% { transform: translate3d(-8px, 20px, 0) scale(1.01) rotate(-0.25deg); }
+  0%   { transform: translate3d(-18px, 12px, 0); }
+  50%  { transform: translate3d(22px, -18px, 0); }
+  100% { transform: translate3d(-10px, 24px, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .aurora-blob, .aurora-ribbon { animation: none; }
+  .aurora-blob, .ribbon-layer { animation: none; }
 }
 </style>
