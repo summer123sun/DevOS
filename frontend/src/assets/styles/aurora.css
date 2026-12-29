@@ -15,15 +15,17 @@
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04) 55%, rgba(139, 124, 248, 0.06));
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 16px 44px rgba(4, 6, 22, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(28px) saturate(170%);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  contain: layout style;
 }
 .glass-fg {
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07) 55%, rgba(139, 124, 248, 0.1));
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: 0 24px 60px rgba(4, 6, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  backdrop-filter: blur(34px) saturate(180%);
-  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  contain: layout style;
 }
 /* 高对比实体面：代码编辑器、长文本、知识详情 */
 .solid-surface {
@@ -66,8 +68,9 @@
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035) 55%, rgba(139, 124, 248, 0.05));
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 16px 44px rgba(4, 6, 22, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(28px) saturate(170%);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  contain: layout style;
   transition: background 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out;
 }
 .page-card:hover {

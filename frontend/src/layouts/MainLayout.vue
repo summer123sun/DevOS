@@ -84,7 +84,11 @@
 
       <main class="page-content">
         <div class="content-inner">
-          <router-view />
+          <router-view v-slot="{ Component }">
+            <transition name="page" mode="out-in">
+              <component :is="Component" :key="activePath" />
+            </transition>
+          </router-view>
         </div>
       </main>
     </div>
@@ -379,6 +383,16 @@ async function handleCommand(command: string | number | object): Promise<void> {
 
 .page-content { padding: 18px 24px 56px; }
 .content-inner { max-width: 1400px; margin: 0 auto; }
+
+/* 路由切换：短促纯合成过渡，避免闪白与集中重绘 */
+.page-enter-active, .page-leave-active {
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.page-enter-from { opacity: 0; transform: translate3d(0, 8px, 0); }
+.page-leave-to { opacity: 0; transform: translate3d(0, -6px, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active, .page-leave-active { transition-duration: 0.01ms; }
+}
 
 @media (max-width: 960px) {
   .topbar-tagline { display: none; }
