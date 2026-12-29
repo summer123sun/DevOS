@@ -1,0 +1,118 @@
+# DevOS 验收记录与证据（AC-01～AC-09）
+
+更新时间：2026-12-29　维护：队长
+环境：Windows 11 + Git Bash；MySQL 8.0.44（本机 `127.0.0.1:3306`，库 `devos`，`ngram_token_size=2`，`memory_item.ft_memory_search` 为 `FULLTEXT ... WITH PARSER ngram`）；JDK 21.0.7 + Maven 3.9.16；Node 24.14.0；Docker 29.9.3（daemon 未运行）。
+
+口径：本表按《DevOS-AI开发执行交接包》第 12 节要求逐项记录环境、账号、步骤、预期、实际与证据。接口证据来自自动化冒烟脚本（复现方式见文末）；**页面截图 / 浏览器实机证据待前端分支合并后由各负责人在第 3 节补齐**。
+
+## 1. 总览
+
+| 编号 | 验收内容 | 当前状态 | 证据 |
+| --- | --- | --- | --- |
+| AC-01 | 账户与数据隔离 | 接口级通过 | §2.1；`smoke_m1.py` 32/32（2026-12-24），`smoke_m2_m8.py` 109/109、`smoke_m3_m5.py` 157/157（2026-12-29 回归） |
+| AC-02 | 项目管理 | 接口级通过；页面级待补 | §2.2；`smoke_m2_m8.py` 109/109 |
+| AC-03 | 技术知识库 | 接口级通过 | §2.3；`smoke_m3_m5.py` M3 段落 |
+| AC-04 | 代码资产库 | 接口级通过 | §2.4；`smoke_m3_m5.py` M4 段落 |
+| AC-05 | Bug 经验实验室 | 接口级通过 | §2.5；`smoke_m3_m5.py` M5 段落 |
+| AC-06 | 记忆引擎与搜索 | 接口级通过（MySQL 8 + ngram 已复测）；`/memory-graph` 页面级待补 | §2.6 |
+| AC-07 | AI 助手 | 后端接口级通过；页面级待补 | §2.7；`smoke_m2_m8.py` M7 段落 |
+| AC-08 | 工作台、成长与导出 | 后端接口级通过；页面级待补 | §2.8；`smoke_m2_m8.py` M8 段落 |
+| AC-09 | 部署与基础可用性 | 本地运行通过；Docker 全栈配置已提供（`docker compose config` 通过，未实机 up） | §2.9 |
+
+## 2. 分项记录
+
+### 2.1 AC-01 账户与数据隔离
+
+- 测试账号：`smoke_m1.py` 与 `smoke_m2_m8.py`、`smoke_m3_m5.py` 各自生成随机临时账号（如 `smokta####` / `smoktb####`），结束按表顺序清理，库内仅保留 `admin`、`demo`。
+- 步骤与预期：注册 → 登录 → 错误凭据被拒 → 修改资料/密码/偏好；A 创建项目/任务/知识/代码/Bug 后，B 用自己 token 访问 A 的任何资源均返回 40301；B 的列表不包含 A 的数据。
+- 实际：M1 冒烟 32/32 通过；2026-12-29 回归 `smoke_m2_m8.py` 109/109、`smoke_link_sync.py` 13/13、`smoke_m3_m5.py` 157/157 全部通过，其中每个模块均有“跨用户 → 40301”断言（知识详情/修改/删除/改标签/关联、片段详情/复制/修改/删除、Bug 详情/修改/方案/相似推荐、分类/标签修改删除）。
+- 备注：**页面级待补**——登录页与两个账号的隔离演示截图。
+
+### 2.2 AC-02 项目管理
+
+- 环境与账号：同上（临时账号 + 自建项目）。
+- 步骤与预期：项目状态机 0→1→2→3→1、任务状态机、版本号乐观锁、项目软删改名 `原名#del#{id}`、开发日志手工可改可删而系统事件返回 40901、项目概览统计与关联计数一致、解除关联时概览计数回落。
+- 实际：`smoke_m2_m8.py` 109/109 通过（含跨用户 40301、概览计数、状态机非法流转 40901）；`smoke_link_sync.py` 13/13 通过（概览 `knowledgeCount` 随双写/解除从 0→1→0 保持一致）。
+- 备注：**页面级待补**——项目列表/详情、任务与日志弹窗、刷新后数据仍存在的截图。
+
+### 2.3 AC-03 技术知识库（M3，队友 B 实现，队长冒烟）
+
+- 步骤与预期（`smoke_m3_m5.py`）：
+  - 分类（G-07/API-19）：三层分类可建，第四层 40001；同父级重名 40901；父级属于他人 40301；跨用户改/删 40301；分类树嵌套正确；`count` 仅统计直接归属且未删除条目（C1=1、C2=1 不含子分类 C3、C3=1），删除条目后 C3 计数回 0；删除分类后条目 `category_id` 置空。
+  - 标签（G-08）：新建默认色 `#2B5797`；重名 40901；颜色格式非法 40001；列表仅本人；跨用户删除 40301；删除标签仅解除关联不删正文。
+  - 知识（API-17/40/16/18/20/21/G-02）：新建默认 status=1、草稿 0、归档 2；状态越界 40001；sourceType=2 走本接口 40001；空标题/超 120 字/空正文 40001；引用他人分类/项目/标签 40301；列表按状态/分类/项目/标签/关键词/中文关键词筛选正确，非法排序 40001，分页切片正确；详情返回正文与标签，浏览累加 `viewCount`；版本过期 40901、正常更新版本 +1、`projectId=0` 清空归属；标签全量替换/清空/他人标签 40301；API-21 写 `memory_link` 且双写 `knowledge_item.project_id`，重复关联 40901，非法 relation 40001，关联他人项目 40301；G-02 软删 `deleted=1`、清理 `knowledge_tag`/`memory_link`/`memory_item` 索引、概览计数回落。
+- 实际：全部通过（M3 段落合计约 70 项断言全部 PASS）。
+- 备注：**页面级待补**——知识列表/详情三栏与受限 Markdown 渲染截图、标签选择与分类树交互。
+
+### 2.4 AC-04 代码资产库（M4，队友 B 实现，队长冒烟）
+
+- 步骤与预期：保存 java/sql 片段；非法语言 40001；空代码 40001；标题超 150 字 40001；引用他人项目/标签 40301；列表不含代码正文、按语言/标签/关键词筛选正确、非法排序 40001；详情返回完整代码；复制接口返回正文且 `copyCount` 递增（1→2，详情同步为 2），跨用户复制 40301；更新版本过期 40901，`projectId=0` 清空归属；删除后详情 40301、列表不含；另一用户列表 total=0。
+- 实际：全部通过。
+- 备注：**页面级待补**——代码列表/详情、一键复制计数与语言筛选截图。
+
+### 2.5 AC-05 Bug 经验实验室（M5，队友 B 实现，队长冒烟）
+
+- 步骤与预期：登记 Bug 默认 status=0、`hasSolution=false`；空标题/超 200 字/状态越界 40001；引用他人项目 40301；列表按项目/关键词/排序筛选正确；详情无方案时 `solution=null`；状态单向相邻流转（0→2 跳级 40901、0→1 通过、1→0 回退 40901、1→2 写 `resolvedAt`、2→3 通过）；版本过期 40901；API-27 提交原因与解决方案后状态置 2 且 `hasSolution=true`、详情 `solution.cause/verified` 与 `resolvedAt` 正确、再次提交为 upsert 更新、已关闭 Bug 提交 40901；API-28 相似推荐返回 ≤5 条、不含自身、命中同主题记录且 `route=/bugs/{id}`；跨用户访问/修改/方案/相似推荐均 40301；删除后详情 40301 且列表数量正确。
+- 实际：全部通过（API-28 在 MySQL 8 + ngram 环境通过）。
+- 备注：**页面级待补**——Bug 列表/四段详情/方案提交/相似问题截图。
+
+### 2.6 AC-06 记忆引擎与搜索（MySQL 8 + ngram 复测，2026-12-29）
+
+- 环境证据（本机 MySQL 8.0.44 `devos` 库）：
+  - `SHOW VARIABLES LIKE 'ngram_token_size'` → **2**；
+  - `SHOW CREATE TABLE memory_item` → `FULLTEXT KEY ft_memory_search (search_text) WITH PARSER ngram`；
+  - `memory_item` 共 12 条（seed 重建后：项目 2、知识 3、代码 2、Bug 1 + 冒烟/演示重建数据）。
+- 步骤与预期（`smoke_m3_m5.py` AC-06 段落）：
+  - 发布知识写入索引后中文检索命中（ngram 二元组）；
+  - 跨用户检索不可见；
+  - 草稿不可检索；归档默认不可见，`includeArchived=true` 可见；
+  - 代码片段与 Bug 保存后入索引可检索，删除后不再命中；
+  - `type=knowledge,snippet,bug` 多类型合并检索返回 200；
+  - 单字词（如“锁”）降级 LIKE 返回 200。
+- 实际：9 项 AC-06 断言全部 PASS；`smoke_m2_m8.py` 中 M6 检索分组/高亮/单字降级/重建索引等 109 项回归通过。
+- API-28 相似问题推荐：在 MySQL 8 ngram 下返回同主题 Bug（≤5 条、排除自身、带 `/bugs/{id}` 路由），跨用户 40301；与 M6 索引内容一致（`memory_item` obj_type=4 条目存在）。
+- 备注：**页面级待补**——全局搜索页（分组/高亮/类型筛选/归档开关）、`/memory-graph` 记忆图谱页。
+
+### 2.7 AC-07 AI 助手
+
+- 实际（接口级，`smoke_m2_m8.py` M7 段落）：SSE 事件流 `meta/delta/done/error`（chunk 28 字）；基于已保存资料回答并返回引用来源；资料不足返回固定提示且不调用模型；`#mock-timeout` 返回 50301；限流 20 次/分钟；会话 CRUD / summary / save（保存产生 `source_type=2,status=0` 草稿）。
+- 备注：**页面级待补**——AI 助手页流式输出、停止生成、引用来源展示、确认保存弹窗。
+
+### 2.8 AC-08 工作台、成长与导出
+
+- 实际（接口级，`smoke_m2_m8.py` M8 段落）：工作台聚合统计与真实数据一致；学习目标/记录 CRUD（每条记录进度 +10%，单调不减）；`/api/export` 直接返回 JSON 附件（`devos-{username}-{yyyyMMdd-HHmmss}.json`），不含 `password_hash`/`user_id`/token；`/api/admin/stats` 仅管理员可访问；`/api/admin/index/rebuild` 事务内清空重建。
+- 备注：**页面级待补**——工作台统计卡、成长页图表与目标状态、导出下载。
+
+### 2.9 AC-09 部署与基础可用性
+
+- 本地方式（已多次实测）：`schema.sql` 在 MySQL 8.0.44 实跑（19 表 + ngram 索引）；`seed.sql` 实跑；后端 `mvn test` 6/6、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 `code=0, status=UP, db=UP`；前端 `npm run build` 通过。
+- Docker 全栈（2026-12-29 新增）：`backend/Dockerfile`、`frontend/Dockerfile`、`frontend/nginx/default.conf`、`deploy/docker-compose.yml`（mysql + backend + frontend）、`deploy/.env.example`；`docker compose -f deploy/docker-compose.yml config` 解析通过（exit 0）。
+- 未验证：本机 Docker daemon 未运行，**未实机 `docker compose up -d --build`**；启动 Docker 后需复测容器健康检查、前端 Nginx 代理 `/api` 与 SSE 流式。
+
+## 3. 待补证据（页面级 / 实机）
+
+| 项 | 负责人 | 内容 |
+| --- | --- | --- |
+| AC-01/AC-02 页面 | 队长 | 登录/注册、项目列表与详情、任务与日志弹窗、刷新后数据持久 |
+| AC-03/AC-04/AC-05 页面 | 队友 B | 知识/代码/Bug 列表与详情、受限 Markdown、复制计数、Bug 方案与相似推荐 |
+| AC-06 知识检索条目 | 队友 B | 知识侧搜索结果与关联打开 |
+| AC-06 页面 | 队长 | 全局搜索页分组与高亮、`/memory-graph` |
+| AC-07/AC-08 页面 | 队友 C | AI 助手流式、引用来源、工作台统计、成长图表、导出 |
+| AC-09 容器实跑 | 队长 | Docker Desktop 启动后全栈 `up --build` 冒烟 |
+
+## 4. 复现方式
+
+```bash
+# 后端（先导出 schema/seed；JWT_SECRET 每次生成）
+export PATH="/d/apache-maven-3.9.16/bin:$PATH"
+cd /d/summer/JAVAcode/DevOs/backend && mvn -q -B test && mvn -q -B -DskipTests package
+JWT_SECRET="$(openssl rand -hex 32)" java -jar target/devos-backend-0.1.0.jar   # 后台运行，/api/health 为 UP
+
+# 冒烟脚本（位于被 gitignore 的 backend/target 下）
+cd ../target
+python smoke_m2_m8.py     # 109 项：M1 之外的 M2/M6/M7/M8 回归
+python smoke_link_sync.py # 13 项：知识↔项目关联双写
+python smoke_m3_m5.py     # 157 项：M3/M4/M5（API-16~28、40~42、G-02~04、G-07、G-08）+ AC-06/API-28
+```
+
+脚本说明：每个脚本自建随机临时账号与数据，结束按表顺序清理（`memory_link→memory_item→ai_*→learning_*→bug_*→knowledge_*→code_snippet→tag→knowledge_category→project_*→user_setting→user`），不污染 `admin`/`demo` 演示数据。
