@@ -313,12 +313,12 @@ onMounted(async () => {
   animation: core-spin 12s linear infinite;
 }
 .core-float {
-  animation: core-float 2.4s ease-in-out infinite;
+  animation: core-float 2s ease-in-out infinite;
 }
 @keyframes core-spin { to { transform: rotate(360deg); } }
 @keyframes core-float {
-  0%, 100% { transform: translateY(6px); }
-  50% { transform: translateY(-20px); }
+  0%, 100% { transform: translateY(14px) scale(0.97); }
+  50% { transform: translateY(-30px) scale(1.03); }
 }
 @media (prefers-reduced-motion: reduce) {
   .core-orbit, .core-float { animation: none; }
