@@ -1,9 +1,31 @@
 <template>
   <div class="dashboard-view">
-    <div class="page-head">
-      <h2 class="page-title">工作台</h2>
-      <p class="page-desc">项目概览、待办任务与近期动态；数据均来自当前账号。</p>
-    </div>
+    <!-- 欢迎区（B 的 Aurora 视觉）：动作走 C 自己的路由与数据流 -->
+    <section v-reveal="0" class="welcome glass-mid aurora-edge">
+      <div class="welcome-main">
+        <div class="welcome-eyebrow"><span class="aurora-dot" />{{ todayLabel }}</div>
+        <h1 class="welcome-title">Good morning, <span class="aurora-text">Developer</span>.</h1>
+        <p class="welcome-sub">打开 DevOS 就知道今天该做什么，以及自己之前积累了什么。</p>
+        <div class="welcome-actions">
+          <button v-magnetic="0.22" type="button" class="cta-primary" @click="go('/knowledge')">
+            <el-icon><PlusIcon /></el-icon>记录知识
+          </button>
+          <button v-magnetic="0.18" type="button" class="cta-ghost" @click="go('/projects')">
+            查看项目 <el-icon><ArrowRightIcon /></el-icon>
+          </button>
+          <button v-magnetic="0.18" type="button" class="cta-ghost" @click="overviewRef?.open()">
+            <el-icon><GridIcon /></el-icon>一键总览
+          </button>
+        </div>
+      </div>
+      <div class="welcome-orb" aria-hidden="true">
+        <div class="orb-ring orb-ring-1" />
+        <div class="orb-orbit-spin">
+          <div class="orb-ring orb-ring-2" />
+        </div>
+        <div class="orb-core">D</div>
+      </div>
+    </section>
 
     <!-- 加载中 -->
     <div v-if="loading" class="page-card glass-bg">
@@ -185,6 +207,8 @@
         </div>
       </template>
     </template>
+
+    <OverviewLauncher ref="overviewRef" />
   </div>
 </template>
 
@@ -193,16 +217,20 @@ import { computed, markRaw, onMounted, ref, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
+  ArrowRight,
   Clock,
   Collection,
   Folder,
   FolderAdd,
+  Grid,
   List,
+  Plus,
   TrendCharts,
   Tickets,
   Warning
 } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
+import OverviewLauncher from '@/motion/OverviewLauncher.vue'
 import { useRevealFallback } from '@/components/revealFallback'
 import {
   ACTIVITY_OBJ_LABELS,
@@ -226,6 +254,18 @@ const TrendIcon = markRaw(TrendCharts)
 const CodeIcon = markRaw(Tickets)
 const WarnIcon = markRaw(Warning)
 const FolderAddIcon = markRaw(FolderAdd)
+const PlusIcon = markRaw(Plus)
+const ArrowRightIcon = markRaw(ArrowRight)
+const GridIcon = markRaw(Grid)
+
+/** 欢迎区「一键总览」使用公共 motion 组件，和 B 的视觉保持一致 */
+const overviewRef = ref<InstanceType<typeof OverviewLauncher> | null>(null)
+
+const todayLabel = computed(() => {
+  const now = new Date()
+  const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()]
+  return `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${week}`
+})
 
 interface StatCard {
   key: string
@@ -519,6 +559,68 @@ onMounted(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 欢迎区（B 的 Aurora 视觉，随 integration/stage3 合入） */
+.welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 34px 38px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.welcome-main { position: relative; z-index: 2; max-width: 680px; }
+.welcome-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 12px; color: var(--devos-color-text-secondary);
+  margin-bottom: 12px; letter-spacing: 0.3px;
+}
+.welcome-title { font-size: 34px; font-weight: 700; letter-spacing: -1px; line-height: 1.25; color: #fff; }
+.welcome-sub { margin-top: 10px; font-size: 14px; color: var(--devos-color-text-secondary); }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.cta-primary {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 38px; padding: 0 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, #8b7cf8, #6b5cff);
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(139, 124, 248, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.cta-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 16px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--devos-color-text); font-family: inherit; font-size: 13px; cursor: pointer;
+  transition: background 180ms ease;
+}
+.cta-ghost:hover { background: rgba(255, 255, 255, 0.11); }
+/* 3D 极光球 */
+.welcome-orb { position: relative; width: 180px; height: 180px; flex: none; display: grid; place-items: center; }
+.orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
+/* 静止虚线外圈 */
+.orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
+/* 倾斜椭圆线圈容器：匀速旋转，带动线圈绕中心转 */
+.orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 14s linear infinite; }
+.orb-ring-2 {
+  inset: 24px;
+  border-color: rgba(116, 180, 255, 0.55);
+  transform: rotateX(62deg) rotateY(20deg);
+}
+.orb-core {
+  width: 84px; height: 84px; border-radius: 26px;
+  display: grid; place-items: center;
+  font-size: 38px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #9b8cff 0%, #6b5cff 45%, #38bdf8 100%);
+  box-shadow: 0 18px 50px rgba(107, 92, 255, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  animation: orb-float 2.6s ease-in-out infinite;
+}
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-float {
+  0%, 100% { transform: translateY(6px) rotate(-8deg); }
+  50% { transform: translateY(-14px) rotate(-8deg); }
+}
 
 .activity-summary {
   overflow: hidden;
@@ -676,6 +778,18 @@ onMounted(() => {
 
 /* 极窄内容区：统计卡单列，避免标题被逐字挤压换行 */
 @media (max-width: 640px) {
+  .welcome {
+    padding: 24px;
+  }
+
+  .welcome-title {
+    font-size: 26px;
+  }
+
+  .welcome-orb {
+    display: none;
+  }
+
   .stat-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -716,6 +830,13 @@ onMounted(() => {
   .task-item .el-button,
   .snippet-item .el-button {
     margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-orbit-spin,
+  .orb-core {
+    animation: none;
   }
 }
 </style>
