@@ -287,7 +287,7 @@ onMounted(async () => {
 .orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
 /* 两条交叉椭圆线圈：正向 + 反向旋转，不同倾角与配色 */
 .orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 14s linear infinite; }
-.orb-orbit-spin-rev { position: absolute; inset: 0; animation: orb-spin-rev 18s linear infinite; }
+.orb-orbit-spin-rev { position: absolute; inset: 0; animation: orb-spin 18s linear infinite; }
 .orb-ring-2 {
   inset: 24px;
   border-color: rgba(116, 180, 255, 0.55);
@@ -307,10 +307,10 @@ onMounted(async () => {
   animation: orb-float 2.6s ease-in-out infinite;
 }
 @keyframes orb-spin { to { transform: rotate(360deg); } }
-@keyframes orb-spin-rev { to { transform: rotate(-360deg); } }
+/* 绕外环中心点对称浮动，上下距离一致 */
 @keyframes orb-float {
-  0%, 100% { transform: translateY(6px) rotate(-8deg); }
-  50% { transform: translateY(-14px) rotate(-8deg); }
+  0%, 100% { transform: translateY(-16px) rotate(-8deg); }
+  50% { transform: translateY(16px) rotate(-8deg); }
 }
 
 /* 数据概览 */
