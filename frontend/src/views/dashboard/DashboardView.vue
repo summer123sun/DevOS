@@ -23,6 +23,9 @@
         <div class="orb-orbit-spin">
           <div class="orb-ring orb-ring-2" />
         </div>
+        <div class="orb-orbit-spin-rev">
+          <div class="orb-ring orb-ring-3" />
+        </div>
         <div class="orb-core">D</div>
       </div>
     </section>
@@ -282,12 +285,18 @@ onMounted(async () => {
 .orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
 /* 静止虚线外圈 */
 .orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
-/* 倾斜椭圆线圈容器：匀速旋转，带动线圈绕中心转 */
+/* 两条交叉椭圆线圈：正向 + 反向旋转，不同倾角与配色 */
 .orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 14s linear infinite; }
+.orb-orbit-spin-rev { position: absolute; inset: 0; animation: orb-spin-rev 18s linear infinite; }
 .orb-ring-2 {
   inset: 24px;
   border-color: rgba(116, 180, 255, 0.55);
   transform: rotateX(62deg) rotateY(20deg);
+}
+.orb-ring-3 {
+  inset: 24px;
+  border-color: rgba(192, 132, 252, 0.5);
+  transform: rotateX(62deg) rotateY(-20deg) rotateZ(60deg);
 }
 .orb-core {
   width: 84px; height: 84px; border-radius: 26px;
@@ -298,6 +307,7 @@ onMounted(async () => {
   animation: orb-float 2.6s ease-in-out infinite;
 }
 @keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-spin-rev { to { transform: rotate(-360deg); } }
 @keyframes orb-float {
   0%, 100% { transform: translateY(6px) rotate(-8deg); }
   50% { transform: translateY(-14px) rotate(-8deg); }
@@ -392,6 +402,6 @@ onMounted(async () => {
   .memory-sub, .memory-time { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orb-orbit-spin, .orb-core { animation: none; }
+  .orb-orbit-spin, .orb-orbit-spin-rev, .orb-core { animation: none; }
 }
 </style>
