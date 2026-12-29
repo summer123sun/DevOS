@@ -20,7 +20,9 @@
       </div>
       <div class="welcome-orb" aria-hidden="true">
         <div class="orb-ring orb-ring-1" />
-        <div class="orb-ring orb-ring-2" />
+        <div class="orb-orbit-spin">
+          <div class="orb-ring orb-ring-2" />
+        </div>
         <div class="orb-core">D</div>
       </div>
     </section>
@@ -278,17 +280,28 @@ onMounted(async () => {
 /* 3D 极光球 */
 .welcome-orb { position: relative; width: 180px; height: 180px; flex: none; display: grid; place-items: center; }
 .orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
-.orb-ring-1 { inset: 0; border-style: dashed; animation: spin 30s linear infinite; }
-.orb-ring-2 { inset: 24px; border-color: rgba(56, 189, 248, 0.4); transform: rotateX(62deg) rotateY(20deg); }
+/* 静止虚线外圈 */
+.orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
+/* 倾斜椭圆线圈容器：匀速旋转，带动线圈绕中心转 */
+.orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 14s linear infinite; }
+.orb-ring-2 {
+  inset: 24px;
+  border-color: rgba(116, 180, 255, 0.55);
+  transform: rotateX(62deg) rotateY(20deg);
+}
 .orb-core {
   width: 84px; height: 84px; border-radius: 26px;
   display: grid; place-items: center;
   font-size: 38px; font-weight: 700; color: #fff;
   background: linear-gradient(135deg, #9b8cff 0%, #6b5cff 45%, #38bdf8 100%);
   box-shadow: 0 18px 50px rgba(107, 92, 255, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.4);
-  transform: rotate(-8deg);
+  animation: orb-float 2.6s ease-in-out infinite;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-float {
+  0%, 100% { transform: translateY(6px) rotate(-8deg); }
+  50% { transform: translateY(-14px) rotate(-8deg); }
+}
 
 /* 数据概览 */
 .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -379,6 +392,6 @@ onMounted(async () => {
   .memory-sub, .memory-time { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orb-ring-1 { animation: none; }
+  .orb-orbit-spin, .orb-core { animation: none; }
 }
 </style>
