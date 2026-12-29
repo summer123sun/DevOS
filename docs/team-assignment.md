@@ -206,3 +206,14 @@
 - `api/aurora.ts` 未删除前会与 C 的 api 模块并存，注意不要出现同名 `SearchResultVO`/`DashboardVO` 类型冲突（以 C 的 `api/types.ts` 为准）。
 - `views/memory/MemoryGraphView.vue` 由 B 维护，但路由在公共文件，后续若改路径由队长处理。
 - 后端 M3～M5 尚未经队长冒烟，合并前以 T3-4 结果为准；若发现与 `docs/api.md` 契约不符，以文档为准由 B 修。
+
+### 8.6 队长侧进展（2026-12-29 下午）
+
+| 任务 | 状态 | 说明 |
+| --- | --- | --- |
+| T3-1 整合基准 | 完成 | `integration/stage3` = `09311ec` 已推送 |
+| T3-4 后端合并与冒烟 | 后端部分完成 | 已在 dev 合并 `feature/knowledge-assets`（合并提交 `2590e10`）；新增 `smoke_m3_m5.py` 157/157 通过，回归 `smoke_m2_m8.py` 109/109、`smoke_link_sync.py` 13/13，`mvn test` 6/6，前端 `npm run build` 通过。**待 C 合并 `feature/frontend-ai` 后**做前端四页联调、删除 `api/aurora.ts` 并合 `main` |
+| T3-5 文档收口 | 部分完成 | `docs/acceptance.md` 已建；`docs/plan.md`、`docs/setup.md` 3.3、`deploy/README.md`、根 `README.md` 已同步；`docs/api.md` 5.1 补记待 B 的清单 |
+| T3-6 全栈 deploy | 配置完成（未实机 up） | `backend/Dockerfile`、`frontend/Dockerfile`、`frontend/nginx/default.conf`、`deploy/docker-compose.yml`、`deploy/.env.example`、`.gitattributes`；`docker compose config` 通过（daemon 未运行） |
+| T3-7 AC-06/API-28 复测 | 完成 | 本机 MySQL 8.0.44（`ngram_token_size=2` + `WITH PARSER ngram`）下中文检索/草稿隔离/归档可见/单字降级/API-28 相似推荐均通过，记录见 `docs/acceptance.md` §2.6 |
+| T3-8 AC 验收留证 | 接口级完成 | `docs/acceptance.md` 已列 AC-01～AC-09 接口级证据与页面级待补清单（B：AC-03/04/05 与 AC-06 知识条目；C：AC-07/08；队长：AC-01/02/06/09） |
