@@ -21,7 +21,7 @@
       </section>
 
       <section class="auth-panel">
-        <div class="auth-card">
+        <div ref="cardEl" class="auth-card">
           <div class="card-sheen" aria-hidden="true" />
           <slot />
         </div>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { markRaw, type Component } from 'vue'
+import { markRaw, nextTick, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 import { ChatDotRound, Collection, Search, TrendCharts } from '@element-plus/icons-vue'
 
 interface FeatureItem {
@@ -46,6 +46,33 @@ const features: FeatureItem[] = [
   { title: 'AI 驱动的个人知识引擎', icon: markRaw(ChatDotRound), color: '#c084fc' },
   { title: '记录并见证持续成长', icon: markRaw(TrendCharts), color: '#f480bd' }
 ]
+
+/* 登录 / 注册按钮追光：鼠标移动时动态光晕跟随（写入 --mx/--my） */
+const cardEl = ref<HTMLElement | null>(null)
+let cleanupGlow: (() => void) | null = null
+
+onMounted(async () => {
+  await nextTick()
+  const btn = cardEl.value?.querySelector('.auth-submit') as HTMLElement | null
+  if (!btn) return
+  btn.classList.add('btn-spotlight')
+  const onMove = (e: MouseEvent) => {
+    const rect = btn.getBoundingClientRect()
+    btn.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+    btn.style.setProperty('--my', `${e.clientY - rect.top}px`)
+  }
+  const onEnter = () => btn.classList.add('is-spotting')
+  const onLeave = () => btn.classList.remove('is-spotting')
+  btn.addEventListener('mousemove', onMove)
+  btn.addEventListener('mouseenter', onEnter)
+  btn.addEventListener('mouseleave', onLeave)
+  cleanupGlow = () => {
+    btn.removeEventListener('mousemove', onMove)
+    btn.removeEventListener('mouseenter', onEnter)
+    btn.removeEventListener('mouseleave', onLeave)
+  }
+})
+onBeforeUnmount(() => cleanupGlow?.())
 </script>
 
 <style scoped>
@@ -156,12 +183,40 @@ const features: FeatureItem[] = [
   padding-bottom: 6px; font-size: 12.5px; color: rgba(230, 234, 255, 0.85);
 }
 .auth-card :deep(.auth-submit) {
+  position: relative;
+  overflow: hidden;
   width: 100%; height: 44px; margin-top: 6px;
   font-size: 14px; font-weight: 600; border-radius: 12px;
   background: linear-gradient(135deg, #9b8cff, #6658d9) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: 0 10px 28px rgba(102, 88, 217, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: box-shadow 220ms ease, transform 220ms ease;
 }
+/* 按钮追光：鼠标走到哪里，动态光晕就跟到哪里 */
+.auth-card :deep(.auth-submit.btn-spotlight) {
+  --mx: 50%;
+  --my: 50%;
+}
+.auth-card :deep(.auth-submit.btn-spotlight::before) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    150px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.55),
+    rgba(160, 230, 255, 0.28) 42%,
+    transparent 72%
+  );
+  transition: opacity 220ms ease-out;
+}
+.auth-card :deep(.auth-submit.btn-spotlight.is-spotting::before) { opacity: 1; }
+.auth-card :deep(.auth-submit.btn-spotlight:hover) {
+  box-shadow: 0 12px 34px rgba(102, 88, 217, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.auth-card :deep(.auth-submit.btn-spotlight > span) { position: relative; z-index: 1; }
 .auth-card :deep(.auth-switch) {
   margin-top: 20px; font-size: 12.5px; text-align: center;
   color: rgba(224, 228, 255, 0.72);

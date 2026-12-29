@@ -36,21 +36,21 @@
         </filter>
       </defs>
 
-      <g class="ribbon-float">
+      <g class="ribbon-float ribbon-a">
         <!-- 外层柔光晕（无边界） -->
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
           fill="none" stroke="url(#ribbonBody)" stroke-width="180" stroke-linecap="round"
           opacity="0.42" filter="url(#ribbonGlow)" />
-        <!-- 主玻璃带：半透明体 + 明亮内核 + 双高光边 -->
+        <!-- 主玻璃带：半透明体 + 明亮内核，高光边柔化避免锐利弧线 -->
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
           fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.68" />
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
           fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.6" filter="url(#ribbonSoft)" />
         <path d="M-200 706 C 200 246, 520 806, 820 426 S 1360 106, 1800 466"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="4" stroke-linecap="round" opacity="0.9" />
-        <path d="M-200 736 C 200 276, 520 836, 820 456 S 1360 136, 1800 496"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2" stroke-linecap="round" opacity="0.42" filter="url(#ribbonSoft)" />
+      </g>
 
+      <g class="ribbon-float ribbon-b">
         <!-- 交错第二条玻璃带 -->
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
           fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round"
@@ -58,7 +58,7 @@
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
           fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.52" />
         <path d="M-160 246 C 260 646, 620 126, 980 546 S 1440 706, 1800 286"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="1.8" stroke-linecap="round" opacity="0.38" filter="url(#ribbonSoft)" />
       </g>
     </svg>
 
@@ -128,10 +128,9 @@
   display: block;
   opacity: 0.72;
 }
-.ribbon-float {
-  animation: ribbon-breathe 22s ease-in-out infinite alternate;
-  transform-origin: 50% 50%;
-}
+.ribbon-float { transform-origin: 50% 50%; will-change: transform; }
+.ribbon-a { animation: ribbon-drift-a 26s ease-in-out infinite alternate; }
+.ribbon-b { animation: ribbon-drift-b 32s ease-in-out infinite alternate; }
 /* 柔和暗角，无硬边 */
 .aurora-vignette {
   position: absolute;
@@ -151,9 +150,16 @@
   from { transform: translate3d(0, 0, 0) scale(1); }
   to   { transform: translate3d(60px, -70px, 0) scale(1.16); }
 }
-@keyframes ribbon-breathe {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(24px, -18px, 0) scale(1.04); }
+/* 缓慢飘动：两条丝带不同周期与方向，形成柔和交错流动 */
+@keyframes ribbon-drift-a {
+  0%   { transform: translate3d(-18px, 12px, 0) scale(1) rotate(-0.6deg); }
+  50%  { transform: translate3d(26px, -22px, 0) scale(1.035) rotate(0.5deg); }
+  100% { transform: translate3d(-10px, 28px, 0) scale(1.015) rotate(-0.3deg); }
+}
+@keyframes ribbon-drift-b {
+  0%   { transform: translate3d(20px, -16px, 0) scale(1.02) rotate(0.5deg); }
+  50%  { transform: translate3d(-28px, 20px, 0) scale(1) rotate(-0.7deg); }
+  100% { transform: translate3d(14px, -26px, 0) scale(1.04) rotate(0.4deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .aurora-blob, .ribbon-float { animation: none; }
