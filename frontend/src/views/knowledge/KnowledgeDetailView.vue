@@ -53,7 +53,7 @@
           </div>
         </div>
         <div class="content-body">
-          <MarkdownView v-if="detail.content" :source="detail.content" />
+          <MarkdownPreview v-if="detail.content" :source="detail.content" />
           <el-empty v-else description="暂无正文" :image-size="80" />
         </div>
       </main>
@@ -168,7 +168,7 @@ import {
 } from '@/api/knowledge'
 import { listProjectsApi, type ProjectVO } from '@/api/project'
 import { getErrorMessage } from '@/api/request'
-import MarkdownView from './MarkdownView.vue'
+import MarkdownPreview from '@/components/MarkdownPreview.vue'
 
 const route = useRoute()
 const router = useRouter()
