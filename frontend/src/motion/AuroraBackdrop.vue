@@ -5,13 +5,69 @@
     <div class="aurora-blob aurora-blob-2" />
     <div class="aurora-blob aurora-blob-3" />
     <div class="aurora-blob aurora-blob-4" />
-    <div class="aurora-grid" />
+
+    <!-- 高清明亮 3D 玻璃丝带：铺满全屏、路径贯穿视口外、滤镜区域放大，杜绝任何裁切边 -->
+    <svg class="aurora-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="ribbonBody" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#b3a4ff" stop-opacity="0.82" />
+          <stop offset="28%" stop-color="#6f9dff" stop-opacity="0.62" />
+          <stop offset="55%" stop-color="#4fd8f8" stop-opacity="0.78" />
+          <stop offset="80%" stop-color="#8b7cf8" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="#c084fc" stop-opacity="0.75" />
+        </linearGradient>
+        <linearGradient id="ribbonSheen" x1="0%" y1="0%" x2="100%" y2="40%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
+          <stop offset="30%" stop-color="#dff0ff" stop-opacity="0.95" />
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.7" />
+          <stop offset="80%" stop-color="#bfe9ff" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+        </linearGradient>
+        <linearGradient id="ribbonCore" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e6e0ff" stop-opacity="0.5" />
+          <stop offset="50%" stop-color="#8fd8ff" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#e6c9ff" stop-opacity="0.45" />
+        </linearGradient>
+        <filter id="ribbonGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="34" />
+        </filter>
+        <filter id="ribbonSoft" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="10" />
+        </filter>
+      </defs>
+
+      <g class="ribbon-float">
+        <!-- 外层柔光晕（无边界） -->
+        <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
+          fill="none" stroke="url(#ribbonBody)" stroke-width="180" stroke-linecap="round"
+          opacity="0.42" filter="url(#ribbonGlow)" />
+        <!-- 主玻璃带：半透明体 + 明亮内核 + 双高光边 -->
+        <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
+          fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.68" />
+        <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
+          fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.6" filter="url(#ribbonSoft)" />
+        <path d="M-200 706 C 200 246, 520 806, 820 426 S 1360 106, 1800 466"
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="4" stroke-linecap="round" opacity="0.9" />
+        <path d="M-200 736 C 200 276, 520 836, 820 456 S 1360 136, 1800 496"
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
+
+        <!-- 交错第二条玻璃带 -->
+        <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
+          fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round"
+          opacity="0.5" filter="url(#ribbonSoft)" />
+        <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
+          fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.52" />
+        <path d="M-160 246 C 260 646, 620 126, 980 546 S 1440 706, 1800 286"
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+      </g>
+    </svg>
+
     <div class="aurora-vignette" />
   </div>
 </template>
 
 <script setup lang="ts">
-// 纯装饰性极光空间背景：固定定位、不拦截事件、仅 transform/opacity 动画
+// 全站统一极光空间背景 + 高清玻璃丝带：固定定位、不拦截事件、仅 transform 动画
 </script>
 
 <style scoped>
@@ -27,56 +83,60 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 90% at 15% 0%, #141338 0%, transparent 55%),
-    radial-gradient(100% 80% at 100% 100%, #0e1636 0%, transparent 60%),
-    linear-gradient(160deg, #080b1c 0%, #0c0f2a 48%, #0a0d24 100%);
+    radial-gradient(120% 90% at 15% 0%, #171540 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, #0e1a3e 0%, transparent 60%),
+    linear-gradient(160deg, #080b1c 0%, #0c1030 48%, #090d26 100%);
 }
 .aurora-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.5;
+  filter: blur(110px);
+  opacity: 0.55;
   will-change: transform;
 }
 .aurora-blob-1 {
-  width: 620px; height: 620px;
-  top: -180px; left: 8%;
-  background: radial-gradient(circle, rgba(107, 92, 255, 0.55), rgba(107, 92, 255, 0) 70%);
+  width: 720px; height: 720px;
+  top: -240px; left: 6%;
+  background: radial-gradient(circle, rgba(116, 100, 255, 0.6), rgba(116, 100, 255, 0) 70%);
   animation: drift-1 26s ease-in-out infinite alternate;
 }
 .aurora-blob-2 {
-  width: 560px; height: 560px;
-  top: 6%; right: -120px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.38), rgba(56, 189, 248, 0) 70%);
+  width: 640px; height: 640px;
+  top: 4%; right: -160px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.42), rgba(56, 189, 248, 0) 70%);
   animation: drift-2 32s ease-in-out infinite alternate;
 }
 .aurora-blob-3 {
-  width: 680px; height: 680px;
-  bottom: -260px; left: 28%;
-  background: radial-gradient(circle, rgba(192, 107, 255, 0.34), rgba(192, 107, 255, 0) 70%);
+  width: 760px; height: 760px;
+  bottom: -300px; left: 26%;
+  background: radial-gradient(circle, rgba(192, 107, 255, 0.38), rgba(192, 107, 255, 0) 70%);
   animation: drift-3 30s ease-in-out infinite alternate;
 }
 .aurora-blob-4 {
-  width: 420px; height: 420px;
-  bottom: 10%; right: 12%;
-  background: radial-gradient(circle, rgba(244, 114, 182, 0.22), rgba(244, 114, 182, 0) 70%);
+  width: 480px; height: 480px;
+  bottom: 8%; right: 10%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.24), rgba(244, 114, 182, 0) 70%);
   animation: drift-1 36s ease-in-out infinite alternate-reverse;
 }
-/* 极细网格，营造空间纵深 */
-.aurora-grid {
+
+/* 铺满全屏的丝带，无任何矩形容器边界 */
+.aurora-ribbon {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 100%);
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.72;
 }
+.ribbon-float {
+  animation: ribbon-breathe 22s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+/* 柔和暗角，无硬边 */
 .aurora-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 100% 100% at 50% 40%, transparent 55%, rgba(4, 6, 18, 0.55) 100%);
+  background: radial-gradient(ellipse 120% 120% at 50% 45%, transparent 58%, rgba(4, 6, 18, 0.42) 100%);
 }
 
 @keyframes drift-1 {
@@ -91,7 +151,11 @@
   from { transform: translate3d(0, 0, 0) scale(1); }
   to   { transform: translate3d(60px, -70px, 0) scale(1.16); }
 }
+@keyframes ribbon-breathe {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(24px, -18px, 0) scale(1.04); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .aurora-blob { animation: none; }
+  .aurora-blob, .ribbon-float { animation: none; }
 }
 </style>
