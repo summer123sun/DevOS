@@ -22,8 +22,6 @@
         <div class="orb-ring orb-ring-1" />
         <div class="orb-orbit-spin">
           <div class="orb-ring orb-ring-2" />
-        </div>
-        <div class="orb-orbit-spin-rev">
           <div class="orb-ring orb-ring-3" />
         </div>
         <div class="orb-core">D</div>
@@ -285,32 +283,29 @@ onMounted(async () => {
 .orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
 /* 静止虚线外圈 */
 .orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
-/* 两条交叉椭圆线圈：正向 + 反向旋转，不同倾角与配色 */
-.orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 14s linear infinite; }
-.orb-orbit-spin-rev { position: absolute; inset: 0; animation: orb-spin 18s linear infinite; }
-.orb-ring-2 {
-  inset: 24px;
-  border-color: rgba(116, 180, 255, 0.55);
-  transform: rotateX(62deg) rotateY(20deg);
+/* 交叉双环：两条细长椭圆固定夹角，同组同速顺时针旋转（与记忆图谱一致） */
+.orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 16s linear infinite; }
+.orb-ring-2, .orb-ring-3 {
+  top: 50%; left: 50%;
+  width: 162px; height: 64px;
+  margin: -32px 0 0 -81px;
+  border-radius: 50%;
 }
-.orb-ring-3 {
-  inset: 24px;
-  border-color: rgba(192, 132, 252, 0.5);
-  transform: rotateX(62deg) rotateY(-20deg) rotateZ(60deg);
-}
+.orb-ring-2 { border-color: rgba(116, 180, 255, 0.55); transform: rotate(-24deg); }
+.orb-ring-3 { border-color: rgba(192, 132, 252, 0.48); transform: rotate(66deg); }
 .orb-core {
   width: 84px; height: 84px; border-radius: 26px;
   display: grid; place-items: center;
   font-size: 38px; font-weight: 700; color: #fff;
   background: linear-gradient(135deg, #9b8cff 0%, #6b5cff 45%, #38bdf8 100%);
   box-shadow: 0 18px 50px rgba(107, 92, 255, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.4);
-  animation: orb-float 2.6s ease-in-out infinite;
+  animation: orb-float 3.4s ease-in-out infinite;
 }
 @keyframes orb-spin { to { transform: rotate(360deg); } }
 /* 绕外环中心点对称浮动，上下距离一致 */
 @keyframes orb-float {
-  0%, 100% { transform: translateY(-16px) rotate(-8deg); }
-  50% { transform: translateY(16px) rotate(-8deg); }
+  0%, 100% { transform: translateY(-12px) rotate(-8deg); }
+  50% { transform: translateY(12px) rotate(-8deg); }
 }
 
 /* 数据概览 */
@@ -402,6 +397,6 @@ onMounted(async () => {
   .memory-sub, .memory-time { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orb-orbit-spin, .orb-orbit-spin-rev, .orb-core { animation: none; }
+  .orb-orbit-spin, .orb-core { animation: none; }
 }
 </style>
