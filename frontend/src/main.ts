@@ -2,8 +2,15 @@ import { createApp } from 'vue'
 import ElementPlus, { ElMessage } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@/assets/styles/variables.css'
+import '@/assets/styles/aurora.css'
 import '@/assets/styles/global.css'
+import '@/motion/motion.css'
+import { installMotionDirectives } from '@/motion/directives'
+
+// Premium Aurora Glassmorphism：启用 Element Plus 暗色变量基底，叠加极光玻璃令牌
+document.documentElement.classList.add('dark')
 import App from './App.vue'
 import router from './router'
 import { pinia } from './stores'
@@ -36,4 +43,5 @@ setUnauthorizedHandler((hadToken) => {
 
 app.use(router)
 app.use(ElementPlus, { locale: zhCn })
+installMotionDirectives(app)
 app.mount('#app')

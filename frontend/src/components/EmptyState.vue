@@ -64,7 +64,8 @@ const emit = defineEmits<{
   height: 72px;
   margin-bottom: 12px;
   color: var(--devos-color-primary);
-  background: var(--devos-color-primary-light);
+  background: rgba(var(--mod-accent-rgb), 0.16);
+  box-shadow: 0 0 24px rgba(var(--mod-accent-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   border-radius: 50%;
 }
 

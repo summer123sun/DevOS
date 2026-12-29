@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Aurora Glassmorphism 材质系统
+   三级玻璃层次：.glass-bg（背景层）/ .glass-mid（中景卡片）/ .glass-fg（前景浮层）
+   + .solid-surface（代码/长文高对比实体面）+ Element Plus 全局玻璃化覆盖
+   ========================================================================== */
+
+/* ---------- 三级玻璃材质 ---------- */
+.glass-bg {
+  background: rgba(15, 19, 44, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.glass-mid {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04) 55%, rgba(139, 124, 248, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 44px rgba(4, 6, 22, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  contain: layout style;
+}
+.glass-fg {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07) 55%, rgba(139, 124, 248, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 60px rgba(4, 6, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  contain: layout style;
+}
+/* 高对比实体面：代码编辑器、长文本、知识详情 */
+.solid-surface {
+  background: #0c1026;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+/* 极光描边高亮（顶部渐变细线） */
+.aurora-edge { position: relative; }
+.aurora-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(139, 124, 248, 0.5), rgba(56, 189, 248, 0.22) 45%, transparent 75%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- 极光文字与徽标 ---------- */
+.aurora-text {
+  background: linear-gradient(100deg, #c4bcff 0%, #8b7cf8 40%, #5ad4f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.aurora-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mod-accent);
+  box-shadow: 0 0 12px rgba(var(--mod-accent-rgb), 0.8);
+}
+
+/* ---------- 全局页面卡片：默认中景玻璃 ---------- */
+.page-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035) 55%, rgba(139, 124, 248, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 44px rgba(4, 6, 22, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  contain: layout style;
+  transition: background 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+.page-card:hover {
+  border-color: rgba(var(--mod-accent-rgb, 139, 124, 248), 0.35);
+  box-shadow: 0 20px 52px rgba(4, 6, 22, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* ---------- Element Plus 玻璃化覆盖 ---------- */
+/* 输入框 */
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 10px;
+  transition: box-shadow 180ms ease;
+}
+.el-input__wrapper:hover,
+.el-textarea__inner:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset !important;
+}
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--mod-accent) inset, 0 0 0 3px rgba(var(--mod-accent-rgb), 0.16) !important;
+}
+.el-input__inner { color: var(--devos-color-text) !important; }
+.el-input__inner::placeholder,
+.el-textarea__inner::placeholder { color: var(--devos-color-text-muted) !important; }
+
+/* 按钮 */
+.el-button--primary {
+  background: linear-gradient(135deg, var(--mod-accent), rgba(var(--mod-accent-rgb), 0.82)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 20px rgba(var(--mod-accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.el-button--primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 8px 26px rgba(var(--mod-accent-rgb), 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.el-button:not(.el-button--primary) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.13);
+  color: var(--devos-color-text);
+}
+.el-button:not(.el-button--primary):hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.el-button.is-link, .el-button.is-text {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 表格：中景玻璃 */
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(255, 255, 255, 0.06);
+  --el-table-row-hover-bg-color: rgba(var(--mod-accent-rgb), 0.12);
+  --el-table-border-color: rgba(255, 255, 255, 0.08);
+  --el-table-text-color: var(--devos-color-text);
+  --el-table-header-text-color: var(--devos-color-text-secondary);
+  background: rgba(10, 14, 34, 0.28) !important;
+  border-radius: 12px;
+}
+.el-table th.el-table__cell { backdrop-filter: blur(8px); font-weight: 600; }
+
+/* 弹窗 / 抽屉 / 下拉：前景玻璃 */
+.el-dialog,
+.el-drawer,
+.el-message-box {
+  background: linear-gradient(150deg, rgba(32, 38, 78, 0.9), rgba(18, 22, 50, 0.92)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 28px 72px rgba(4, 6, 22, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+}
+.el-popper.is-light,
+.el-select__popper.el-popper,
+.el-dropdown-menu {
+  background: rgba(26, 31, 66, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.el-dropdown-menu__item { color: var(--devos-color-text); }
+.el-dropdown-menu__item:hover { background: rgba(var(--mod-accent-rgb), 0.16) !important; color: #fff !important; }
+.el-popper__arrow::before { background: rgba(26, 31, 66, 0.94) !important; border-color: rgba(255, 255, 255, 0.14) !important; }
+
+/* 标签 / 徽章 */
+.el-tag {
+  background: rgba(var(--mod-accent-rgb), 0.14);
+  border-color: rgba(var(--mod-accent-rgb), 0.28);
+  color: var(--mod-accent);
+}
+.el-tag--success { background: rgba(63, 214, 164, 0.14); border-color: rgba(63, 214, 164, 0.3); color: #5ee7bb; }
+.el-tag--warning { background: rgba(245, 185, 92, 0.14); border-color: rgba(245, 185, 92, 0.3); color: #f8c97e; }
+.el-tag--danger, .el-tag--error { background: rgba(244, 116, 132, 0.14); border-color: rgba(244, 116, 132, 0.3); color: #f99aa6; }
+.el-tag--info { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: var(--devos-color-text-secondary); }
+
+/* 分页 / 单选项 / 开关 / 提示 */
+.el-pagination.is-background .el-pager li,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .btn-next {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--devos-color-text-secondary);
+}
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--mod-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(var(--mod-accent-rgb), 0.4);
+}
+.el-radio-button__inner,
+.el-segmented {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.el-alert { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.1); }
+.el-empty__description p { color: var(--devos-color-text-secondary) !important; }
+.el-form-item__label { color: var(--devos-color-text-secondary) !important; }
+.el-tabs__item { color: var(--devos-color-text-secondary); }
+.el-tabs__item.is-active { color: var(--mod-accent) !important; }
+.el-tabs__nav-wrap::after { background: rgba(255, 255, 255, 0.08) !important; }
+.el-divider--horizontal { border-color: rgba(255, 255, 255, 0.08) !important; }
+.el-card { background: transparent !important; border: none !important; }
+.el-skeleton__item { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); background-clip: padding-box; }
+
+/* 选区高亮 */
+::selection { background: rgba(var(--mod-accent-rgb, 139, 124, 248), 0.36); color: #fff; }

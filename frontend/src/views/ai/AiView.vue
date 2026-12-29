@@ -1,7 +1,7 @@
 <template>
   <div class="ai-view">
     <!-- 左：会话列表 -->
-    <aside class="conv-panel page-card">
+    <aside v-reveal="0" class="conv-panel page-card glass-mid">
       <div class="conv-head">
         <span class="conv-title">会话</span>
         <el-button size="small" type="primary" plain @click="startNewConversation">新对话</el-button>
@@ -62,7 +62,7 @@
     </aside>
 
     <!-- 右：对话区 -->
-    <section class="chat-panel page-card">
+    <section v-reveal="80" class="chat-panel page-card glass-mid aurora-edge">
       <header class="chat-head">
         <div class="chat-head-main">
           <h3 class="chat-title">{{ activeTitle }}</h3>
@@ -203,6 +203,7 @@
         <div class="input-actions">
           <el-button v-if="streaming" :icon="VideoPauseIcon" @click="stopGenerating">停止生成</el-button>
           <el-button
+            v-magnetic="0.2"
             type="primary"
             :icon="PromotionIcon"
             :loading="streaming"
@@ -359,7 +360,8 @@ function flattenCategories(nodes: KnowledgeCategoryNode[], depth = 0): { id: str
 }
 
 async function loadCategories(): Promise<void> {
-  if (categoryAvailable.value || categoryLoading.value) return
+  // 已取到分类才复用缓存；上次为空（用户还没建分类）时每次重开都再取一次
+  if (categoryLoading.value || categoryOptions.value.length > 0) return
   categoryLoading.value = true
   try {
     const tree = await listKnowledgeCategoriesApi(true)
@@ -775,11 +777,12 @@ onMounted(() => {
 }
 
 .conv-item:hover {
-  background: var(--devos-color-primary-soft);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .conv-item.is-active {
-  background: var(--devos-color-primary-light);
+  background: rgba(var(--mod-accent-rgb), 0.18);
+  box-shadow: inset 2px 0 0 var(--mod-accent);
 }
 
 .conv-item-main {
@@ -924,7 +927,8 @@ onMounted(() => {
 
 .avatar-ai {
   color: var(--devos-color-primary);
-  background: var(--devos-color-primary-light);
+  background: rgba(var(--mod-accent-rgb), 0.2);
+  box-shadow: 0 0 14px rgba(var(--mod-accent-rgb), 0.3);
 }
 
 .bubble-wrap {
@@ -946,14 +950,16 @@ onMounted(() => {
   background: var(--devos-color-primary);
 }
 
+/* AI 气泡：实体高对比面，长文与代码在深色玻璃上保持可读 */
 .bubble-ai {
-  background: var(--devos-color-bg);
-  border: 1px solid var(--devos-color-border-light);
+  background: var(--devos-color-surface-solid);
+  border: 1px solid var(--devos-glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .bubble-error {
-  background: var(--el-color-danger-light-9);
-  border: 1px solid var(--el-color-danger-light-8);
+  background: rgba(244, 116, 132, 0.14);
+  border: 1px solid rgba(244, 116, 132, 0.32);
 }
 
 .error-head {
@@ -994,8 +1000,9 @@ onMounted(() => {
 
 .ai-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   padding-top: 8px;
   margin-top: 8px;
   border-top: 1px dashed var(--devos-color-border);
@@ -1004,11 +1011,13 @@ onMounted(() => {
 .no-ref {
   font-size: 12px;
   color: var(--devos-color-warning);
+  white-space: nowrap;
 }
 
 .ref-count {
   font-size: 12px;
   color: var(--devos-color-text-muted);
+  white-space: nowrap;
 }
 
 .ref-block {

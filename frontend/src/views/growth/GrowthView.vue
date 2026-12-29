@@ -9,18 +9,18 @@
     </div>
 
     <!-- 加载中 -->
-    <div v-if="loading" class="page-card">
+    <div v-if="loading" class="page-card glass-bg">
       <el-skeleton :rows="8" animated />
     </div>
 
     <!-- 出错 -->
-    <div v-else-if="errorMessage" class="page-card">
+    <div v-else-if="errorMessage" class="page-card glass-mid">
       <EmptyState title="成长数据加载失败" :description="errorMessage" :icon="WarnIcon" action-text="重试" @action="load" />
     </div>
 
     <template v-else-if="data">
       <!-- 学习目标 -->
-      <section class="page-card">
+      <section v-reveal="0" v-spotlight class="page-card glass-mid aurora-edge">
         <header class="card-head">
           <div class="card-head-main">
             <h3 class="card-title">学习目标</h3>
@@ -75,7 +75,7 @@
       </section>
 
       <!-- 近 6 个月投入 -->
-      <section class="page-card">
+      <section v-reveal="80" v-spotlight class="page-card glass-mid">
         <header class="card-head">
           <div class="card-head-main">
             <h3 class="card-title">近 6 个月投入</h3>
@@ -98,7 +98,7 @@
             <span>{{ formatMinutes(Math.round(chartAxisMax / 2)) }}</span>
             <span>0</span>
           </div>
-          <div class="chart-bars">
+          <div ref="chartBarsEl" class="chart-bars">
             <el-tooltip
               v-for="(stat, index) in data.monthlyStats"
               :key="stat.month"
@@ -124,7 +124,7 @@
       </section>
 
       <!-- 学习记录 -->
-      <section class="page-card">
+      <section v-reveal="160" v-spotlight class="page-card glass-mid">
         <header class="card-head">
           <div class="card-head-main">
             <h3 class="card-title">学习记录</h3>
@@ -233,7 +233,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, onMounted, reactive, ref } from 'vue'
+import { computed, markRaw, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import {
   Delete,
@@ -310,6 +310,7 @@ const recordRules: FormRules = {
 }
 
 const exporting = ref(false)
+const chartBarsEl = ref<HTMLElement>()
 
 const activeGoals = computed(() => (data.value?.goals ?? []).filter((goal) => goal.status === 0))
 /** 关联目标下拉：仅进行中的目标可选 */
@@ -368,6 +369,12 @@ async function load(): Promise<void> {
     errorMessage.value = getErrorMessage(error, '成长数据加载失败，请稍后重试')
   } finally {
     loading.value = false
+    // 骨架屏撤下后图表才挂载：窄屏可横向滚动时默认定位到最新月份
+    await nextTick()
+    const bars = chartBarsEl.value
+    if (bars && bars.scrollWidth > bars.clientWidth) {
+      bars.scrollLeft = bars.scrollWidth
+    }
   }
 }
 
@@ -528,9 +535,10 @@ onMounted(() => {
 
 .card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding-bottom: 10px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--devos-color-border-light);
@@ -538,13 +546,15 @@ onMounted(() => {
 
 .card-head-main {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 4px 8px;
 }
 
 .card-title {
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .card-sub {
@@ -559,19 +569,28 @@ onMounted(() => {
   gap: 12px;
 }
 
+/* 目标卡：前景玻璃，浮在中景卡片之上 */
 .goal-card {
   padding: 14px;
-  background: var(--devos-color-bg);
-  border: 1px solid var(--devos-color-border-light);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035) 60%, rgba(var(--mod-accent-rgb), 0.06));
+  border: 1px solid var(--devos-glass-border);
   border-radius: var(--devos-radius-card);
+  box-shadow: inset 0 1px 0 var(--devos-glass-highlight);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.goal-card:hover {
+  border-color: rgba(var(--mod-accent-rgb), 0.34);
+  transform: translateY(-2px);
 }
 
 .goal-card.status-1 {
-  background: var(--el-color-success-light-9);
+  background: linear-gradient(150deg, rgba(63, 214, 164, 0.14), rgba(255, 255, 255, 0.04) 65%);
+  border-color: rgba(63, 214, 164, 0.28);
 }
 
 .goal-card.status-2 {
-  opacity: 0.78;
+  opacity: 0.66;
 }
 
 .goal-top {
@@ -598,17 +617,17 @@ onMounted(() => {
 
 .st-doing {
   color: var(--devos-color-primary);
-  background: var(--devos-color-primary-light);
+  background: rgba(var(--mod-accent-rgb), 0.18);
 }
 
 .st-done {
   color: var(--devos-color-success);
-  background: var(--el-color-success-light-9);
+  background: rgba(63, 214, 164, 0.18);
 }
 
 .st-drop {
-  color: var(--devos-color-text-muted);
-  background: var(--devos-color-border-light);
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .goal-desc {
@@ -644,17 +663,20 @@ onMounted(() => {
 
 .chart-y {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   justify-content: space-between;
   padding-bottom: 22px;
   font-size: 11px;
   color: var(--devos-color-text-muted);
   text-align: right;
+  white-space: nowrap;
 }
 
 .chart-bars {
   display: flex;
   flex: 1;
+  min-width: 0;
   gap: 10px;
   align-items: stretch;
 }
@@ -679,24 +701,31 @@ onMounted(() => {
 .chart-bar {
   width: 60%;
   max-width: 46px;
-  background: linear-gradient(180deg, var(--el-color-primary-light-3) 0%, var(--devos-color-primary) 100%);
+  background: linear-gradient(180deg, rgba(var(--mod-accent-rgb), 0.85) 0%, rgba(var(--mod-accent-rgb), 0.35) 100%);
   border-radius: 6px 6px 2px 2px;
-  transition: height 0.3s ease;
+  box-shadow: 0 0 18px rgba(var(--mod-accent-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: height 0.3s ease, box-shadow 0.2s ease;
+}
+
+.chart-col:hover .chart-bar {
+  box-shadow: 0 0 26px rgba(var(--mod-accent-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .chart-bar.is-empty {
-  background: var(--el-border-color);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 
 .chart-bar.is-current {
-  background: linear-gradient(180deg, var(--devos-color-primary) 0%, var(--devos-color-primary-active) 100%);
-  box-shadow: 0 0 0 1px rgba(43, 87, 151, 0.2) inset;
+  background: linear-gradient(180deg, var(--devos-color-primary-hover) 0%, var(--devos-color-primary) 100%);
+  box-shadow: 0 0 24px rgba(var(--mod-accent-rgb), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 .chart-label {
   margin-top: 6px;
   font-size: 11px;
   color: var(--devos-color-text-secondary);
+  white-space: nowrap;
 }
 
 .chart-value {
@@ -784,10 +813,25 @@ onMounted(() => {
 
   .chart {
     height: 168px;
+    gap: 6px;
   }
 
   .chart-bars {
     gap: 4px;
+    /* 窄屏放不下 6 根柱时改为横向滚动，保证月份与数值不被裁切 */
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .chart-col {
+    flex: 0 0 40px;
+  }
+
+  /* 窄屏刻度与月份标签缩短，避免逐字竖排 */
+  .chart-y,
+  .chart-label,
+  .chart-value {
+    font-size: 10px;
   }
 
   .goal-grid {

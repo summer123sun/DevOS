@@ -214,24 +214,27 @@ const html = computed(() => {
   list-style: decimal;
 }
 
+/* 代码块走实体高对比面：深色玻璃背景下长代码仍可读 */
 .md-body :deep(.md-code) {
   margin: 0 0 12px;
   padding: 12px 14px;
   overflow-x: auto;
-  font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  font-family: var(--devos-font-mono);
   font-size: 12.5px;
   line-height: 1.6;
-  background: var(--devos-color-primary-soft);
-  border: 1px solid var(--devos-color-border-light);
+  color: var(--devos-color-text);
+  background: var(--devos-color-surface-solid);
+  border: 1px solid var(--devos-glass-border);
   border-radius: var(--devos-radius-btn);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .md-body :deep(.md-inline-code) {
   padding: 1px 5px;
-  font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  font-family: var(--devos-font-mono);
   font-size: 12.5px;
-  color: var(--devos-color-primary-active);
-  background: var(--devos-color-primary-light);
+  color: var(--devos-color-primary-hover);
+  background: rgba(var(--mod-accent-rgb), 0.16);
   border-radius: var(--devos-radius-sm);
 }
 
@@ -239,8 +242,8 @@ const html = computed(() => {
   margin: 0 0 10px;
   padding: 6px 12px;
   color: var(--devos-color-text-secondary);
-  border-left: 3px solid var(--devos-color-primary-light);
-  background: var(--devos-color-primary-soft);
+  border-left: 3px solid rgba(var(--mod-accent-rgb), 0.55);
+  background: rgba(var(--mod-accent-rgb), 0.08);
 }
 
 .md-body :deep(.md-hr) {

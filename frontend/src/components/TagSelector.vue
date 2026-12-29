@@ -45,7 +45,7 @@ const props = withDefaults(
   }
 )
 
-const DEFAULT_TAG_COLOR = '#8a99ad'
+const DEFAULT_TAG_COLOR = '#aeb6d8'
 
 const emit = defineEmits<{
   (event: 'update:modelValue', value: TagOption[]): void

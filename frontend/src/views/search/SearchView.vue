@@ -5,7 +5,7 @@
       <p class="page-desc">在项目、知识、代码与 Bug 中统一查找；输入 <code class="inline-hint">-关键词</code> 可排除该词。</p>
     </div>
 
-    <div class="page-card search-panel">
+    <div v-reveal="0" v-spotlight class="page-card glass-mid aurora-edge search-panel">
       <el-input
         v-model="keyword"
         size="large"
@@ -34,7 +34,7 @@
     </div>
 
     <!-- 未检索：引导态 -->
-    <div v-if="!searched" class="page-card">
+    <div v-if="!searched" v-reveal="60" class="page-card glass-mid">
       <EmptyState
         title="开始一次全局检索"
         description="检索范围仅包含当前账号保存的内容：项目、知识条目、代码片段与 Bug 记录。草稿类知识不会出现在结果中。"
@@ -43,12 +43,12 @@
     </div>
 
     <!-- 加载中 -->
-    <div v-else-if="loading" class="page-card">
+    <div v-else-if="loading" class="page-card glass-bg">
       <el-skeleton :rows="6" animated />
     </div>
 
     <!-- 出错 -->
-    <div v-else-if="errorMessage" class="page-card">
+    <div v-else-if="errorMessage" class="page-card glass-mid">
       <EmptyState
         title="检索失败"
         :description="errorMessage"
@@ -59,7 +59,7 @@
     </div>
 
     <!-- 无结果 -->
-    <div v-else-if="!result || result.total === 0" class="page-card">
+    <div v-else-if="!result || result.total === 0" class="page-card glass-mid">
       <EmptyState
         title="没有找到相关内容"
         description="换一个关键词，或先把资料补充到知识库后再检索。"
@@ -71,9 +71,9 @@
 
     <!-- 有数据 -->
     <template v-else>
-      <div class="page-card result-summary">
+      <div class="page-card glass-bg result-summary">
         <div class="summary-main">
-          命中 <strong>{{ result.total }}</strong> 条，耗时 <strong>{{ result.took }}</strong> ms
+          命中 <strong class="aurora-text">{{ result.total }}</strong> 条，耗时 <strong>{{ result.took }}</strong> ms
           <span class="summary-query">关键词：{{ result.query || keyword }}</span>
         </div>
         <div class="summary-groups">
@@ -89,9 +89,15 @@
         </div>
       </div>
 
-      <section v-for="group in result.groups" :key="group.type" class="page-card group-card">
+      <section
+        v-for="(group, groupIndex) in result.groups"
+        :key="group.type"
+        v-reveal="60 + groupIndex * 60"
+        v-spotlight
+        class="page-card glass-mid group-card"
+      >
         <header class="group-head">
-          <span class="group-bar" :style="{ background: SEARCH_TYPE_COLORS[group.type] }" />
+          <span class="group-bar" :style="{ background: SEARCH_TYPE_COLORS[group.type], boxShadow: `0 0 12px ${SEARCH_TYPE_COLORS[group.type]}` }" />
           <h3 class="group-title">{{ group.typeName }}</h3>
           <span class="group-count">共 {{ group.total }} 条</span>
           <span class="group-size">本页 {{ group.records.length }} 条</span>
@@ -350,7 +356,7 @@ watch(
   padding: 1px 8px;
   font-size: 12px;
   line-height: 20px;
-  background: var(--devos-color-surface);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid;
   border-radius: 999px;
 }
@@ -404,7 +410,7 @@ watch(
 }
 
 .hit-item:hover {
-  background: var(--devos-color-primary-soft);
+  background: rgba(var(--mod-accent-rgb), 0.12);
 }
 
 .hit-item:last-child {
@@ -424,8 +430,8 @@ watch(
   width: 18px;
   height: 18px;
   font-size: 11px;
-  color: var(--devos-color-text-muted);
-  background: var(--devos-color-bg);
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 50%;
 }
 
@@ -461,10 +467,11 @@ watch(
   color: var(--devos-color-text-secondary);
 }
 
+/* 服务端下发的 mark 高亮：深色玻璃下用极光警示色，保证对比度 */
 .hit-snippet :deep(mark) {
   padding: 0 2px;
-  color: var(--el-color-danger-dark-2);
-  background: var(--el-color-warning-light-9);
+  color: var(--devos-color-warning);
+  background: rgba(245, 185, 92, 0.16);
   border-radius: 3px;
 }
 

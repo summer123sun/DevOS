@@ -1,246 +1,231 @@
 <template>
   <div class="auth-page">
-    <section class="auth-brand">
-      <div class="brand-top">
-        <div class="brand-logo">
-          <span class="logo-mark">D</span>
-          <span class="logo-name">DevOS</span>
+    <!-- 内容层：左品牌 + 右通透磨砂玻璃卡；极光与高清丝带由全局 AuroraBackdrop 统一提供 -->
+    <div class="auth-content">
+      <section class="auth-brand">
+        <div class="brand-top">
+          <div class="brand-logo">
+            <span class="logo-mark">D</span>
+            <span class="logo-name">DevOS</span>
+          </div>
+          <h1 class="brand-tagline">DevOS</h1>
+          <p class="brand-lead">让每一次开发，都成为可复用的<span class="aurora-text">成果</span></p>
+          <ul class="brand-features">
+            <li v-for="item in features" :key="item.title" class="feature-item">
+              <span class="feature-dot" :style="{ background: item.color, boxShadow: `0 0 10px ${item.color}` }" />
+              <span>{{ item.title }}</span>
+            </li>
+          </ul>
         </div>
-        <h1 class="brand-tagline">面向个人开发者的 AI 原生知识与开发管理工作空间</h1>
-        <p class="brand-desc">
-          把项目、任务、技术笔记、可复用代码、Bug 排查经验与学习记录集中管理，形成可检索、可关联、可复用的个人数字资产。
-        </p>
-        <ul class="brand-features">
-          <li v-for="item in features" :key="item.title" class="feature-item">
-            <el-icon class="feature-icon"><component :is="item.icon" /></el-icon>
-            <div class="feature-text">
-              <span class="feature-title">{{ item.title }}</span>
-              <span class="feature-desc">{{ item.desc }}</span>
-            </div>
-          </li>
-        </ul>
-      </div>
-      <div class="brand-footer">DevOS · Developer Operating System</div>
-    </section>
-    <section class="auth-panel">
-      <div class="auth-card">
-        <slot />
-      </div>
-    </section>
+        <div class="brand-footer">Your Code. Your Knowledge. Your Growth.</div>
+      </section>
+
+      <section class="auth-panel">
+        <div ref="cardEl" class="auth-card">
+          <div class="card-sheen" aria-hidden="true" />
+          <slot />
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { markRaw, type Component } from 'vue'
+import { markRaw, nextTick, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 import { ChatDotRound, Collection, Search, TrendCharts } from '@element-plus/icons-vue'
 
 interface FeatureItem {
   title: string
-  desc: string
   icon: Component
+  color: string
 }
 
-// 品牌区特性短语（与项目定位保持一致）
 const features: FeatureItem[] = [
-  { title: '集中管理', desc: '项目、任务、知识笔记、代码片段与 Bug 经验统一沉淀', icon: markRaw(Collection) },
-  { title: '统一检索', desc: '跨知识、代码、Bug 的内容关联与快速定位', icon: markRaw(Search) },
-  { title: 'AI 助手', desc: '基于个人知识库的问答、资料总结与内容归档', icon: markRaw(ChatDotRound) },
-  { title: '成长追踪', desc: '学习目标与投入记录，持续积累个人数字资产', icon: markRaw(TrendCharts) }
+  { title: '沉淀为可复用的技术成果', icon: markRaw(Collection), color: '#6ba4ff' },
+  { title: '贯穿项目、知识与代码关联', icon: markRaw(Search), color: '#3fd8e8' },
+  { title: 'AI 驱动的个人知识引擎', icon: markRaw(ChatDotRound), color: '#c084fc' },
+  { title: '记录并见证持续成长', icon: markRaw(TrendCharts), color: '#f480bd' }
 ]
+
+/* 登录 / 注册按钮追光：鼠标移动时动态光晕跟随（写入 --mx/--my） */
+const cardEl = ref<HTMLElement | null>(null)
+let cleanupGlow: (() => void) | null = null
+
+onMounted(async () => {
+  await nextTick()
+  const btn = cardEl.value?.querySelector('.auth-submit') as HTMLElement | null
+  if (!btn) return
+  btn.classList.add('btn-spotlight')
+  const onMove = (e: MouseEvent) => {
+    const rect = btn.getBoundingClientRect()
+    btn.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+    btn.style.setProperty('--my', `${e.clientY - rect.top}px`)
+  }
+  const onEnter = () => btn.classList.add('is-spotting')
+  const onLeave = () => btn.classList.remove('is-spotting')
+  btn.addEventListener('mousemove', onMove)
+  btn.addEventListener('mouseenter', onEnter)
+  btn.addEventListener('mouseleave', onLeave)
+  cleanupGlow = () => {
+    btn.removeEventListener('mousemove', onMove)
+    btn.removeEventListener('mouseenter', onEnter)
+    btn.removeEventListener('mouseleave', onLeave)
+  }
+})
+onBeforeUnmount(() => cleanupGlow?.())
 </script>
 
 <style scoped>
 .auth-page {
-  display: flex;
+  position: relative;
   min-height: 100vh;
-  background: var(--devos-color-bg);
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.auth-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 48px 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
 }
 
 .auth-brand {
-  flex: 1 1 54%;
-  min-width: 0;
+  flex: 1 1 48%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 56px 64px 40px;
-  color: #ffffff;
-  background:
-    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.14), transparent 46%),
-    radial-gradient(circle at 86% 82%, rgba(120, 170, 255, 0.22), transparent 50%),
-    linear-gradient(150deg, #2b5797 0%, #1d3a66 55%, #14294a 100%);
+  min-height: 520px;
+  color: #fff;
 }
-
-.brand-top {
-  max-width: 520px;
-}
-
-.brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 44px;
-}
-
+.brand-top { max-width: 500px; }
+.brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 60px; }
 .logo-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--devos-color-primary);
-  background: #ffffff;
-  border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 13px;
+  font-size: 23px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #9b8cff, #5b8def);
+  box-shadow: 0 10px 28px rgba(107, 92, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
+.logo-name { font-size: 25px; font-weight: 700; letter-spacing: 1px; }
+.brand-tagline { font-size: 54px; font-weight: 700; letter-spacing: -1.6px; line-height: 1.1; text-shadow: 0 4px 24px rgba(4, 6, 22, 0.5); }
+.brand-lead { margin-top: 14px; font-size: 17px; color: rgba(224, 228, 255, 0.86); }
+.brand-features { display: flex; flex-direction: column; gap: 14px; margin-top: 48px; }
+.feature-item { display: flex; align-items: center; gap: 12px; font-size: 13px; color: rgba(226, 230, 255, 0.86); }
+.feature-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.brand-footer { margin-top: 40px; font-size: 11.5px; letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.5); }
 
-.logo-name {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.brand-tagline {
-  margin-bottom: 14px;
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: 0.5px;
-}
-
-.brand-desc {
-  margin-bottom: 36px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.brand-features {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.feature-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.feature-icon {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  font-size: 18px;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-}
-
-.feature-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.feature-title {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.feature-desc {
-  font-size: 12px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.brand-footer {
-  margin-top: 32px;
-  font-size: 12px;
-  letter-spacing: 0.6px;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.auth-panel {
-  flex: 0 0 46%;
-  min-width: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 32px;
-}
-
+/* 通透磨砂玻璃卡 */
+.auth-panel { flex: 0 0 400px; display: flex; justify-content: center; }
 .auth-card {
+  position: relative;
   width: 100%;
   max-width: 400px;
-  padding: 36px 32px;
-  background: var(--devos-color-surface);
-  border: 1px solid var(--devos-color-border);
-  border-radius: var(--devos-radius-card);
-  box-shadow: var(--devos-shadow-pop);
+  padding: 38px 34px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 55%, rgba(139, 124, 248, 0.09));
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 32px 80px rgba(4, 6, 22, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+}
+.card-sheen {
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 210px;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06) 38%, transparent 68%);
+  pointer-events: none;
+  border-radius: inherit;
 }
 
-/* 插槽内容（登录 / 注册表单）共用样式 */
-.auth-card :deep(.auth-head) {
-  margin-bottom: 20px;
+/* 磨砂输入框 */
+.auth-card :deep(.el-input__wrapper),
+.auth-card :deep(.el-textarea__inner) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 11px;
 }
+.auth-card :deep(.el-input__wrapper:hover),
+.auth-card :deep(.el-textarea__inner:hover) {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3) inset !important;
+}
+.auth-card :deep(.el-input__wrapper.is-focus),
+.auth-card :deep(.el-textarea__inner:focus) {
+  box-shadow: 0 0 0 1px rgba(167, 152, 255, 0.9) inset, 0 0 0 3px rgba(139, 124, 248, 0.22) !important;
+}
+.auth-card :deep(.el-input__inner) { color: #fff !important; }
+.auth-card :deep(.el-input__inner::placeholder),
+.auth-card :deep(.el-textarea__inner::placeholder) { color: rgba(226, 230, 255, 0.55) !important; }
+.auth-card :deep(.el-input__prefix) { color: rgba(226, 230, 255, 0.7); }
 
+.auth-card :deep(.auth-head) { margin-bottom: 24px; }
 .auth-card :deep(.auth-title) {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--devos-color-text);
+  font-size: 28px; font-weight: 700; line-height: 1.35; color: #fff; letter-spacing: -0.4px;
 }
-
 .auth-card :deep(.auth-subtitle) {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--devos-color-text-secondary);
+  margin-top: 7px; font-size: 13px; color: rgba(224, 228, 255, 0.72);
 }
-
-.auth-card :deep(.auth-alert) {
-  margin-bottom: 16px;
-}
-
-.auth-card :deep(.auth-submit) {
-  width: 100%;
-  height: 40px;
-  margin-top: 4px;
-  font-size: 14px;
-  border-radius: var(--devos-radius-btn);
-}
-
-.auth-card :deep(.auth-switch) {
-  margin-top: 18px;
-  font-size: 13px;
-  text-align: center;
-  color: var(--devos-color-text-secondary);
-}
-
-.auth-card :deep(.auth-switch a) {
-  font-weight: 500;
-  color: var(--devos-color-primary);
-}
-
-.auth-card :deep(.el-form-item) {
-  margin-bottom: 18px;
-}
-
+.auth-card :deep(.auth-alert) { margin-bottom: 16px; background: rgba(244, 116, 132, 0.14) !important; border-color: rgba(244, 116, 132, 0.3) !important; }
+.auth-card :deep(.el-form-item) { margin-bottom: 18px; }
 .auth-card :deep(.el-form-item__label) {
-  padding-bottom: 4px;
-  font-size: 13px;
-  color: var(--devos-color-text-secondary);
+  padding-bottom: 6px; font-size: 12.5px; color: rgba(230, 234, 255, 0.85);
 }
+.auth-card :deep(.auth-submit) {
+  position: relative;
+  overflow: hidden;
+  width: 100%; height: 44px; margin-top: 6px;
+  font-size: 14px; font-weight: 600; border-radius: 12px;
+  background: linear-gradient(135deg, #9b8cff, #6658d9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(102, 88, 217, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: box-shadow 220ms ease, transform 220ms ease;
+}
+/* 按钮追光：鼠标走到哪里，动态光晕就跟到哪里 */
+.auth-card :deep(.auth-submit.btn-spotlight) {
+  --mx: 50%;
+  --my: 50%;
+}
+.auth-card :deep(.auth-submit.btn-spotlight::before) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    150px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.55),
+    rgba(160, 230, 255, 0.28) 42%,
+    transparent 72%
+  );
+  transition: opacity 220ms ease-out;
+}
+.auth-card :deep(.auth-submit.btn-spotlight.is-spotting::before) { opacity: 1; }
+.auth-card :deep(.auth-submit.btn-spotlight:hover) {
+  box-shadow: 0 12px 34px rgba(102, 88, 217, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.auth-card :deep(.auth-submit.btn-spotlight > span) { position: relative; z-index: 1; }
+.auth-card :deep(.auth-switch) {
+  margin-top: 20px; font-size: 12.5px; text-align: center;
+  color: rgba(224, 228, 255, 0.72);
+}
+.auth-card :deep(.auth-switch a) { font-weight: 600; color: #b8adff; }
 
 @media (max-width: 960px) {
-  .auth-brand {
-    display: none;
-  }
-
-  .auth-panel {
-    flex: 1 1 100%;
-    min-width: 0;
-    padding: 24px 16px;
-  }
+  .auth-brand { display: none; }
+  .auth-content { justify-content: center; padding: 24px 16px; }
+  .auth-panel { flex: 0 0 auto; width: 100%; }
 }
 </style>

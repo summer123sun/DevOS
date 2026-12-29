@@ -6,18 +6,18 @@
     </div>
 
     <!-- 加载中 -->
-    <div v-if="loading" class="page-card">
+    <div v-if="loading" class="page-card glass-bg">
       <el-skeleton :rows="8" animated />
     </div>
 
     <!-- 出错 -->
-    <div v-else-if="errorMessage" class="page-card">
+    <div v-else-if="errorMessage" class="page-card glass-mid">
       <EmptyState title="工作台加载失败" :description="errorMessage" :icon="WarnIcon" action-text="重试" @action="load" />
     </div>
 
     <template v-else-if="data">
       <!-- 新用户引导 -->
-      <div v-if="isNewUser" class="page-card">
+      <div v-if="isNewUser" v-reveal="0" class="page-card glass-mid aurora-edge">
         <EmptyState
           title="从创建第一个项目开始"
           description="项目是所有知识、代码和 Bug 的归集入口；创建项目后可以在其中登记任务与开发日志。"
@@ -31,9 +31,11 @@
         <!-- 统计卡片 -->
         <div class="stat-grid">
           <div
-            v-for="card in statCards"
+            v-for="(card, cardIndex) in statCards"
             :key="card.key"
-            class="stat-card"
+            v-reveal="cardIndex * 60"
+            v-spotlight
+            class="stat-card glass-mid"
             :class="{ 'is-link': Boolean(card.route || card.anchor) }"
             @click="handleStatClick(card)"
           >
@@ -50,7 +52,7 @@
 
         <div class="board-grid">
           <!-- 最近活动 -->
-          <section class="page-card">
+          <section v-reveal="120" v-spotlight class="page-card glass-mid">
             <header class="card-head">
               <h3 class="card-title">最近活动</h3>
               <span class="card-sub">最近 {{ data.recentActivities.length }} 条</span>
@@ -80,7 +82,7 @@
           </section>
 
           <!-- 待办任务 -->
-          <section ref="taskSectionEl" class="page-card">
+          <section ref="taskSectionEl" v-reveal="180" v-spotlight class="page-card glass-mid">
             <header class="card-head">
               <h3 class="card-title">待办任务</h3>
               <span class="card-sub">按优先级排序</span>
@@ -119,7 +121,7 @@
           </section>
 
           <!-- 学习目标 -->
-          <section class="page-card">
+          <section v-reveal="240" v-spotlight class="page-card glass-mid">
             <header class="card-head">
               <h3 class="card-title">学习目标</h3>
               <el-button link type="primary" @click="go('/growth')">个人成长</el-button>
@@ -154,7 +156,7 @@
           </section>
 
           <!-- 常用片段 -->
-          <section class="page-card">
+          <section v-reveal="300" v-spotlight class="page-card glass-mid aurora-edge">
             <header class="card-head">
               <h3 class="card-title">常用代码片段</h3>
               <el-button link type="primary" @click="go('/snippets')">全部代码</el-button>
@@ -262,7 +264,7 @@ const statCards = computed<StatCard[]>(() => {
       value: Number(stats?.activeProjectCount ?? 0),
       icon: markRaw(Folder),
       color: 'var(--devos-color-primary)',
-      bg: 'var(--devos-color-primary-light)',
+      bg: 'rgba(var(--mod-accent-rgb), 0.18)',
       // 卡片语义是「进行中」，跳转时带上状态筛选（项目列表读 URL 的 status）
       route: '/projects?status=1'
     },
@@ -272,7 +274,7 @@ const statCards = computed<StatCard[]>(() => {
       value: Number(stats?.todoTaskCount ?? 0),
       icon: markRaw(List),
       color: 'var(--devos-color-warning)',
-      bg: 'var(--el-color-warning-light-9)',
+      bg: 'rgba(245, 185, 92, 0.18)',
       anchor: 'tasks'
     },
     {
@@ -281,7 +283,7 @@ const statCards = computed<StatCard[]>(() => {
       value: Number(stats?.knowledgeCount ?? 0),
       icon: markRaw(Collection),
       color: 'var(--devos-color-success)',
-      bg: 'var(--el-color-success-light-9)',
+      bg: 'rgba(63, 214, 164, 0.18)',
       route: '/knowledge'
     },
     {
@@ -290,7 +292,7 @@ const statCards = computed<StatCard[]>(() => {
       value: Number(stats?.resolvedBugCount ?? 0),
       icon: markRaw(Warning),
       color: 'var(--devos-color-danger)',
-      bg: 'var(--el-color-danger-light-9)',
+      bg: 'rgba(244, 116, 132, 0.18)',
       // 卡片语义是「已解决」，Bug 列表同样按 URL 的 status 筛选
       route: '/bugs?status=2'
     }
@@ -387,25 +389,24 @@ onMounted(() => {
   gap: var(--devos-content-gap);
 }
 
+/* 材质交给全局 .glass-mid，这里只管布局，避免覆盖玻璃背景 */
 .stat-card {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px 18px;
-  background: var(--devos-color-surface);
-  border: 1px solid var(--devos-color-border);
   border-radius: var(--devos-radius-card);
-  box-shadow: var(--devos-shadow-card);
 }
 
 .stat-card.is-link {
   cursor: pointer;
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
 }
 
 .stat-card.is-link:hover {
+  border-color: rgba(var(--mod-accent-rgb), 0.4);
   box-shadow: var(--devos-shadow-pop);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .stat-icon {
@@ -415,6 +416,7 @@ onMounted(() => {
   width: 38px;
   height: 38px;
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .stat-body {
@@ -427,6 +429,7 @@ onMounted(() => {
   font-size: 22px;
   font-weight: 600;
   color: var(--devos-color-text);
+  text-shadow: 0 0 18px rgba(var(--mod-accent-rgb), 0.35);
 }
 
 .stat-label {
@@ -485,7 +488,7 @@ onMounted(() => {
 }
 
 .activity-item:hover {
-  background: var(--devos-color-primary-soft);
+  background: rgba(var(--mod-accent-rgb), 0.12);
 }
 
 .type-chip {
@@ -494,7 +497,7 @@ onMounted(() => {
   font-size: 11px;
   line-height: 18px;
   color: var(--devos-color-primary);
-  background: var(--devos-color-primary-light);
+  background: rgba(var(--mod-accent-rgb), 0.16);
   border-radius: 999px;
 }
 
@@ -550,22 +553,22 @@ onMounted(() => {
 
 .badge-plain {
   color: var(--devos-color-text-secondary);
-  background: var(--devos-color-bg);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .badge-info {
   color: var(--devos-color-primary);
-  background: var(--devos-color-primary-light);
+  background: rgba(var(--mod-accent-rgb), 0.16);
 }
 
 .badge-warning {
   color: var(--devos-color-warning);
-  background: var(--el-color-warning-light-9);
+  background: rgba(245, 185, 92, 0.16);
 }
 
 .badge-danger {
   color: var(--devos-color-danger);
-  background: var(--el-color-danger-light-9);
+  background: rgba(244, 116, 132, 0.16);
 }
 
 .task-main {
@@ -681,9 +684,29 @@ onMounted(() => {
   .task-item,
   .snippet-item {
     flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  /* 窄屏下让正文独占一行，避免被标签与时间挤成逐字竖排 */
+  .activity-main,
+  .task-main,
+  .snippet-main {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .activity-title,
+  .task-title,
+  .snippet-title {
+    white-space: normal;
   }
 
   .activity-time {
+    margin-left: auto;
+  }
+
+  .task-item .el-button,
+  .snippet-item .el-button {
     margin-left: auto;
   }
 }

@@ -70,12 +70,15 @@ export const SEARCH_HIT_FIELD_LABELS: Record<string, string> = {
   content: '正文'
 }
 
-/** 命中类型在列表中的强调色（仅辅助，不单独传递语义） */
+/**
+ * 命中类型在列表中的强调色（仅辅助，不单独传递语义）。
+ * 取值与 variables.css 里各模块的 Aurora 强调色一致，保证深色玻璃背景下的对比度。
+ */
 export const SEARCH_TYPE_COLORS: Record<SearchSourceType, string> = {
-  project: '#2b5797',
-  knowledge: '#2e7d4f',
-  snippet: '#c07000',
-  bug: '#b4483f'
+  project: '#6ba4ff',
+  knowledge: '#46dfae',
+  snippet: '#f5b25e',
+  bug: '#f87f8f'
 }
 
 /** API-29 全局检索（按类型分组，各类型独立分页；单字查询服务端自动降级 LIKE） */
