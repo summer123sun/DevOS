@@ -304,8 +304,8 @@ onMounted(async () => {
 @keyframes orb-spin { to { transform: rotate(360deg); } }
 /* 绕外环中心点对称浮动，上下距离一致 */
 @keyframes orb-float {
-  0%, 100% { transform: translateY(-12px) rotate(-8deg); }
-  50% { transform: translateY(12px) rotate(-8deg); }
+  0%, 100% { transform: translateY(-8px) rotate(-8deg); }
+  50% { transform: translateY(8px) rotate(-8deg); }
 }
 
 /* 数据概览 */
