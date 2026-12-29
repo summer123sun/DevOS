@@ -72,16 +72,23 @@
           <g class="core-node" @click="selected = null">
             <circle cx="500" cy="310" r="120" fill="url(#coreGlow)" />
             <circle cx="500" cy="310" r="102" fill="none" stroke="rgba(139,124,248,0.22)" stroke-width="1" stroke-dasharray="3 6" />
-            <!-- 旋转的椭圆轨道线圈 -->
-            <g class="core-orbit">
+            <!-- 旋转的椭圆轨道线圈（SVG 原生 animateTransform，可靠渲染） -->
+            <g>
+              <animateTransform attributeName="transform" type="rotate"
+                from="0 500 310" to="360 500 310" dur="12s" repeatCount="indefinite" />
               <ellipse cx="500" cy="310" rx="92" ry="36" transform="rotate(-24 500 310)" fill="none" stroke="rgba(116,180,255,0.42)" stroke-width="1.4" />
               <ellipse cx="500" cy="310" rx="92" ry="36" transform="rotate(66 500 310)" fill="none" stroke="rgba(139,124,248,0.28)" stroke-width="1" />
             </g>
-            <!-- 上下小幅悬浮的圆角方块 -->
-            <g class="core-float">
-              <rect x="452" y="262" width="96" height="96" rx="28" fill="url(#coreGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" transform="rotate(-8 500 310)" />
-              <rect x="459" y="269" width="82" height="82" rx="24" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" transform="rotate(-8 500 310)" />
-              <text x="500" y="324" text-anchor="middle" class="core-letter">D</text>
+            <!-- 上下悬浮的圆角方块（SVG 原生 animateTransform，可靠渲染） -->
+            <g>
+              <animateTransform attributeName="transform" type="translate"
+                values="0 14; 0 -30; 0 14" keyTimes="0; 0.5; 1" calcMode="spline"
+                keySplines="0.42 0 0.58 1; 0.42 0 0.58 1" dur="2s" repeatCount="indefinite" />
+              <g transform="rotate(-8 500 310)">
+                <rect x="452" y="262" width="96" height="96" rx="28" fill="url(#coreGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" />
+                <rect x="459" y="269" width="82" height="82" rx="24" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                <text x="500" y="324" text-anchor="middle" class="core-letter">D</text>
+              </g>
             </g>
             <text x="500" y="392" text-anchor="middle" class="core-caption">DevOS · {{ totalCount }} 项资产</text>
           </g>
@@ -306,23 +313,7 @@ onMounted(async () => {
 .core-node { cursor: pointer; }
 .core-letter { fill: #fff; font-size: 42px; font-weight: 700; letter-spacing: -1px; pointer-events: none; }
 .core-caption { fill: #c4bcff; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; }
-/* 线圈匀速旋转、方块上下小幅悬浮：仅 transform 动画，GPU 合成 */
-.core-orbit {
-  transform-box: view-box;
-  transform-origin: 500px 310px;
-  animation: core-spin 12s linear infinite;
-}
-.core-float {
-  animation: core-float 2s ease-in-out infinite;
-}
-@keyframes core-spin { to { transform: rotate(360deg); } }
-@keyframes core-float {
-  0%, 100% { transform: translateY(14px) scale(0.97); }
-  50% { transform: translateY(-30px) scale(1.03); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .core-orbit, .core-float { animation: none; }
-}
+/* 线圈旋转与方块悬浮由 SVG 原生 animateTransform 驱动，可靠渲染 */
 .graph-node { cursor: pointer; transition: opacity 200ms ease; }
 .graph-node.dim { opacity: 0.28; }
 .node-glyph { fill: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
