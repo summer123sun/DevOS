@@ -2,6 +2,7 @@
 
 > 供队长补入 `docs/acceptance.md` §2.3～2.6 与第 3 节「待补证据（页面级 / 实机）」中队友 B 负责的两行。
 > 说明：接口级证据沿用队长在 MySQL 8 + ngram 环境的 `smoke_m3_m5.py` 157/157 实测（`docs/acceptance.md` §2.3～2.6）；本文补齐**页面级实机证据**与 AC-06 知识侧检索条目。
+> 文件名按最终任务书 §9.7 统一为 ASCII。
 
 ## 环境与账号
 
@@ -30,9 +31,9 @@
   - Markdown 统一验证（D14）：`## 白名单渲染验证` 渲染为 `<h2>`、`**粗体**` 为 `<strong>`、行内与代码块为 `<code>/<pre>`、列表为 `<ul>/<li>`；`<script>alert("xss")</script>` 以纯文本显示，**未执行脚本**。
   - 接口级（队长机）：M3 约 70 项断言全部 PASS，含三层分类/重名 40901/跨用户 40301、标签默认色与重名 40901、API-21 写 `memory_link` 并双写 `knowledge_item.project_id`、G-02 软删与索引清理。
 - **截图或接口证据**：
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC03-知识列表.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC03-知识详情-Markdown.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC03-MarkdownPreview白名单渲染.png`
+  - `handoff/team-b/T3-3/screenshots/ac03-knowledge-list.png`
+  - `handoff/team-b/T3-3/screenshots/ac03-knowledge-detail-markdown.png`
+  - `handoff/team-b/T3-3/screenshots/ac03-markdownpreview-whitelist.png`
   - `docs/acceptance.md` §2.3；`smoke_m3_m5.py` M3 段落
 
 ---
@@ -48,9 +49,9 @@
 - **预期**：列表按语言/标签/关键词取交集且不含正文；复制接口返回 `{code,content,copyCount}` 并使 `copy_count+1`，详情页同步；非法语言/超 20 万字符 40001；版本过期 40901；跨用户/不存在 40301。
 - **实际**：复制前列表显示「6 次复制」，点击复制后变「7 次复制」，详情同步显示「7 次复制」与完整 Java 代码（262 字符）、所属项目「DevOS 个人知识工作台」；接口级全部 PASS。
 - **截图或接口证据**：
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC04-代码列表-复制前.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC04-代码列表-复制后.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC04-代码详情.png`
+  - `handoff/team-b/T3-3/screenshots/ac04-snippet-list-before-copy.png`
+  - `handoff/team-b/T3-3/screenshots/ac04-snippet-list-after-copy.png`
+  - `handoff/team-b/T3-3/screenshots/ac04-snippet-detail.png`
   - `docs/acceptance.md` §2.4；`smoke_m3_m5.py` M4 段落
 
 ---
@@ -66,8 +67,8 @@
 - **预期**：详情展示四段与已沉淀方案；状态仅允许 0→1→2→3 单向相邻流转，跳级/回退 40901；提交方案置状态 2 并写 `resolvedAt`；相似推荐 ≤5 条、排除自身、带 `/bugs/{id}` 路由；跨用户 40301。
 - **实际**：页面级四段与「已验证」方案完整显示，状态区提示「仅允许单向相邻流转 0→1→2→3」，「相似历史问题」显示「暂无相似问题」（本机 demo 仅 1 条 Bug，且 MariaDB 不支持 ngram）；接口级在队长机 MySQL 8 + ngram 环境全部 PASS，API-28 命中同主题 Bug（≤5 条、排除自身、带路由）。
 - **截图或接口证据**：
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC05-Bug列表.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC05-Bug详情.png`
+  - `handoff/team-b/T3-3/screenshots/ac05-bug-list.png`
+  - `handoff/team-b/T3-3/screenshots/ac05-bug-detail.png`
   - `docs/acceptance.md` §2.5；`smoke_m3_m5.py` M5 段落
 
 ---
@@ -83,9 +84,9 @@
 - **预期**：检索命中已发布知识并正确分组；点击命中条目跳转对应知识详情且显示关联项目；索引与业务数据按用户隔离，草稿/归档口径正确。
 - **实际**：页面级检索「JWT」命中「知识」分组的「Spring Security + JWT 无状态鉴权要点」与「代码」分组的「JWT 认证过滤器骨架」；筛选「知识」后仅剩该条；点击后成功打开知识详情页并显示关联项目「DevOS 个人知识工作台」。接口级 9 项 AC-06 断言在队长机 MySQL 8 + ngram 下全部 PASS。
 - **截图或接口证据**：
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC06-知识检索结果.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC06-知识类型筛选.png`
-  - `handoff/team-b/T3-3/screenshots/AC留证-AC06-检索打开知识详情.png`
+  - `handoff/team-b/T3-3/screenshots/ac06-search-knowledge-results.png`
+  - `handoff/team-b/T3-3/screenshots/ac06-search-type-filter.png`
+  - `handoff/team-b/T3-3/screenshots/ac06-search-open-knowledge-detail.png`
   - `docs/acceptance.md` §2.6；`smoke_m3_m5.py` AC-06 段落
 
 ---
@@ -94,14 +95,14 @@
 
 | 文件 | 对应验收 |
 | --- | --- |
-| `AC留证-AC03-知识列表.png` | AC-03 页面 |
-| `AC留证-AC03-知识详情-Markdown.png` | AC-03 页面 |
-| `AC留证-AC03-MarkdownPreview白名单渲染.png` | AC-03 / D14 |
-| `AC留证-AC04-代码列表-复制前.png` | AC-04 页面 |
-| `AC留证-AC04-代码列表-复制后.png` | AC-04 复制计数 |
-| `AC留证-AC04-代码详情.png` | AC-04 页面 |
-| `AC留证-AC05-Bug列表.png` | AC-05 页面 |
-| `AC留证-AC05-Bug详情.png` | AC-05 页面 |
-| `AC留证-AC06-知识检索结果.png` | AC-06 知识检索 |
-| `AC留证-AC06-知识类型筛选.png` | AC-06 知识检索 |
-| `AC留证-AC06-检索打开知识详情.png` | AC-06 关联打开 |
+| `ac03-knowledge-list.png` | AC-03 页面 |
+| `ac03-knowledge-detail-markdown.png` | AC-03 页面 |
+| `ac03-markdownpreview-whitelist.png` | AC-03 / D14 |
+| `ac04-snippet-list-before-copy.png` | AC-04 页面 |
+| `ac04-snippet-list-after-copy.png` | AC-04 复制计数 |
+| `ac04-snippet-detail.png` | AC-04 页面 |
+| `ac05-bug-list.png` | AC-05 页面 |
+| `ac05-bug-detail.png` | AC-05 页面 |
+| `ac06-search-knowledge-results.png` | AC-06 知识检索 |
+| `ac06-search-type-filter.png` | AC-06 知识检索 |
+| `ac06-search-open-knowledge-detail.png` | AC-06 关联打开 |
