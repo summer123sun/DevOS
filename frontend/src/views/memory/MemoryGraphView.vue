@@ -68,14 +68,22 @@
             :d="arc.d" fill="none" :stroke="arc.color" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="4 5"
           />
 
-          <!-- 中心发光核心 -->
+          <!-- 中心发光核心：静止虚线外圈 + 旋转线圈 + 上下悬浮的渐变方块 D -->
           <g class="core-node" @click="selected = null">
             <circle cx="500" cy="310" r="120" fill="url(#coreGlow)" />
-            <circle cx="500" cy="310" r="62" fill="none" stroke="rgba(139,124,248,0.28)" stroke-width="1" />
-            <circle cx="500" cy="310" r="52" fill="url(#coreGrad)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
-            <circle cx="500" cy="310" r="43" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
-            <text x="500" y="322" text-anchor="middle" class="core-letter">D</text>
-            <text x="500" y="390" text-anchor="middle" class="core-caption">DevOS · {{ totalCount }} 项资产</text>
+            <circle cx="500" cy="310" r="102" fill="none" stroke="rgba(139,124,248,0.22)" stroke-width="1" stroke-dasharray="3 6" />
+            <!-- 旋转的椭圆轨道线圈 -->
+            <g class="core-orbit">
+              <ellipse cx="500" cy="310" rx="92" ry="36" transform="rotate(-24 500 310)" fill="none" stroke="rgba(116,180,255,0.42)" stroke-width="1.4" />
+              <ellipse cx="500" cy="310" rx="92" ry="36" transform="rotate(66 500 310)" fill="none" stroke="rgba(139,124,248,0.28)" stroke-width="1" />
+            </g>
+            <!-- 上下小幅悬浮的圆角方块 -->
+            <g class="core-float">
+              <rect x="452" y="262" width="96" height="96" rx="28" fill="url(#coreGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" transform="rotate(-8 500 310)" />
+              <rect x="459" y="269" width="82" height="82" rx="24" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" transform="rotate(-8 500 310)" />
+              <text x="500" y="324" text-anchor="middle" class="core-letter">D</text>
+            </g>
+            <text x="500" y="392" text-anchor="middle" class="core-caption">DevOS · {{ totalCount }} 项资产</text>
           </g>
 
           <!-- 卫星节点 -->
@@ -296,8 +304,25 @@ onMounted(async () => {
 .orbit-ring-tilt { fill: none; transform: rotate(24deg); transform-origin: 500px 310px; stroke: rgba(56, 189, 248, 0.14); }
 
 .core-node { cursor: pointer; }
-.core-letter { fill: #fff; font-size: 40px; font-weight: 700; letter-spacing: -1px; pointer-events: none; }
+.core-letter { fill: #fff; font-size: 42px; font-weight: 700; letter-spacing: -1px; pointer-events: none; }
 .core-caption { fill: #c4bcff; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; }
+/* 线圈匀速旋转、方块上下小幅悬浮：仅 transform 动画，GPU 合成 */
+.core-orbit {
+  transform-box: view-box;
+  transform-origin: 500px 310px;
+  animation: core-spin 18s linear infinite;
+}
+.core-float {
+  animation: core-float 3.8s ease-in-out infinite;
+}
+@keyframes core-spin { to { transform: rotate(360deg); } }
+@keyframes core-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .core-orbit, .core-float { animation: none; }
+}
 .graph-node { cursor: pointer; transition: opacity 200ms ease; }
 .graph-node.dim { opacity: 0.28; }
 .node-glyph { fill: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
