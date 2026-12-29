@@ -144,6 +144,7 @@ import { markRaw, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, Warning } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
+import { useRevealFallback } from '@/components/revealFallback'
 import {
   SEARCH_HIT_FIELD_LABELS,
   SEARCH_TYPE_COLORS,
@@ -158,6 +159,9 @@ import {
 import { getErrorMessage } from '@/api/request'
 
 const PREVIEW_COUNT = 5
+
+// Aurora 错落浮现兜底：IO 不回调时按视口几何补点亮，避免卡片停在透明态
+useRevealFallback()
 
 const SearchIcon = markRaw(Search)
 const WarnIcon = markRaw(Warning)

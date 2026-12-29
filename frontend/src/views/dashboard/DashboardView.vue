@@ -203,6 +203,7 @@ import {
   Warning
 } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
+import { useRevealFallback } from '@/components/revealFallback'
 import {
   ACTIVITY_OBJ_LABELS,
   TASK_PRIORITY_CLASS,
@@ -215,6 +216,9 @@ import {
 } from '@/api/dashboard'
 import { changeTaskStatusApi } from '@/api/project'
 import { getErrorMessage } from '@/api/request'
+
+// Aurora 错落浮现兜底：IO 不回调时按视口几何补点亮，避免卡片停在透明态
+useRevealFallback()
 
 const ClockIcon = markRaw(Clock)
 const ListIcon = markRaw(List)
@@ -689,10 +693,14 @@ onMounted(() => {
 
   /* 窄屏下让正文独占一行，避免被标签与时间挤成逐字竖排 */
   .activity-main,
-  .task-main,
-  .snippet-main {
+  .task-main {
     flex: 1 1 100%;
     order: 3;
+  }
+
+  /* 片段行只有一个小按钮，正文与复制按钮仍同行，标题换行即可 */
+  .snippet-main {
+    flex: 1 1 auto;
   }
 
   .activity-title,

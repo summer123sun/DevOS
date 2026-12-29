@@ -245,6 +245,7 @@ import {
   Warning
 } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
+import { useRevealFallback } from '@/components/revealFallback'
 import {
   GOAL_STATUS_LABELS,
   buildExportFileName,
@@ -261,6 +262,9 @@ import {
 } from '@/api/goal'
 import { getErrorMessage } from '@/api/request'
 import { useUserStore } from '@/stores/user'
+
+// Aurora 错落浮现兜底：IO 不回调时按视口几何补点亮，避免卡片停在透明态
+useRevealFallback()
 
 const DownloadIcon = markRaw(Download)
 const PlusIcon = markRaw(Plus)

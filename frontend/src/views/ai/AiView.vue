@@ -263,6 +263,7 @@ import {
 } from '@element-plus/icons-vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Pagination from '@/components/Pagination.vue'
+import { useRevealFallback } from '@/components/revealFallback'
 import {
   deleteConversationApi,
   getConversationApi,
@@ -281,6 +282,9 @@ import { getSettingsApi } from '@/api/user'
 import { ApiError, getErrorMessage } from '@/api/request'
 
 const SAMPLE_QUESTIONS = ['这个项目的技术栈是什么？', '缓存相关的知识有哪些？', '最近解决过的 Bug 怎么处理的？']
+
+// Aurora 错落浮现兜底：IO 不回调时按视口几何补点亮，避免卡片停在透明态
+useRevealFallback()
 
 const ChatIcon = markRaw(ChatDotRound)
 const WarnIcon = markRaw(Warning)
