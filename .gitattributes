@@ -1,0 +1,5 @@
+# Docker 相关文件固定 LF（避免 Windows 检出为 CRLF 影响构建与 nginx 解析）
+backend/Dockerfile text eol=lf
+frontend/Dockerfile text eol=lf
+frontend/nginx/*.conf text eol=lf
+*.dockerignore text eol=lf
