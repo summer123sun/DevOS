@@ -34,10 +34,6 @@
         <filter id="ribbonSoft" x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="10" />
         </filter>
-        <!-- 柔化外缘但不糊掉中心亮带：保留高清玻璃丝带质感 -->
-        <filter id="ribbonEdge" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="13" />
-        </filter>
       </defs>
 
       <g class="ribbon-float ribbon-a">
@@ -45,24 +41,24 @@
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
           fill="none" stroke="url(#ribbonBody)" stroke-width="180" stroke-linecap="round"
           opacity="0.42" filter="url(#ribbonGlow)" />
-        <!-- 主玻璃带：外缘柔化 + 清晰明亮内核 -->
+        <!-- 主玻璃带：半透明体 + 明亮内核，高光边柔化避免锐利弧线 -->
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="110" stroke-linecap="round" opacity="0.56" filter="url(#ribbonEdge)" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.68" />
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
-          fill="none" stroke="url(#ribbonCore)" stroke-width="46" stroke-linecap="round" opacity="0.62" filter="url(#ribbonSoft)" />
+          fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.6" filter="url(#ribbonSoft)" />
         <path d="M-200 706 C 200 246, 520 806, 820 426 S 1360 106, 1800 466"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="2" stroke-linecap="round" opacity="0.38" filter="url(#ribbonSoft)" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2" stroke-linecap="round" opacity="0.42" filter="url(#ribbonSoft)" />
       </g>
 
       <g class="ribbon-float ribbon-b">
         <!-- 交错第二条玻璃带 -->
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="62" stroke-linecap="round"
-          opacity="0.44" filter="url(#ribbonEdge)" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round"
+          opacity="0.5" filter="url(#ribbonSoft)" />
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="38" stroke-linecap="round" opacity="0.5" filter="url(#ribbonSoft)" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.52" />
         <path d="M-160 246 C 260 646, 620 126, 980 546 S 1440 706, 1800 286"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="1.8" stroke-linecap="round" opacity="0.34" filter="url(#ribbonSoft)" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="1.8" stroke-linecap="round" opacity="0.38" filter="url(#ribbonSoft)" />
       </g>
     </svg>
 
