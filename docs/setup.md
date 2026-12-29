@@ -63,6 +63,20 @@ MYSQL_ROOT_PASSWORD=你的本地开发密码 docker compose -f deploy/docker-com
 - 端口映射 `3307 → 3306`，避免与本机 3306 上已有的 MariaDB/MySQL 冲突；本机已有 MySQL 8 的可直接用 3306。
 - `docker-compose.dev.yml` 由队长维护；数据卷 `devos-dev-mysql-data` 仅在首次初始化时执行 `docker-entrypoint-initdb.d` 里的 schema/seed。
 
+### 3.3 全栈 Docker 部署（P7，配置已提供，未实机 up）
+
+```bash
+cd /d/summer/JAVAcode/DevOs
+cp deploy/.env.example deploy/.env    # 填 MYSQL_ROOT_PASSWORD 与 JWT_SECRET（≥32 字节）
+docker compose -f deploy/docker-compose.yml up -d --build
+# 前端：http://localhost:8088（DEVOS_HTTP_PORT 可改）；健康检查：http://localhost:8088/api/health
+docker compose -f deploy/docker-compose.yml down -v   # 停止并清空数据卷
+```
+
+- 服务：`mysql`（mysql:8.0，自动导入 schema + seed）、`backend`（backend/Dockerfile，Maven + JRE 21）、`frontend`（frontend/Dockerfile，Node 构建 + Nginx，`/api` 反代 backend:8080，SSE 不做代理缓冲）。
+- 详细说明与变量表见 `deploy/README.md` 与 `deploy/.env.example`。
+- 状态：`docker compose -f deploy/docker-compose.yml config` 已通过（2026-12-29）；本机 Docker daemon 未运行，尚未实机 `up --build`（启动 Docker Desktop 后复测）。
+
 ## 4. 启动命令（P1～P6 已实测）
 
 后端（已验证：`mvn test` 6/6 通过、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 code=0、M1 接口冒烟 32/32 通过、M2/M6/M7/M8 冒烟 109/109 通过）：

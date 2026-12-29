@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | P0 方案与仓库 | 文档基线、ER/表结构、`database/schema.sql`、`docs/api.md`、实施方案 | 已完成 |
 | P1 账户与认证（M1） | Spring Boot 3 骨架 + JWT 注册/登录/资料/改密/偏好 + 前端登录/注册/布局/设置页 | 已完成（2026-12-24） |
-| P2～P3 项目与资产（M2～M5） | M2 项目管理 + 前端项目页（队长，已完成）；M3～M5 知识/代码/Bug（队友 B） | M2 已完成（2026-12-24），M3～M5 进行中 |
-| P4～P6 记忆 / AI / 工作台成长 | M6 检索与关联、M7 AI 助手 Mock、M8 工作台/成长/导出/管理统计（队长） | 后端已完成（2026-12-24），前端页面待队友 C |
-| P7 集成验收与部署 | AC-01～AC-09 验收留证、`deploy/`、README 收口 | 待开始 |
+| P2～P3 项目与资产（M2～M5） | M2 项目管理 + 前端项目页（队长）；M3～M5 知识/代码/Bug 全栈（队友 B） | 后端已完成并冒烟 157/157 通过（2026-12-29）；前端页面待与队友 C 的分支合并 |
+| P4～P6 记忆 / AI / 工作台成长 | M6 检索与关联、M7 AI 助手 Mock、M8 工作台/成长/导出/管理统计（队长）；前端组件与搜索/AI/工作台/成长四页（队友 C） | 后端已完成（回归 109+13 通过）；前端四页已交付，待解冲突合并（2026-12-29） |
+| P7 集成验收与部署 | AC-01～AC-09 验收留证、`deploy/`、README 收口 | 进行中：全栈 Dockerfile/compose/Nginx 已补齐（`docker compose config` 通过）；验收证据见 `docs/acceptance.md` |
 
 远端仓库：<https://github.com/summer123sun/DevOS>（公开）　协作约定与分工：[docs/team-assignment.md](docs/team-assignment.md)
 
@@ -34,13 +34,14 @@ devos/
 │  ├─ schema.sql            # 19 张表 DDL（已在 MySQL 8.0.44 实跑验证）
 │  └─ seed.sql              # 演示账号（admin/demo）与演示数据
 ├─ docs/
+│  ├─ acceptance.md        # AC-01～AC-09 验收记录与证据
 │  ├─ architecture.md       # 方案文档：现状检查、需求拆分、架构、目录建议
 │  ├─ database.md           # 数据库设计说明、实施建议与待确认项
 │  ├─ api.md                # API 草案：API-01～API-48 + 补充建议接口
 │  ├─ plan.md               # 分阶段实施计划与进展记录
 │  ├─ team-assignment.md    # 三人分工任务书与协作规则
 │  └─ setup.md              # 本地环境、环境变量、启动与 GitHub 协作说明
-├─ deploy/                  # Nginx / Docker Compose（P7 补充）
+├─ deploy/                  # Docker Compose：dev MySQL 8 与全栈（mysql + backend + frontend）
 ├─ .env.example
 └─ .gitignore
 ```
@@ -82,6 +83,16 @@ curl -s -X POST http://localhost:8080/api/admin/index/rebuild -H "Authorization:
 | `demo` | `Demo@123456` | 普通用户（role=0） | 自带 2 个项目、3 个任务、3 条知识、2 个代码片段、1 条 Bug（含解决方案）、2 个学习目标、4 条学习记录与 2 条内容关联 |
 
 > 演示口令仅用于课程演示，不得用于生产环境。
+
+## Docker 全栈部署
+
+```bash
+cp deploy/.env.example deploy/.env     # 填 MYSQL_ROOT_PASSWORD、JWT_SECRET
+docker compose -f deploy/docker-compose.yml up -d --build
+# 前端 http://localhost:8088 ，健康检查 http://localhost:8088/api/health
+```
+
+服务：mysql:8.0（首次启动导入 schema + seed）、backend（Maven + JRE 21 镜像）、frontend（Node 构建 + Nginx 托管并反代 `/api`）。说明见 [deploy/README.md](deploy/README.md)。仅需 MySQL 8 开发库时用 `deploy/docker-compose.dev.yml`。
 
 ## 相关文档
 
