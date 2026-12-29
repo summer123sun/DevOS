@@ -21,6 +21,7 @@
       </section>
 
       <section class="auth-panel">
+        <div class="panel-halo" aria-hidden="true" />
         <div ref="cardEl" class="auth-card">
           <div class="card-sheen" aria-hidden="true" />
           <slot />
@@ -123,8 +124,19 @@ onBeforeUnmount(() => cleanupGlow?.())
 .brand-footer { margin-top: 40px; font-size: 11.5px; letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.5); }
 
 /* 通透磨砂玻璃卡 */
-.auth-panel { flex: 0 0 400px; display: flex; justify-content: center; }
-.auth-card {
+.auth-panel { position: relative; flex: 0 0 400px; display: flex; justify-content: center; }
+/* 卡片背后柔和暗晕：压住穿过输入框左下角的丝带弧线，外围丝带仍高清 */
+.panel-halo {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 560px; height: 600px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(14, 17, 44, 0.62) 0%, rgba(14, 17, 44, 0.38) 52%, transparent 76%);
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-card { z-index: 1;
   position: relative;
   width: 100%;
   max-width: 400px;
