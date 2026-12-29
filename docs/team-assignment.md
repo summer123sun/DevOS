@@ -217,3 +217,95 @@
 | T3-6 全栈 deploy | 配置完成（未实机 up） | `backend/Dockerfile`、`frontend/Dockerfile`、`frontend/nginx/default.conf`、`deploy/docker-compose.yml`、`deploy/.env.example`、`.gitattributes`；`docker compose config` 通过（daemon 未运行） |
 | T3-7 AC-06/API-28 复测 | 完成 | 本机 MySQL 8.0.44（`ngram_token_size=2` + `WITH PARSER ngram`）下中文检索/草稿隔离/归档可见/单字降级/API-28 相似推荐均通过，记录见 `docs/acceptance.md` §2.6 |
 | T3-8 AC 验收留证 | 接口级完成 | `docs/acceptance.md` 已列 AC-01～AC-09 接口级证据与页面级待补清单（B：AC-03/04/05 与 AC-06 知识条目；C：AC-07/08；队长：AC-01/02/06/09） |
+
+## 9. 最终冲刺任务书（2026-12-29 一次性发布，覆盖 P7 剩余与交付收口）
+
+本节为剩余全部工作的总任务书，自发布起替代零散口头派工；范围覆盖阶段三剩余项与 P7 交付收口。三人分工、验收口径与合并规则以此节为准。
+
+### 9.1 里程碑与时间
+
+| 里程碑 | 截止 | 完成标志 | 主责 |
+| --- | --- | --- | --- |
+| M1 冲突解决 | 2026-12-31 | `feature/frontend-ai` 含 Aurora 视觉、功能不回退、`npm run build` 通过并推送 | 队友 C |
+| M2 代码冻结 | 2026-01-02 | B/C 只修缺陷不再新增功能；两分支合入 `dev`，后端冒烟与前端构建全绿 | 队长 + 全员 |
+| M3 验收留证 | 2026-01-04 | AC-01～AC-09 每项都有证据，`docs/acceptance.md` 汇总定稿 | 全员 + 队长 |
+| M4 交付收口 | 2026-01-05 | README / 部署文档 / 演示动线 / 答辩 PPT 大纲齐备，`main` 前移并打 tag | 队长 |
+
+> 需求文档 V1.1、设计文档 V1.0、数据库文档 V1.0 与界面原型 V1.0 为冻结基线；阶段四不再改需求口径，仅允许补充说明。
+
+### 9.2 队友 B 最终任务书（M3/M4/M5）
+
+| 编号 | 任务 | 交付物 | 截止 | 验收 |
+| --- | --- | --- | --- | --- |
+| B-1 | 补发阶段 1「8 项实现细节清单」：入参校验 / 返回口径 / 状态流转 / 错误码 / 排序分页默认值 / 索引写入时机 / 关联与 `project_id` 处理 / 使用到的表字段 | 清单文本（发队长） | 12-31 | 队长已按实测写入 `docs/api.md` 5.2，你只需标出差异项并给修正建议 |
+| B-2 | 按 D14 用 `components/MarkdownPreview.vue`（props `source: string`）替换 `views/knowledge/MarkdownView.vue` 的调用，并删除自研 `MarkdownView.vue` | `feature/knowledge-assets` 提交 | 12-31 | 知识详情页渲染正常、构建通过、仓库内无重复渲染组件 |
+| B-3 | 清理前端重复件：确认 `api/aurora.ts` 不再被你的文件引用（仍被引用则改用 C 的 `api/{ai,dashboard,goal,search,sse,types}.ts`） | 提交或说明 | 12-31 | 合并后 `api/aurora.ts` 可由队长直接删除 |
+| B-4 | 页面级验收证据：AC-03 技术知识库、AC-04 代码资产库、AC-05 Bug 经验实验室、AC-06 知识检索条目；每项按「环境 / 测试账号 / 步骤 / 预期 / 实际 / 截图或接口证据」记录，截图文件名用 ASCII | 验收记录文本 + 截图 | 01-04 | 汇总进 `docs/acceptance.md` §2.3～§2.6 |
+| B-5 | 索引一致性自查：知识 / 代码 / Bug 的新建、修改、删除、提交方案是否都同步 `memory_item` 索引，逐一核对后回复确认清单 | 自查结论 | 01-02 | 与队长 157 项冒烟结果一致，无遗漏 |
+| B-6 | 缺陷值守：合并后 48 小时内响应队长派发的缺陷单，只改自己的目录（`module/{knowledge,snippet,bug}`、`views/{knowledge,snippet,bug}`），公共文件与他人目录的问题一律报队长 | 修复提交 | 持续 | 缺陷闭环登记 |
+| B-7 | 交付前自查：无调试代码、无 `console.log` 残留、无硬编码口令或 token、提交信息用 `feat|fix|docs|refactor|test(scope): ...` 前缀 | 自查结论 | 01-04 | 评审无异议 |
+| B-8 | 最终自测报告（按交接包第 13 节格式）：文件清单、接口变化、运行方式、测试结果、已知问题与风险 | 报告文本 | 01-04 | 格式齐全、结论可核对 |
+
+### 9.3 队友 C 最终任务书（前端组件与四页）
+
+| 编号 | 任务 | 交付物 | 截止 | 验收 |
+| --- | --- | --- | --- | --- |
+| C-1 | 解 4 个视图冲突（`views/ai/AiView.vue`、`views/dashboard/DashboardView.vue`、`views/growth/GrowthView.vue`、`views/search/SearchView.vue`）：功能逻辑取你的版本，套用 B 的 Aurora 视觉类名与结构；不要引入 `api/aurora.ts` | `feature/frontend-ai` 提交 | 12-31 | 冲突全解、`npm run build` 通过、四页功能不回退 |
+| C-2 | 统一 API 层：只保留自己的 `api/{ai,dashboard,goal,search,sse,types}.ts`；确认与 B 新增的 `api/{knowledge,snippet,bug}.ts` 无同名类型冲突 | 提交或说明 | 12-31 | 合并后可直接删除 `api/aurora.ts` |
+| C-3 | 公共组件四件套（`MarkdownPreview` / `TagSelector` / `EmptyState` / `Pagination`）对 B 页面的可用性确认：B 的知识详情页将改用你的 `MarkdownPreview`，props 保持 `source: string` 不变 | 确认回复 | 01-02 | B 替换后渲染正常 |
+| C-4 | 页面级验收证据：AC-07 AI 助手、AC-08 工作台 / 成长 / 导出，格式同 B-4 | 验收记录文本 + 截图 | 01-04 | 汇总进 `docs/acceptance.md` §2.7～§2.8 |
+| C-5 | 四态与响应式自查：四页在 1280 / 1024 / 768 宽度下不破版，且都具备加载 / 有数据 / 空 / 出错四态 | 自查结论 + 截图 | 01-04 | 评审通过 |
+| C-6 | AI 页流式自查：流式输出、停止生成、会话认领、引用来源可点跳转、保存为知识需选分类 | 自查结论 | 01-04 | 与 API-32/33/34 行为一致 |
+| C-7 | 缺陷值守：合并后 48 小时内响应，只改 `components/`、`views/{search,ai,dashboard,growth}`、`api/` | 修复提交 | 持续 | 缺陷闭环登记 |
+| C-8 | 最终自测报告（按交接包第 13 节格式） | 报告文本 | 01-04 | 格式齐全、结论可核对 |
+
+### 9.4 队长最终任务书（P7 收口）
+
+| 编号 | 任务 | 交付物 | 截止 | 验收 |
+| --- | --- | --- | --- | --- |
+| K-1 | 合并 `feature/frontend-ai` 到 `dev`，复核冲突解决结果；跑 `smoke_m3_m5.py` 157 项、`smoke_m2_m8.py` 109 项、`smoke_link_sync.py` 13 项、`mvn test`、`npm run build` | 合并提交 + 冒烟结果 | 01-02 | 全绿 |
+| K-2 | 删除 `frontend/src/api/aurora.ts`；评审 B 对 `views/project` 的样式微调是否保留；复核 Aurora 主题在深色玻璃背景下的对比度 | 清理提交 | 01-02 | 无残留引用、构建通过 |
+| K-3 | 文档定稿：`docs/api.md`（5.1 / 5.2）、`docs/acceptance.md` 汇总、`README.md`、`docs/setup.md`、`docs/plan.md`、`docs/team-assignment.md`、`deploy/README.md` 同步到最终状态 | docs 提交 | 01-04 | 文档与代码一致、无过期描述 |
+| K-4 | Docker 全栈实跑：启动 Docker Desktop 后 `docker compose -f deploy/docker-compose.yml up -d --build`，验证容器健康检查、前端 Nginx 代理 `/api` 与 SSE 流式；若环境仍不可用，README 明确标注「配置已校验、未实机跑」并以本地运行方案作为验收依据 | 验证记录 | 01-04 | 有实跑日志或明确降级说明 |
+| K-5 | 最终版 MySQL 8 + ngram 回归复测（AC-06 / API-28）在合并后的代码上再跑一次 | 复测记录 | 01-02 | 与 `docs/acceptance.md` §2.6 一致 |
+| K-6 | 演示动线整理：建项目 → 写知识 → 关联代码片段 → 登记 Bug 并提交方案 → 全局搜索 → AI 问答引用 → 确认保存为知识 → 工作台统计 → 成长记录 → 导出 JSON；写 1 分钟开场 + 3 分钟动线 + 2 分钟总结的演示脚本 | 演示脚本 | 01-04 | 脚本可照读、每步有对应账号与页面 |
+| K-7 | 验收汇总与缺陷闭环：`docs/acceptance.md` 定稿，未通过项登记缺陷编号与修复状态 | 验收文档 | 01-04 | 每项 AC 有结论 |
+| K-8 | `main` 前移并打 tag `v0.1.0`，在 `docs/plan.md` 写 release note（变更清单、已知问题、部署方式） | tag + release note | 01-05 | `main` 为最终可交付状态 |
+| K-9 | 答辩材料：PPT 大纲（需求 / 设计 / 实现 / 演示 / 总结）与讲稿要点 | PPT 大纲 | 01-05 | 与实际功能一致，可直接展开 |
+
+### 9.5 交付物清单（交付当天必须齐备）
+
+| 类别 | 内容 |
+| --- | --- |
+| 代码 | `main` 分支 + tag `v0.1.0`；前后端可构建可运行；`deploy/` 一键启动（配置已校验） |
+| 文档 | `README.md`、`docs/{architecture,database,api,plan,setup,team-assignment,acceptance}.md`、`database/{schema,seed}.sql` |
+| 演示 | 演示账号（`admin` / `demo`）、演示数据、演示动线脚本、答辩 PPT 大纲与讲稿 |
+| 验收 | AC-01～AC-09 的证据与结论、缺陷清单闭环情况 |
+
+### 9.6 缺陷响应与合并规则
+
+- 缺陷单格式：`[模块][严重度] 现象 - 复现步骤 - 期望 - 实际 - 证据`；严重度分阻断 / 严重 / 一般 / 建议。
+- 归属：按目录归属，谁的目录谁改；公共文件（`router/index.ts`、`main.ts`、`App.vue`、`assets/styles/*`、`layouts/*`、`docs/*`、`database/schema.sql`、`package.json`）与跨模块改动一律由队长改。
+- 合并：功能分支 → `dev`（队长验证）→ `main`（队长统一前移）；推送前先 `git pull --rebase origin <分支>`；禁止多人直接改同一公共文件。
+- 冲突原则：功能归页面归属人，视觉归主题提供人（D12）；19 张表与列名、错误码与统一响应结构不得擅改。
+- 冻结：2026-01-02 起不再新增功能点，只接受缺陷修复与文档补充。
+
+### 9.7 通用协作规范
+
+- 每日同步阻塞给队长，由队长记入本文件 §8.6；每周至少一次联调演示。
+- 提交信息前缀：`feat|fix|docs|refactor|test(scope): ...`；一个提交只做一件事。
+- 新建目录与文件名一律 ASCII（英文 / 拼音 / 数字 / 连字符 / 下划线），正文与注释可中文。
+- 不提交 `.env`、密钥、口令、`node_modules`、`target`、`dist`；密钥只从环境变量读取。
+- 后端接口或数据结构变更必须同步 `docs/api.md` 与 `docs/database.md`；状态机与错误码变更先与队长确认。
+- 每次交付按《交接包》第 13 节格式汇报（目标与完成情况、文件清单、数据库变更、API 变更、运行方式、测试结果、已知问题、下一步）。
+
+### 9.8 风险与兜底方案
+
+| 风险 | 兜底 |
+| --- | --- |
+| C 未在 12-31 前解完冲突 | 队长代解（保留 C 的数据流与 API 调用，套 Aurora 类名），C 于 01-02 前复核；必要时以 B 版视觉为底稿、C 版逻辑回填 |
+| B 的 T3-3 清单或 MarkdownPreview 替换未完成 | 队长按 157 项冒烟实测口径补记（`docs/api.md` 5.2 已完成），Markdown 由队长统一替换，范围仅限 `views/knowledge` |
+| Docker daemon 不可用 | 验收以本地 Maven / Vite 运行 + 冒烟脚本为准，`deploy/` 交付配置并在 README 标注未实跑 |
+| 无真实模型 Key | 保持 `AI_PROVIDER=mock`，演示中明确「Mock 模式 + `#mock-timeout` 可现场演示降级」 |
+| 中文检索单字不支持 | 演示与文档统一用 ≥2 字词，单字仅作降级说明 |
+| 队长时间被答辩占用 | K-1 由 B 协助复跑后端冒烟，K-4 由 C 协助前端构建验证 |
