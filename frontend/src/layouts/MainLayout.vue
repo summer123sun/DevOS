@@ -1,93 +1,144 @@
 <template>
-  <div class="main-layout">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
+  <div class="main-layout" :data-module="currentModule">
+    <!-- 中景玻璃侧栏 -->
+    <aside class="sidebar glass-mid">
+      <div class="sidebar-brand" @click="go('/dashboard')">
         <span class="brand-mark">D</span>
         <div class="brand-text">
           <span class="brand-name">DevOS</span>
-          <span class="brand-sub">开发者工作空间</span>
+          <span class="brand-sub">Your Code. Your Knowledge.</span>
         </div>
       </div>
 
-      <el-menu class="sidebar-menu" :default-active="activePath" router>
-        <el-menu-item v-for="item in navItems" :key="item.path" :index="item.path">
-          <el-icon><component :is="item.icon" /></el-icon>
-          <span>{{ item.title }}</span>
-        </el-menu-item>
-      </el-menu>
+      <nav ref="menuEl" class="sidebar-nav">
+        <!-- ① 流体高亮：垂直滑块跟随激活项，拉伸+回弹 -->
+        <div
+          class="fluid-rail"
+          :class="{ 'is-stretching': stretching }"
+          :style="indicatorStyle"
+        />
+        <div v-for="group in navGroups" :key="group.label" class="nav-group">
+          <div class="nav-group-label">{{ group.label }}</div>
+          <button
+            v-for="item in group.items"
+            :key="item.path"
+            type="button"
+            class="nav-item"
+            :class="{ 'is-active': isActive(item.path) }"
+            :style="{ '--nav-accent': moduleColor(item.path) }"
+            @click="go(item.path)"
+          >
+            <el-icon class="nav-icon"><component :is="item.icon" /></el-icon>
+            <span>{{ item.title }}</span>
+            <span v-if="item.badge" class="nav-badge">{{ item.badge }}</span>
+          </button>
+        </div>
+      </nav>
 
-      <div class="sidebar-footer">v0.1 · 课程设计</div>
+      <div class="sidebar-footer">
+        <span class="status-dot" />
+        <span>Personal Workspace · v0.1</span>
+      </div>
     </aside>
 
     <div class="layout-body">
-      <header class="topbar">
-        <div class="topbar-title">{{ pageTitle }}</div>
-
-        <el-dropdown trigger="click" @command="handleCommand">
-          <div class="user-trigger">
-            <el-avatar :size="28" :src="userStore.profile?.avatarUrl || undefined" class="user-avatar">
-              {{ userStore.avatarText }}
-            </el-avatar>
-            <span class="user-name">{{ userStore.displayName }}</span>
-            <el-icon class="user-arrow"><ArrowDown /></el-icon>
-          </div>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="settings">
-                <el-icon><Setting /></el-icon>设置
-              </el-dropdown-item>
-              <el-dropdown-item command="logout" divided>
-                <el-icon><SwitchButton /></el-icon>退出登录
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+      <!-- 顶部品牌工具栏 -->
+      <header class="topbar glass-bg">
+        <div class="topbar-left">
+          <span class="topbar-brand">DevOS</span>
+          <span class="topbar-sep">/</span>
+          <span class="topbar-title">{{ pageTitle }}</span>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-tagline">一个专属开发者的、AI 驱动的个人工作空间</div>
+          <button
+            v-magnetic="0.2"
+            type="button"
+            class="icon-btn"
+            title="一键总览（Alt + O）"
+            @click="overviewRef?.open()"
+          >
+            <el-icon><Grid /></el-icon>
+          </button>
+          <el-dropdown trigger="click" @command="handleCommand">
+            <div class="user-trigger">
+              <el-avatar :size="30" :src="userStore.profile?.avatarUrl || undefined" class="user-avatar">
+                {{ userStore.avatarText }}
+              </el-avatar>
+              <span class="user-name">{{ userStore.displayName }}</span>
+              <el-icon class="user-arrow"><ArrowDown /></el-icon>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="settings">
+                  <el-icon><Setting /></el-icon>设置
+                </el-dropdown-item>
+                <el-dropdown-item command="logout" divided>
+                  <el-icon><SwitchButton /></el-icon>退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </header>
 
       <main class="page-content">
-        <router-view />
+        <div class="content-inner">
+          <router-view v-slot="{ Component }">
+            <transition name="page" mode="out-in">
+              <component :is="Component" :key="activePath" />
+            </transition>
+          </router-view>
+        </div>
       </main>
     </div>
+
+    <OverviewLauncher ref="overviewRef" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, type Component } from 'vue'
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
-  ArrowDown,
-  ChatDotRound,
-  Collection,
-  Folder,
-  Odometer,
-  Search,
-  Setting,
-  SwitchButton,
-  Tickets,
-  TrendCharts,
-  Warning
+  ArrowDown, ChatDotRound, Collection, Folder, Grid, Odometer,
+  Search, Setting, Share, SwitchButton, Tickets, TrendCharts, Warning
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import OverviewLauncher from '@/motion/OverviewLauncher.vue'
 
-interface NavItem {
-  path: string
-  title: string
-  icon: Component
-}
+interface NavItem { path: string; title: string; icon: Component; badge?: string }
+interface NavGroup { label: string; items: NavItem[] }
 
-// 侧栏导航固定顺序：工作台、项目、知识、代码、Bug、全局检索、AI 助手、个人成长、设置
-const navItems: NavItem[] = [
-  { path: '/dashboard', title: '工作台', icon: markRaw(Odometer) },
-  { path: '/projects', title: '项目', icon: markRaw(Folder) },
-  { path: '/knowledge', title: '知识', icon: markRaw(Collection) },
-  { path: '/snippets', title: '代码', icon: markRaw(Tickets) },
-  { path: '/bugs', title: 'Bug', icon: markRaw(Warning) },
-  { path: '/search', title: '全局检索', icon: markRaw(Search) },
-  { path: '/ai', title: 'AI 助手', icon: markRaw(ChatDotRound) },
-  { path: '/growth', title: '个人成长', icon: markRaw(TrendCharts) },
-  { path: '/settings', title: '设置', icon: markRaw(Setting) }
+const navGroups: NavGroup[] = [
+  {
+    label: 'WORKSPACE',
+    items: [
+      { path: '/dashboard', title: '工作台', icon: markRaw(Odometer) },
+      { path: '/projects', title: '项目', icon: markRaw(Folder) },
+      { path: '/knowledge', title: '知识库', icon: markRaw(Collection) },
+      { path: '/snippets', title: '代码资产', icon: markRaw(Tickets) },
+      { path: '/bugs', title: 'Bug 实验室', icon: markRaw(Warning) }
+    ]
+  },
+  {
+    label: 'INTELLIGENCE',
+    items: [
+      { path: '/search', title: '全局检索', icon: markRaw(Search) },
+      { path: '/ai', title: 'AI Copilot', icon: markRaw(ChatDotRound), badge: 'AI' },
+      { path: '/memory-graph', title: '记忆图谱', icon: markRaw(Share) }
+    ]
+  },
+  {
+    label: 'PERSONAL',
+    items: [
+      { path: '/growth', title: '个人成长', icon: markRaw(TrendCharts) },
+      { path: '/settings', title: '设置', icon: markRaw(Setting) }
+    ]
+  }
 ]
+const allNavItems = navGroups.flatMap((g) => g.items)
 
 const route = useRoute()
 const router = useRouter()
@@ -95,12 +146,46 @@ const userStore = useUserStore()
 
 const activePath = computed(() => route.path)
 const pageTitle = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : 'DevOS'))
+const currentModule = computed(() => {
+  const seg = activePath.value.split('/').filter(Boolean)[0] || 'dashboard'
+  return allNavItems.some((n) => n.path === '/' + seg) ? seg : 'dashboard'
+})
+const isActive = (path: string) => activePath.value === path || activePath.value.startsWith(path + '/')
+const go = (path: string) => { void router.push(path) }
+
+const MODULE_COLORS: Record<string, string> = {
+  dashboard: '#8b7cf8', projects: '#6ba4ff', knowledge: '#46dfae',
+  snippets: '#f5b25e', bugs: '#f87f8f', search: '#3fd8e8',
+  ai: '#c084fc', 'memory-graph': '#3fd8e8', growth: '#f480bd', settings: '#95a4c8'
+}
+const moduleColor = (path: string) => MODULE_COLORS[path.split('/').filter(Boolean)[0] || 'dashboard'] || '#8b7cf8'
+
+/* ① 流体高亮：垂直滑块跟随激活导航项 */
+const menuEl = ref<HTMLElement | null>(null)
+const overviewRef = ref<InstanceType<typeof OverviewLauncher> | null>(null)
+const stretching = ref(false)
+const indicatorStyle = ref<Record<string, string>>({ transform: 'translateY(0px)', height: '0px' })
+let stretchTimer: ReturnType<typeof setTimeout> | null = null
+
+function syncIndicator() {
+  const root = menuEl.value
+  if (!root) return
+  const active = root.querySelector('.nav-item.is-active') as HTMLElement | null
+  if (!active) return
+  stretching.value = true
+  indicatorStyle.value = {
+    transform: `translateY(${active.offsetTop}px)`,
+    height: `${active.offsetHeight}px`
+  }
+  if (stretchTimer) clearTimeout(stretchTimer)
+  stretchTimer = setTimeout(() => { stretching.value = false }, 380)
+}
+watch(activePath, () => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
+onMounted(() => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60); window.addEventListener('resize', syncIndicator) })
+onBeforeUnmount(() => { window.removeEventListener('resize', syncIndicator) })
 
 async function handleCommand(command: string | number | object): Promise<void> {
-  if (command === 'settings') {
-    await router.push('/settings')
-    return
-  }
+  if (command === 'settings') { await router.push('/settings'); return }
   if (command === 'logout') {
     await userStore.logout()
     ElMessage.success('已退出登录')
@@ -112,192 +197,215 @@ async function handleCommand(command: string | number | object): Promise<void> {
 <style scoped>
 .main-layout {
   min-height: 100vh;
-  background: var(--devos-color-bg);
+  background: transparent;
 }
 
+/* 中景玻璃侧栏 */
 .sidebar {
   position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 20;
+  top: 14px;
+  left: 14px;
+  bottom: 14px;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   width: var(--devos-sidebar-width);
-  background: linear-gradient(180deg, #22385c 0%, #16233a 100%);
-  box-shadow: 2px 0 8px rgba(15, 30, 55, 0.12);
+  border-radius: 20px;
+  overflow: hidden;
 }
-
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: var(--devos-header-height);
-  padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 11px;
+  padding: 20px 18px 18px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
-
 .brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  font-size: 17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--devos-color-primary);
-  background: #ffffff;
-  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #8b7cf8, #5b8def);
+  box-shadow: 0 6px 18px rgba(139, 124, 248, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
+.brand-text { display: flex; flex-direction: column; line-height: 1.3; }
+.brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; color: #fff; }
+.brand-sub { font-size: 10px; color: var(--devos-color-text-muted); letter-spacing: 0.2px; }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.brand-name {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: #ffffff;
-}
-
-.brand-sub {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.sidebar-menu {
+.sidebar-nav {
+  position: relative;
   flex: 1;
-  padding: 10px 0;
+  padding: 14px 12px;
   overflow-y: auto;
-  border-right: none;
-  background: transparent;
-  --el-menu-bg-color: transparent;
-  --el-menu-text-color: #c5d2e4;
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.08);
-  --el-menu-active-color: #ffffff;
-  --el-menu-item-height: 42px;
 }
-
-.sidebar-menu :deep(.el-menu-item) {
-  height: 42px;
-  margin: 2px 10px;
-  line-height: 42px;
-  font-size: 13px;
-  border-radius: var(--devos-radius-btn);
+/* ① 流体高亮滑块 */
+.fluid-rail {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  z-index: 0;
+  border-radius: 11px;
+  background: linear-gradient(100deg, rgba(var(--mod-accent-rgb), 0.26), rgba(var(--mod-accent-rgb), 0.08));
+  border: 1px solid rgba(var(--mod-accent-rgb), 0.42);
+  box-shadow: 0 6px 20px rgba(var(--mod-accent-rgb), 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  will-change: transform, height;
+  transition:
+    transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-radius 260ms ease;
 }
-
-.sidebar-menu :deep(.el-menu-item .el-icon) {
-  font-size: 16px;
+.fluid-rail.is-stretching {
+  border-radius: 18px;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    height 340ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    border-radius 340ms ease;
 }
-
-.sidebar-menu :deep(.el-menu-item:hover) {
-  color: #ffffff;
-}
-
-.sidebar-menu :deep(.el-menu-item.is-active) {
+.nav-group { margin-bottom: 18px; }
+.nav-group-label {
+  padding: 0 10px 7px;
+  font-size: 10px;
   font-weight: 600;
-  color: #ffffff;
-  background: var(--devos-color-primary);
-  box-shadow: 0 4px 10px rgba(10, 24, 48, 0.28);
+  letter-spacing: 1.4px;
+  color: var(--devos-color-text-muted);
 }
-
+.nav-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--devos-color-sidebar-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: color 180ms ease;
+}
+.nav-item:hover { color: #fff; }
+.nav-item.is-active { color: #fff; font-weight: 600; }
+.nav-item.is-active .nav-icon { color: var(--nav-accent); filter: drop-shadow(0 0 8px rgba(var(--mod-accent-rgb), 0.6)); }
+.nav-icon { font-size: 17px; transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease; }
+.nav-item:hover .nav-icon { transform: scale(1.15); color: var(--nav-accent); }
+.nav-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #d3c6ff;
+  background: rgba(192, 132, 252, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 6px;
+}
 .sidebar-footer {
-  padding: 12px 16px;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  font-size: 10.5px;
+  color: var(--devos-color-text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #3fd6a4;
+  box-shadow: 0 0 10px rgba(63, 214, 164, 0.8);
 }
 
+/* 顶部品牌工具栏 */
 .layout-body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  margin-left: var(--devos-sidebar-width);
+  margin-left: calc(var(--devos-sidebar-width) + 14px);
 }
-
 .topbar {
   position: sticky;
-  top: 0;
-  z-index: 10;
+  top: 14px;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--devos-header-height);
-  padding: 0 var(--devos-space-lg);
-  background: var(--devos-color-surface);
-  border-bottom: 1px solid var(--devos-color-border);
+  height: 52px;
+  margin: 14px 14px 0;
+  padding: 0 18px;
+  border-radius: 14px;
 }
-
-.topbar-title {
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: #fff; }
+.topbar-sep { color: var(--devos-color-text-muted); }
+.topbar-title { font-size: 14px; color: var(--devos-color-text-secondary); }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-tagline {
+  padding: 5px 13px;
+  font-size: 11.5px;
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+.icon-btn {
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(var(--mod-accent-rgb), 0.12);
+  color: var(--mod-accent);
   font-size: 15px;
-  font-weight: 600;
-  color: var(--devos-color-text);
-}
-
-.user-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 10px;
   cursor: pointer;
-  border-radius: var(--devos-radius-btn);
-  outline: none;
-  transition: background-color 0.2s;
+  transition: background 180ms ease;
 }
-
-.user-trigger:hover {
-  background: var(--devos-color-primary-soft);
-}
-
+.icon-btn:hover { background: rgba(var(--mod-accent-rgb), 0.24); }
+.user-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; outline: none; }
 .user-avatar {
-  font-size: 13px;
-  font-weight: 600;
-  color: #ffffff;
-  background: var(--devos-color-primary);
+  font-size: 12px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, var(--mod-accent), rgba(var(--mod-accent-rgb), 0.65));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.user-name { font-size: 12.5px; color: var(--devos-color-text); }
+.user-arrow { font-size: 11px; color: var(--devos-color-text-muted); }
+
+.page-content { padding: 18px 24px 56px; }
+.content-inner { max-width: 1400px; margin: 0 auto; }
+
+/* 路由切换：短促纯合成过渡，避免闪白与集中重绘 */
+.page-enter-active, .page-leave-active {
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.page-enter-from { opacity: 0; transform: translate3d(0, 8px, 0); }
+.page-leave-to { opacity: 0; transform: translate3d(0, -6px, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active, .page-leave-active { transition-duration: 0.01ms; }
 }
 
-.user-name {
-  max-width: 140px;
-  overflow: hidden;
-  font-size: 13px;
-  color: var(--devos-color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@media (max-width: 960px) {
+  .topbar-tagline { display: none; }
+  .user-name { display: none; }
 }
-
-.user-arrow {
-  font-size: 12px;
-  color: var(--devos-color-text-muted);
+@media (max-width: 760px) {
+  .sidebar { width: 68px; }
+  .sidebar-brand { justify-content: center; padding: 18px 0; }
+  .brand-text, .nav-group-label, .nav-item span, .sidebar-footer { display: none; }
+  .nav-item { justify-content: center; padding: 0; }
+  .layout-body { margin-left: 82px; }
 }
-
-.page-content {
-  flex: 1;
-  padding: var(--devos-content-gap);
-}
-
-@media (max-width: 860px) {
-  .sidebar {
-    width: 64px;
-  }
-
-  .brand-text,
-  .brand-sub,
-  .sidebar-footer,
-  .sidebar-menu :deep(.el-menu-item span) {
-    display: none;
-  }
-
-  .sidebar-brand {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .layout-body {
-    margin-left: 64px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .fluid-rail, .nav-item, .nav-icon { transition-duration: 0.01ms !important; }
 }
 </style>

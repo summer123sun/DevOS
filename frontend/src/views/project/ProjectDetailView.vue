@@ -973,15 +973,15 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .status-0 {
-  color: #5a6b82;
-  background: #eef2f7;
-  border-color: #d5deea;
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .status-1 {
   color: var(--devos-color-primary);
   background: var(--devos-color-primary-light);
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .status-2 {
@@ -991,9 +991,9 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .status-3 {
-  color: #6b7280;
-  background: #f3f4f6;
-  border-color: #e2e5ea;
+  color: var(--devos-color-text-muted);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .pill-caret {
@@ -1026,7 +1026,7 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .overview-card:hover {
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
   box-shadow: 0 4px 14px rgba(24, 48, 88, 0.08);
 }
 
@@ -1203,15 +1203,15 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .priority-0 {
-  color: #5a6b82;
-  background: #eef2f7;
-  border-color: #d5deea;
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .priority-1 {
   color: var(--devos-color-primary);
   background: var(--devos-color-primary-light);
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .priority-2 {
@@ -1227,15 +1227,15 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .task-status-0 {
-  color: #5a6b82;
-  background: #eef2f7;
-  border-color: #d5deea;
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .task-status-1 {
   color: var(--devos-color-primary);
   background: var(--devos-color-primary-light);
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .task-status-2 {
@@ -1245,9 +1245,9 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .task-status-3 {
-  color: #6b7280;
-  background: #f3f4f6;
-  border-color: #e2e5ea;
+  color: var(--devos-color-text-muted);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .due-overdue-text {
@@ -1322,7 +1322,7 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .dot-0 {
-  background: #5a6b82;
+  background: #626782;
 }
 
 .dot-1 {
@@ -1367,15 +1367,15 @@ async function handleDeleteEvent(event: EventVO): Promise<void> {
 }
 
 .event-type-0 {
-  color: #5a6b82;
-  background: #eef2f7;
-  border-color: #d5deea;
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .event-type-1 {
   color: var(--devos-color-primary);
   background: var(--devos-color-primary-light);
-  border-color: #bfcde0;
+  border-color: var(--el-color-primary-light-7);
 }
 
 .event-type-2 {

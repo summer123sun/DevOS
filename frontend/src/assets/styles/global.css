@@ -1,4 +1,4 @@
-/* 全局基础样式与通用页面元素 */
+/* 全局基础样式与通用页面元素（Aurora Glassmorphism） */
 *,
 *::before,
 *::after {
@@ -22,13 +22,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-p,
-ul {
+h1, h2, h3, h4, h5, p, ul {
   margin: 0;
 }
 
@@ -38,32 +32,36 @@ ul {
 }
 
 a {
-  color: var(--devos-color-primary);
+  color: var(--mod-accent, var(--devos-color-primary));
   text-decoration: none;
 }
+a:hover { color: var(--devos-color-primary-hover); }
 
-a:hover {
-  color: var(--devos-color-primary-hover);
-}
-
-button,
-input,
-textarea,
-select {
-  font-family: inherit;
-}
+button, input, textarea, select { font-family: inherit; }
 
 /* 页面标题区 */
-.page-head {
-  margin-bottom: var(--devos-content-gap);
-}
+.page-head { margin-bottom: var(--devos-content-gap); }
 
 .page-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
   margin-bottom: 4px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.4;
+  letter-spacing: -0.4px;
+  line-height: 1.35;
   color: var(--devos-color-text);
+}
+/* 模块主题色极光竖标 */
+.page-title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--mod-accent), rgba(var(--mod-accent-rgb), 0.35));
+  box-shadow: 0 0 12px rgba(var(--mod-accent-rgb), 0.55);
 }
 
 .page-desc {
@@ -71,17 +69,10 @@ select {
   color: var(--devos-color-text-secondary);
 }
 
-/* 通用内容卡片 */
+/* 通用内容卡片：由 aurora.css 的 .page-card 中景玻璃提供 */
 .page-card {
-  padding: 20px;
-  background: var(--devos-color-surface);
-  border: 1px solid var(--devos-color-border);
+  padding: 24px;
   border-radius: var(--devos-radius-card);
-  box-shadow: var(--devos-shadow-card);
-}
-
-.page-card + .page-card {
-  margin-top: var(--devos-content-gap);
 }
 
 /* 空状态占位卡片 */
@@ -91,15 +82,11 @@ select {
   justify-content: center;
   min-height: 360px;
 }
-
 .placeholder-card .el-empty__description p {
   color: var(--devos-color-text-secondary);
   font-size: 14px;
 }
-
-.placeholder-card .el-empty__image {
-  opacity: 0.9;
-}
+.placeholder-card .el-empty__image { opacity: 0.9; }
 
 /* 表单辅助 */
 .form-tip {
@@ -108,3 +95,6 @@ select {
   line-height: 1.5;
   color: var(--devos-color-text-muted);
 }
+
+.text-muted { color: var(--devos-color-text-muted); }
+.text-secondary { color: var(--devos-color-text-secondary); }
