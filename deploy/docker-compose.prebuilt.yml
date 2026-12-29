@@ -1,0 +1,13 @@
+# =============================================================================
+# 全栈部署的「快速构建」覆盖文件：后端镜像使用本机已打好的 jar（backend/Dockerfile.prebuilt），
+# 不在容器内跑 Maven，适合网络受限或需要快速重启的场景。
+# 用法：
+#   cd backend && mvn -q -B -DskipTests package && cd ..
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d
+# 需要与 docker-compose.yml 一起使用（-f 顺序有意义）。
+# =============================================================================
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile.prebuilt

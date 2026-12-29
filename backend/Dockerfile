@@ -1,7 +1,12 @@
 # syntax=docker/dockerfile:1
-# DevOS 后端镜像：多阶段构建（Maven 打包 → JRE 21 运行时）
+# DevOS 后端镜像（自包含多阶段构建：Maven 打包 → JRE 21 运行时）
+# 依赖仓库镜像：默认阿里云公共仓库（国内网络更快），可用 --build-arg MAVEN_MIRROR_URL= 覆盖为官方中央仓库
 FROM maven:3.9-eclipse-temurin-21 AS build
+ARG MAVEN_MIRROR_URL=https://maven.aliyun.com/repository/public
 WORKDIR /build
+RUN mkdir -p /root/.m2 && printf '%s' \
+    '<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"><mirrors><mirror><id>aliyun</id><mirrorOf>central</mirrorOf><url>'"${MAVEN_MIRROR_URL}"'</url></mirror></mirrors></settings>' \
+    > /root/.m2/settings.xml
 COPY pom.xml ./
 RUN mvn -B -q dependency:go-offline
 COPY src ./src

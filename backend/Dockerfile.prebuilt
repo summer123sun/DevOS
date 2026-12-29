@@ -1,0 +1,15 @@
+# syntax=docker/dockerfile:1
+# DevOS 后端镜像（快速路径）：使用本机已打好的 jar，不再在容器内跑 Maven
+# 使用方式（仓库根目录）：
+#   cd backend && mvn -q -B -DskipTests package && cd ..
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d
+FROM eclipse-temurin:21-jre
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV TZ=Asia/Shanghai \
+    JAVA_OPTS=""
+COPY target/devos-backend-*.jar /app/app.jar
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

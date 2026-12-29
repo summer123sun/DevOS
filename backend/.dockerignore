@@ -1,4 +1,5 @@
-target/
+target/*
+!target/devos-backend-*.jar
 .idea/
 *.iml
 *.log
