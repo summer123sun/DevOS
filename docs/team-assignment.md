@@ -152,3 +152,57 @@
 | D8 | 联调节奏 | 每个模块完成即自测并推分支；队长每周至少组织一次联调演示（三端合到 `dev` 跑通 AC），当前阶段先完成：B 的 M3/M4/M5 + C 的组件与四个页面。 |
 | D9 | P7 环境 | 必须用 MySQL 8 + ngram（MariaDB 10.4 不支持 `WITH PARSER ngram`，`schema.sql` 无法实跑）；队友可用 `deploy/docker-compose.dev.yml` 起 MySQL 8（3307 端口，自动导入 schema.sql + seed.sql），说明见 `docs/setup.md`；AC-06 / API-28 的最终复测由队长在 MySQL 8 环境统一执行。 |
 | D10 | 文档补记 | `docs/api.md` 5.1 需补记队友 B 阶段 1 的 8 项实现细节，待 B 提供清单后由队长补入。 |
+
+
+## 8. 阶段三任务清单（2026-12-29 发布）
+
+主题：**分支整合 → 联调验证 → 验收留证 → 交付收口**。两个功能分支均已推送并各自构建通过，但在 C 的四个页面文件上发生重叠（B 在做全站主题时改写过一遍，C 又独立实现了完整版本）。
+
+### 8.1 分支审计（2026-12-29）
+
+| 分支 | 顶端 | 内容 | 校验 |
+| --- | --- | --- | --- |
+| `feature/knowledge-assets`（队友 B，23 个提交） | `09311ec` | 后端 M3/M4/M5：`module/knowledge`（知识 CRUD、分类树、标签、内容关联 API-16～21、G-02/G-07，API-21 已复用 `MemoryLinkService`）、`module/snippet`（API-22～24、G-03）、`module/bug`（API-25～28、API-40～42、G-04/G-08，`BugSimilarMapper.xml`）；前端 `views/knowledge\|snippet\|bug` 列表与三个详情页、自研 `views/knowledge/MarkdownView.vue`；**全站 Aurora 玻璃主题**（`main.ts`、`App.vue`、`assets/styles/{variables,global,aurora}.css`、`motion/*` 6 个文件、`layouts/MainLayout.vue`、`components/AuthShell.vue`、`views/project` 样式微调）；**改写了 C 负责的 4 个页面**（ai/dashboard/growth/search，走自建 `api/aurora.ts`）；新增 `views/memory/MemoryGraphView.vue` 与 `router/index.ts` 的 `memory-graph` 路由 | `mvn test` 6/6 通过；`npm run build` 通过 |
+| `feature/frontend-ai`（队友 C，4 个提交） | `c30d095` | `components/{MarkdownPreview,TagSelector,EmptyState,Pagination}.vue`、`api/{ai,dashboard,goal,search,sse,types}.ts`、`views/{search,ai,dashboard,growth}` 四页完整实现（含 SSE 流式、会话、四态与窄屏断点） | `npm run build` 通过 |
+| `integration/stage3`（队长新建，整合基准） | `09311ec` | = `feature/knowledge-assets` 顶端，供 C 在其上解决冲突 | 已推送 |
+
+`git merge-tree` 结论：两分支**只有 4 个冲突文件**——`frontend/src/views/ai/AiView.vue`、`frontend/src/views/dashboard/DashboardView.vue`、`frontend/src/views/growth/GrowthView.vue`、`frontend/src/views/search/SearchView.vue`；其余文件可自动合并（C 未改任何公共文件；B 的 `router/index.ts` 为纯追加）。
+
+### 8.2 阶段三决策（D11～D16）
+
+| 编号 | 事项 | 决定 |
+| --- | --- | --- |
+| D11 | 主题基线 | 全站视觉以队友 B 的 Aurora 主题为准：`main.ts`、`App.vue`、`assets/styles/*`、`motion/*`、`layouts/MainLayout.vue`、`components/AuthShell.vue` 采用 B 版本；`router/index.ts` 的 `memory-graph` 路由保留。 |
+| D12 | 四个重叠页面归属 | 功能实现以**队友 C 的版本**为准（含 C 的 `api/{ai,dashboard,goal,search,sse,types}.ts` 与 `components/*`）；B 写的这 4 页只作视觉参考。由 C 在解决冲突时把自己的四页套上 B 的 Aurora 视觉（玻璃卡片、主题色、动效类名参照 `aurora.css` / `motion.css` 与 B 的其它页面）。 |
+| D13 | `api/aurora.ts` 清理 | 整合完成后由队长删除 `frontend/src/api/aurora.ts`（dashboard/search/goal/ai 封装与 C 的 api 模块重复），删除前确认无残留引用。 |
+| D14 | Markdown 统一 | 以 C 的 `components/MarkdownPreview.vue`（props `source: string`，先整体转义再白名单渲染）为唯一渲染组件；B 把 `views/knowledge/MarkdownView.vue` 的调用处替换为 `MarkdownPreview` 并删除自研 `MarkdownView.vue`。 |
+| D15 | 公共文件纪律重申 | 本阶段起公共文件（`router/index.ts`、`main.ts`、`App.vue`、`assets/styles/*`、`layouts/*`、`docs/*`、`database/schema.sql`、`package.json`）只由队长修改；B 本轮的主题改动经队长评审后一次性并入，后续不再重复提交公共文件。 |
+| D16 | 记忆图谱 | `/memory-graph`（`views/memory/MemoryGraphView.vue`，数据来自项目/知识/代码/Bug 真实列表 API）作为增强页保留，纳入 AC-06 回归范围，不替代全局搜索页。 |
+
+### 8.3 任务清单
+
+| 编号 | 负责人 | 任务 | 交付物 | 截止 | 验收口径 |
+| --- | --- | --- | --- | --- | --- |
+| T3-1 | 队长 | 建整合基准 `integration/stage3`（= B 分支 `09311ec`）并推送 | 远端分支已存在 | 12-29 | 已完成 |
+| T3-2 | 队友 C | 把 `integration/stage3` 合进 `feature/frontend-ai`，解决 4 个视图冲突：保留自己的功能逻辑与 api 调用，套用 B 的 Aurora 视觉；`npm run build` 通过后推送 | `feature/frontend-ai` 新提交 | 12-31 | 冲突全解、构建通过、四页在 Aurora 主题下功能不回退 |
+| T3-3 | 队友 B | ① 补发阶段 1「8 项实现细节清单」（API-16～28、40～42、G-02～G-04、G-07、G-08 的入参校验、返回口径、状态流转、错误码、排序分页默认值、索引写入时机、关联与 `project_id` 处理、用到的表字段），供队长补进 `docs/api.md` 5.1；② 按 D14 用 `components/MarkdownPreview.vue` 替换自研 `MarkdownView.vue` 并删除旧文件；③ 提供 M3/M4/M5 接口冒烟用例表（每条接口：正常、跨用户 40301、不存在、参数错、状态/权限异常） | 清单文本 + `feature/knowledge-assets` 新提交 | 12-31 | 清单可直接转成冒烟脚本；构建通过 |
+| T3-4 | 队长 | 在 `dev` 合入两分支：后端 M3～M5 接口冒烟（API-16～28、40～42、G-02～G-04、G-07、G-08）、回归 `smoke_m2_m8.py` 109 项与 `smoke_link_sync.py` 13 项、`mvn test`、`npm run build`；删除 `api/aurora.ts`；核对 B 对 `views/project` 的样式微调 | `dev` 合并提交 + 冒烟结果 | 01-02 | 全绿后合 `main` |
+| T3-5 | 队长 | 文档收口：`docs/api.md` 5.1 补记 T3-3 清单；`docs/plan.md`、`docs/team-assignment.md`、`README.md`、`docs/setup.md` 同步 Aurora 主题、`/memory-graph` 路由与最新进展 | docs 提交 | 01-02 | 文档与代码一致 |
+| T3-6 | 队长 | P7 部署：补后端 Dockerfile、前端 Nginx Dockerfile 与全栈 `deploy/docker-compose.yml`（mysql8 + backend + frontend，含环境变量与健康检查），README 一键启动 | `deploy/*` | 01-04 | `docker compose config` 通过；条件允许时实跑 |
+| T3-7 | 队长 | MySQL 8 + ngram 环境复测 AC-06 / API-28（中文检索、单字降级、草稿隔离、归档可见）并留证 | `docs/acceptance.md` | 01-04 | 复测记录齐全 |
+| T3-8 | 全员 | 浏览器实机验收与 AC 留证：按 AC-01～AC-09 每项记录环境、测试账号、步骤、预期、实际、截图或接口证据；B 负责 AC-03/AC-04/AC-05 与 AC-06 的知识检索条目，C 负责 AC-07/AC-08 的页面条目，队长负责 AC-01/AC-02/AC-06/AC-09 与汇总 | 各自验收记录文本 | 01-04 | 汇总进 `docs/acceptance.md`，有失败项则登记缺陷编号并修复复验 |
+
+### 8.4 整合流程（Git）
+
+1. 队长已推送 `integration/stage3`（= `09311ec`）。
+2. 队友 C：`git fetch origin && git checkout feature/frontend-ai && git merge origin/integration/stage3`；冲突只在 4 个视图文件，按 D12 解决；`cd frontend && npm run build` 通过后 `git push origin feature/frontend-ai`。若需要把 B 的样式类合进自己的模板，以不改自己的数据流/接口调用为底线。
+3. 队友 B：在 `feature/knowledge-assets` 上完成 T3-3（D14 替换 + 清单）后 `git push origin feature/knowledge-assets`，不要动 C 的 4 个视图与公共文件。
+4. 队长：在 `dev` 上合入两分支，按 T3-4 验证、T3-5 文档、再合 `main`。
+5. 合并后的公共文件只由队长改（D15）。
+
+### 8.5 风险与注意事项
+
+- B 的 Aurora 主题在 `main.ts` 里强制 `document.documentElement.classList.add('dark')` 并引入了 `element-plus/theme-chalk/dark/css-vars.css`，C 的页面若硬编码浅色值需改为走 `variables.css` 语义变量，否则在深色玻璃背景下会出现对比度问题。
+- `api/aurora.ts` 未删除前会与 C 的 api 模块并存，注意不要出现同名 `SearchResultVO`/`DashboardVO` 类型冲突（以 C 的 `api/types.ts` 为准）。
+- `views/memory/MemoryGraphView.vue` 由 B 维护，但路由在公共文件，后续若改路径由队长处理。
+- 后端 M3～M5 尚未经队长冒烟，合并前以 T3-4 结果为准；若发现与 `docs/api.md` 契约不符，以文档为准由 B 修。
