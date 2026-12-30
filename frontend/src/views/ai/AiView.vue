@@ -222,10 +222,10 @@
         <el-form-item label="标题" required>
           <el-input v-model="saveForm.title" maxlength="120" show-word-limit placeholder="不超过 120 字" />
         </el-form-item>
-        <el-form-item label="分类">
+        <el-form-item label="分类" :required="categoryRequired">
           <el-select
             v-model="saveForm.categoryId"
-            clearable
+            :clearable="!categoryRequired"
             :loading="categoryLoading"
             :disabled="!categoryAvailable"
             :placeholder="categoryPlaceholder"
@@ -238,7 +238,11 @@
           <el-input v-model="saveForm.content" type="textarea" :autosize="{ minRows: 8, maxRows: 16 }" />
         </el-form-item>
       </el-form>
-      <p class="form-tip">保存后为草稿状态的 AI 来源知识（sourceType=2、status=0），可在知识页编辑分类与状态。</p>
+      <p class="form-tip">
+        保存后为草稿状态的 AI 来源知识（sourceType=2、status=0），可在知识页编辑分类与状态。{{
+          categoryRequired ? '保存前需先选择分类。' : '分类接口不可用时可不选，保存后到知识页补设。'
+        }}
+      </p>
       <template #footer>
         <el-button @click="saveDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="submitSave">保存</el-button>
@@ -346,8 +350,10 @@ const categoryOptions = ref<{ id: string; label: string }[]>([])
 const categoryPlaceholder = computed(() => {
   if (categoryLoading.value) return '分类加载中…'
   if (!categoryAvailable.value) return '分类接口未上线，可保存后在知识页设置'
-  return categoryOptions.value.length ? '可不选' : '暂无分类，可保存后在知识页新建'
+  return categoryOptions.value.length ? '请选择分类' : '暂无分类，可保存后在知识页新建'
 })
+/** 分类接口可用且已有分类时，保存为知识必须先选分类（C-6） */
+const categoryRequired = computed(() => categoryAvailable.value && categoryOptions.value.length > 0)
 
 /** 把分类树压平成带层级前缀的选项，最多三层 */
 function flattenCategories(nodes: KnowledgeCategoryNode[], depth = 0): { id: string; label: string }[] {
@@ -704,6 +710,10 @@ async function submitSave(): Promise<void> {
   }
   if (!content) {
     ElMessage.warning('请填写正文')
+    return
+  }
+  if (categoryRequired.value && !saveForm.value.categoryId) {
+    ElMessage.warning('请选择分类后再保存')
     return
   }
   saving.value = true
