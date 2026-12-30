@@ -403,13 +403,16 @@ async function loadConversations(): Promise<void> {
 
 /** 拉取首屏会话与用户 AI 开关状态 */
 async function bootstrap(): Promise<void> {
-  try {
-    const settings = await getSettingsApi()
-    aiEnabled.value = settings.aiEnabled
-  } catch {
-    aiEnabled.value = 1
-  }
-  await loadConversations()
+  // 先点亮会话骨架，避免设置接口未返回时列表区提前闪空态
+  convLoading.value = true
+  const settingsTask = getSettingsApi()
+    .then((settings) => {
+      aiEnabled.value = settings.aiEnabled
+    })
+    .catch(() => {
+      aiEnabled.value = 1
+    })
+  await Promise.all([settingsTask, loadConversations()])
 }
 
 async function openConversation(id: string, force = false): Promise<void> {
