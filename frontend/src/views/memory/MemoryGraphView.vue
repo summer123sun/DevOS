@@ -83,7 +83,7 @@
             <g>
               <animateTransform attributeName="transform" type="translate"
                 values="0 4; 0 -4; 0 4" keyTimes="0; 0.5; 1" calcMode="spline"
-                keySplines="0.42 0 0.58 1; 0.42 0 0.58 1" dur="5.2s" repeatCount="indefinite" />
+                keySplines="0.42 0 0.58 1; 0.42 0 0.58 1" dur="4.2s" repeatCount="indefinite" />
               <g transform="rotate(-8 500 310)">
                 <rect x="452" y="262" width="96" height="96" rx="28" fill="url(#coreGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" />
                 <rect x="459" y="269" width="82" height="82" rx="24" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
