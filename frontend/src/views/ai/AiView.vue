@@ -27,6 +27,8 @@
         description="在右侧输入问题开始第一次提问"
         :icon="ChatIcon"
         compact
+        guide-section="ai"
+        :suggestions="['回答只依据你自己保存的资料', '检索不到时会明确说「资料不足」']"
       />
 
       <ul v-else class="conv-list">

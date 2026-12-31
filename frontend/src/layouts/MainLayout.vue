@@ -48,6 +48,7 @@
           <span class="topbar-brand">DevOS</span>
           <span class="topbar-sep">/</span>
           <span class="topbar-title">{{ pageTitle }}</span>
+          <GuideHelp />
         </div>
         <div class="topbar-right">
           <div class="topbar-tagline">一个专属开发者的、AI 驱动的个人工作空间</div>
@@ -59,6 +60,15 @@
             @click="overviewRef?.open()"
           >
             <el-icon><Grid /></el-icon>
+          </button>
+          <button
+            type="button"
+            class="guide-btn"
+            title="打开使用指南"
+            @click="openGuide"
+          >
+            <el-icon><Reading /></el-icon>
+            <span class="guide-btn-text">使用指南</span>
           </button>
           <el-dropdown trigger="click" @command="handleCommand">
             <div class="user-trigger">
@@ -94,6 +104,7 @@
     </div>
 
     <OverviewLauncher ref="overviewRef" />
+    <GuideDrawer />
   </div>
 </template>
 
@@ -102,11 +113,14 @@ import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch, ty
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
-  ArrowDown, ChatDotRound, Collection, Folder, Grid, Odometer,
+  ArrowDown, ChatDotRound, Collection, Folder, Grid, Odometer, Reading,
   Search, Setting, Share, SwitchButton, Tickets, TrendCharts, Warning
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import { useGuideStore } from '@/stores/guide'
 import OverviewLauncher from '@/motion/OverviewLauncher.vue'
+import GuideDrawer from '@/components/GuideDrawer.vue'
+import GuideHelp from '@/components/GuideHelp.vue'
 
 interface NavItem { path: string; title: string; icon: Component; badge?: string }
 interface NavGroup { label: string; items: NavItem[] }
@@ -143,6 +157,7 @@ const allNavItems = navGroups.flatMap((g) => g.items)
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const guideStore = useGuideStore()
 
 const activePath = computed(() => route.path)
 const pageTitle = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : 'DevOS'))
@@ -182,7 +197,24 @@ function syncIndicator() {
 }
 watch(activePath, () => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
 onMounted(() => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60); window.addEventListener('resize', syncIndicator) })
-onBeforeUnmount(() => { window.removeEventListener('resize', syncIndicator) })
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncIndicator)
+  if (guideTimer) clearTimeout(guideTimer)
+})
+
+/* 顶栏「使用指南」入口 */
+function openGuide(): void {
+  guideStore.open()
+}
+
+/* 首次进入自动展示一次引导（已读标记存 localStorage，不入库） */
+let guideTimer: ReturnType<typeof setTimeout> | null = null
+onMounted(() => {
+  if (guideStore.opened) return
+  guideTimer = setTimeout(() => {
+    if (!guideStore.opened) guideStore.open('overview')
+  }, 600)
+})
 
 async function handleCommand(command: string | number | object): Promise<void> {
   if (command === 'settings') { await router.push('/settings'); return }
@@ -360,6 +392,24 @@ async function handleCommand(command: string | number | object): Promise<void> {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
 }
+.guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(var(--mod-accent-rgb), 0.4);
+  border-radius: 10px;
+  background: rgba(var(--mod-accent-rgb), 0.14);
+  color: var(--devos-color-primary-hover);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+.guide-btn:hover { background: rgba(var(--mod-accent-rgb), 0.26); }
+.guide-btn-text { white-space: nowrap; }
+
 .icon-btn {
   width: 34px; height: 34px;
   display: inline-flex; align-items: center; justify-content: center;

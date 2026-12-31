@@ -35,6 +35,12 @@
           description="设定一个可量化的目标（例如“完成 Spring Boot 实战”），每次记录学习都会推动进度。"
           :icon="TrendIcon"
           action-text="新建第一个目标"
+          guide-section="growth"
+          :suggestions="[
+            '目标写清达成标准与目标日期',
+            '每条学习记录让进度 +10%，上限 100%',
+            '完成或放弃都可随时标记'
+          ]"
           @action="openGoalDialog()"
         />
 
@@ -139,6 +145,8 @@
           description="每天记录学到的内容与投入时长，进度会自动累积到对应目标。"
           :icon="NotebookIcon"
           action-text="记录今天的学习"
+          guide-section="growth"
+          :suggestions="['记录学到的内容与投入时长', '下方柱状图会显示近 6 个月投入']"
           @action="openRecordDialog"
         />
 

@@ -39,6 +39,12 @@
         title="开始一次全局检索"
         description="检索范围仅包含当前账号保存的内容：项目、知识条目、代码片段与 Bug 记录。草稿类知识不会出现在结果中。"
         :icon="SearchIcon"
+        guide-section="search"
+        :suggestions="[
+          '一次检索覆盖项目、知识、代码、Bug 四类资料',
+          '输入 -关键词 可排除某些词，例如 缓存 -穿透',
+          '中文按二字切分召回，建议输入两字以上的词'
+        ]"
       />
     </div>
 
@@ -65,6 +71,12 @@
         description="换一个关键词，或先把资料补充到知识库后再检索。"
         :icon="SearchIcon"
         action-text="新建知识"
+        guide-section="faq"
+        :suggestions="[
+          '确认内容状态不是「草稿」，草稿永不参与检索',
+          '归档内容要勾选「包含已归档项目」才会出现',
+          '演示数据导入后请管理员执行一次索引重建'
+        ]"
         @action="goCreateKnowledge"
       />
     </div>

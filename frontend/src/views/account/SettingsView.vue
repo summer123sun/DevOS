@@ -157,19 +157,52 @@
             </el-form-item>
           </el-form>
         </el-tab-pane>
+
+        <!-- 使用指南 -->
+        <el-tab-pane label="使用指南" name="guide">
+          <div class="guide-panel">
+            <p class="guide-panel-desc">
+              界面内置的使用指南与仓库文档 <code>docs/user-guide.md</code> 同源，常驻顶栏「使用指南」入口可随时打开。
+              首次登录会自动展示一次，之后可在此重新显示。
+            </p>
+            <div class="guide-panel-actions">
+              <el-button type="primary" @click="openGuide">打开使用指南</el-button>
+              <el-button @click="resetGuide">重新显示引导</el-button>
+            </div>
+            <p class="guide-panel-tip">
+              已读章节：{{ readSectionNames || '暂无' }}
+            </p>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { getSettingsApi, updatePasswordApi, updateProfileApi, updateSettingsApi } from '@/api/user'
 import type { UserSettings } from '@/api/types'
 import { useUserStore } from '@/stores/user'
+import { useGuideStore } from '@/stores/guide'
+import { GUIDE_SECTIONS } from '@/guide/guideContent'
 
 const userStore = useUserStore()
+const guideStore = useGuideStore()
+
+const readSectionNames = computed(
+  () => GUIDE_SECTIONS.filter((s) => guideStore.readSections.includes(s.id)).map((s) => s.title).join('、')
+)
+
+function openGuide(): void {
+  guideStore.open()
+}
+
+function resetGuide(): void {
+  guideStore.reset()
+  ElMessage.success('引导标记已重置，下次进入工作台会重新展示')
+}
 
 const activeTab = ref<string>('profile')
 const pageSizeOptions: UserSettings['pageSize'][] = [10, 20, 50]
@@ -396,5 +429,32 @@ onMounted(() => {
 
 .settings-card :deep(.el-tabs__header) {
   margin-bottom: 20px;
+}
+
+.guide-panel {
+  max-width: 520px;
+  padding-top: 8px;
+}
+.guide-panel-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--devos-color-text-secondary);
+}
+.guide-panel-desc code {
+  padding: 1px 5px;
+  font-family: var(--devos-font-mono);
+  font-size: 12px;
+  background: rgba(var(--mod-accent-rgb), 0.16);
+  border-radius: var(--devos-radius-sm);
+}
+.guide-panel-actions {
+  display: flex;
+  gap: 10px;
+}
+.guide-panel-tip {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
 }
 </style>

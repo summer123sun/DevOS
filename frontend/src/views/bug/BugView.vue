@@ -40,12 +40,20 @@
       </div>
 
       <div v-else-if="list.length === 0" class="state-block state-empty">
-        <el-empty :image-size="110" :description="isFiltered ? '没有符合条件的 Bug' : '还没有 Bug 记录'">
-          <div class="empty-actions">
-            <el-button type="primary" :icon="Plus" @click="openCreateDialog">登记第一个 Bug</el-button>
-            <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
-          </div>
-        </el-empty>
+        <EmptyState
+          :title="isFiltered ? '没有符合条件的 Bug' : '还没有 Bug 记录'"
+          :icon="Warning"
+          action-text="登记第一个 Bug"
+          guide-section="bugs"
+          :suggestions="[
+            '登记时写清环境、错误信息与复现步骤',
+            '提交方案后状态自动变为「已解决」',
+            '排完的 Bug 可一键转成知识条目（生成草稿）'
+          ]"
+          @action="openCreateDialog"
+        >
+          <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
+        </EmptyState>
       </div>
 
       <template v-else>
@@ -147,7 +155,8 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, Search, WarningFilled } from '@element-plus/icons-vue'
+import { Plus, Refresh, Search, Warning, WarningFilled } from '@element-plus/icons-vue'
+import EmptyState from '@/components/EmptyState.vue'
 import {
   BUG_SORT_OPTIONS,
   BUG_STATUS_LABELS,

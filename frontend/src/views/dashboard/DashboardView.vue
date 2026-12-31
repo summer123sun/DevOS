@@ -46,6 +46,13 @@
           description="项目是所有知识、代码和 Bug 的归集入口；创建项目后可以在其中登记任务与开发日志。"
           :icon="FolderAddIcon"
           action-text="去创建项目"
+          guide-section="overview"
+          :suggestions="[
+            '① 建项目：填名称、技术栈与目标日期',
+            '② 写知识：正文支持受限 Markdown，状态选「已发布」才会被搜到',
+            '③ 关联内容：在知识详情页把代码片段与 Bug 挂到项目上',
+            '④ 重建索引：管理员执行一次索引重建，演示数据即可被检索'
+          ]"
           @action="go('/projects')"
         />
       </div>
@@ -156,6 +163,8 @@
               :icon="TrendIcon"
               compact
               action-text="去设置目标"
+              guide-section="growth"
+              :suggestions="['写清达成标准与目标日期', '每条学习记录让进度 +10%']"
               @action="go('/growth')"
             />
             <ul v-else class="goal-list">
@@ -190,6 +199,8 @@
               description="保存常用代码后，复制次数最多的会出现在这里"
               :icon="CodeIcon"
               compact
+              guide-section="snippets"
+              :suggestions="['按语言与用途打标签', '复制次数就是常用度']"
             />
             <ul v-else class="snippet-list">
               <li v-for="snippet in data.topSnippets" :key="snippet.id" class="snippet-item">
