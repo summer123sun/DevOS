@@ -17,7 +17,7 @@
   /* 深空导航专用（玻璃侧栏） */
   --devos-color-sidebar: #0b0e22;
   --devos-color-sidebar-raised: #151936;
-  --devos-color-sidebar-text: #c2c9ea;
+  --devos-color-sidebar-text: #e2e7fb;
   --devos-color-sidebar-text-strong: #f2f4ff;
 
   /* 空间背景 + 三级玻璃材质 */
@@ -33,7 +33,7 @@
   /* 文字：深色空间上的高对比层次 */
   --devos-color-text: #f2f4ff;
   --devos-color-text-secondary: #c8cfea;
-  --devos-color-text-muted: #99a4cb;
+  --devos-color-text-muted: #b4bfe0;
 
   /* 极光语义色 */
   --devos-color-success: #3fd6a4;
@@ -120,7 +120,7 @@
   --el-text-color-primary: #eef1ff;
   --el-text-color-regular: #dfe4fa;
   --el-text-color-secondary: #c8cfea;
-  --el-text-color-placeholder: #99a4cb;
+  --el-text-color-placeholder: #b4bfe0;
   --el-text-color-disabled: #59628c;
   --el-border-color: rgba(255, 255, 255, 0.12);
   --el-border-color-light: rgba(255, 255, 255, 0.08);
@@ -150,7 +150,7 @@ html.dark {
   --el-text-color-primary: #eef1ff;
   --el-text-color-regular: #dfe4fa;
   --el-text-color-secondary: #c8cfea;
-  --el-text-color-placeholder: #99a4cb;
+  --el-text-color-placeholder: #b4bfe0;
   --el-text-color-disabled: #59628c;
   --el-border-color: rgba(255, 255, 255, 0.12);
   --el-border-color-light: rgba(255, 255, 255, 0.08);

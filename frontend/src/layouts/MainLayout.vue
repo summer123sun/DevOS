@@ -306,10 +306,10 @@ async function handleCommand(command: string | number | object): Promise<void> {
 .nav-group { margin-bottom: 18px; }
 .nav-group-label {
   padding: 0 10px 7px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 700;
   letter-spacing: 1.4px;
-  color: var(--devos-color-text-muted);
+  color: #c4cdea;
 }
 .nav-item {
   position: relative;
@@ -325,8 +325,8 @@ async function handleCommand(command: string | number | object): Promise<void> {
   background: transparent;
   color: var(--devos-color-sidebar-text);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
   text-align: left;
   transition: color 180ms ease;
