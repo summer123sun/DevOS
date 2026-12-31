@@ -103,6 +103,7 @@ docker compose -f deploy/docker-compose.yml up -d --build
 | 答辩 PPT 大纲与讲稿要点 | [docs/presentation-outline.md](docs/presentation-outline.md) |
 | 发布说明（v0.1.0） | [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) |
 | 队友 B 交接材料与 AC 截图 | `handoff/team-b/` |
+| 公网部署 | [deploy/PUBLIC-DEPLOY.md](deploy/PUBLIC-DEPLOY.md)（MySQL 8 + Nginx + systemd 原生方案，公网 http://47.109.187.60） |
 
 演示环境：Docker 全栈启动后访问 <http://localhost:8088>（账号 `admin / Admin@123456`、`demo / Demo@123456`）；或本地 `npm run dev`（5173）+ `java -jar`（8080）。首次演示前请管理员调用一次 `POST /api/admin/index/rebuild` 重建检索索引。
 

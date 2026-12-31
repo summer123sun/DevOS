@@ -43,3 +43,12 @@ docker compose -f deploy/docker-compose.yml down -v   # 停止并删除数据卷
   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d
   ```
 - 停止与重置：`docker compose -f deploy/docker-compose.yml down` / `down -v`（后者删除数据卷，下次启动重新导入 schema + seed）。
+
+## 公网部署（原生方案，已上线）
+
+本目录的 compose 方案用于本地与答辩机；公网服务器（腾讯云轻量应用服务器 Ubuntu 24.04，2 核 / 1.6 GiB 内存）采用**原生部署**以节省内存：
+MySQL 8 + Nginx 静态托管与 `/api` 反代 + Spring Boot systemd 服务。
+
+- 完整步骤、配置样例、运维手册与公网验证记录见 **[PUBLIC-DEPLOY.md](PUBLIC-DEPLOY.md)**
+- 公网地址：`http://47.109.187.60`（仅开放 80；8080/3306 只监听回环）
+- 凭据与密钥不入库（仓库公开），由队长单独保管

@@ -77,6 +77,16 @@ docker compose -f deploy/docker-compose.yml down -v   # 停止并清空数据卷
 - 详细说明与变量表见 `deploy/README.md` 与 `deploy/.env.example`。
 - 状态（2026-12-29）：`config` 通过，且**已实机 `up -d --build`**——三容器全部 `healthy`，前端 8088 可访问并正常代理 `/api` 与 SSE 流式。快速路径（先在本机 `mvn package` 再起容器）：`docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d`。
 
+
+### 3.4 公网部署（原生方案，已上线）
+
+云服务器（Ubuntu 24.04.2 / 2 核 / 1.6 GiB 内存）采用原生部署：MySQL 8.0.46 + Nginx 1.24（前端静态托管 + `/api` 反代，SSE 关闭缓冲）+ Spring Boot systemd 服务（仅监听 127.0.0.1:8080）。
+
+- 公网地址：`http://47.109.187.60`；安全组仅开放 80（22 为 SSH）。
+- 部署步骤、systemd 单元、Nginx 站点、备份与运维手册见 `deploy/PUBLIC-DEPLOY.md`。
+- 首次演示前管理员调用一次 `POST /api/admin/index/rebuild` 重建检索索引。
+- 凭据与密钥不入库（仓库公开），由队长单独保管。
+
 ## 4. 启动命令（P1～P6 已实测）
 
 后端（已验证：`mvn test` 6/6 通过、`mvn package` 成功、`java -jar` 启动后 `/api/health` 返回 code=0、M1 接口冒烟 32/32 通过、M2/M6/M7/M8 冒烟 109/109 通过）：
