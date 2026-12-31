@@ -22,8 +22,8 @@
 
   /* 空间背景 + 三级玻璃材质 */
   --devos-color-bg: #080b1c;
-  --devos-color-surface: rgba(20, 25, 56, 0.86);        /* 中景玻璃：主卡片 */
-  --devos-color-surface-raised: rgba(34, 40, 80, 0.9);  /* 前景玻璃：浮层/悬停 */
+  --devos-color-surface: rgba(20, 25, 56, 0.95);        /* 中景玻璃：主卡片 */
+  --devos-color-surface-raised: rgba(34, 40, 80, 0.97); /* 前景玻璃：浮层/悬停 */
   --devos-color-surface-solid: #10142c;                  /* 实体高对比面：代码/长文 */
   --devos-glass-border: rgba(255, 255, 255, 0.11);
   --devos-glass-highlight: rgba(255, 255, 255, 0.18);
