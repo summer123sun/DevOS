@@ -1,5 +1,5 @@
 diff --git a/frontend/src/views/dashboard/DashboardView.vue b/frontend/src/views/dashboard/DashboardView.vue
-index 005af12..d991fbe 100644
+index 005af12..c21c90b 100644
 --- a/frontend/src/views/dashboard/DashboardView.vue
 +++ b/frontend/src/views/dashboard/DashboardView.vue
 @@ -22,6 +22,7 @@
@@ -10,10 +10,14 @@ index 005af12..d991fbe 100644
          </div>
          <div class="orb-core">D</div>
        </div>
-@@ -601,25 +602,29 @@ onMounted(() => {
- .orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
+@@ -598,28 +599,32 @@ onMounted(() => {
+ .cta-ghost:hover { background: rgba(255, 255, 255, 0.11); }
+ /* 3D 极光球 */
+ .welcome-orb { position: relative; width: 180px; height: 180px; flex: none; display: grid; place-items: center; }
+-.orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
++.orb-ring { position: absolute; border-radius: 50%; border: 1.6px solid rgba(170, 155, 255, 0.55); }
  /* 静止虚线外圈 */
- .orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
+-.orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(139, 124, 248, 0.3); }
 -/* 倾斜椭圆线圈容器：匀速旋转，带动线圈绕中心转 */
 -.orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 14s linear infinite; }
 -.orb-ring-2 {
@@ -21,6 +25,7 @@ index 005af12..d991fbe 100644
 -  border-color: rgba(116, 180, 255, 0.55);
 -  transform: rotateX(62deg) rotateY(20deg);
 -}
++.orb-ring-1 { inset: 0; border-style: dashed; border-color: rgba(170, 155, 255, 0.52); }
 +/* 交叉双环：两条细长椭圆固定 90° 夹角，同组同速顺时针旋转（与记忆图谱一致） */
 +.orb-orbit-spin { position: absolute; inset: 0; animation: orb-spin 16s linear infinite; }
 +.orb-ring-2, .orb-ring-3 {
@@ -29,8 +34,8 @@ index 005af12..d991fbe 100644
 +  margin: -32px 0 0 -81px;
 +  border-radius: 50%;
 +}
-+.orb-ring-2 { border-color: rgba(116, 180, 255, 0.55); transform: rotate(-24deg); }
-+.orb-ring-3 { border-color: rgba(192, 132, 252, 0.48); transform: rotate(66deg); }
++.orb-ring-2 { border-color: rgba(130, 208, 255, 0.95); transform: rotate(-24deg); }
++.orb-ring-3 { border-color: rgba(218, 168, 255, 0.9); transform: rotate(66deg); }
  .orb-core {
    width: 84px; height: 84px; border-radius: 26px;
    display: grid; place-items: center;
