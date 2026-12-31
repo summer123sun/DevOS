@@ -90,15 +90,27 @@
 - Docker 全栈实跑（2026-12-29 16:32～16:40，Docker Desktop 已启动）：`docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prebuilt.yml up -d --build` 成功，`mysql` / `backend` / `frontend` 三容器均为 `healthy`；`http://localhost:8088/api/health` → `code=0, status=UP, db=UP`；`/` 与 `/knowledge` 返回 200（Vue Router history 回退正常）；容器内 `devos` 库 19 张表、账号 admin/demo 就绪；管理员重建索引得 `{project:2, knowledge:3, snippet:2, bug:1, learningRecord:4, total:12}`；中文检索「缓存穿透」按「知识 / Bug」分组各命中 1 条；`POST /api/ai/chat` 经 Nginx 返回 `text/event-stream;charset=UTF-8` + `Transfer-Encoding: chunked`，事件序列 `meta → delta×N → done`，**首个事件 0.101s 到达**（证明 Nginx 未缓冲 SSE）。
 - 已知限制：容器内 Maven 直连中央仓库较慢，`backend/Dockerfile` 默认改用阿里云镜像并提供 `deploy/docker-compose.prebuilt.yml` 快速路径（本机 `mvn package` 后直接用 jar 构建镜像）。
 
+### 2.10 页面级证据汇总（2026-12-31 收口）
+
+| 证据 | 位置 | 说明 |
+| --- | --- | --- |
+| AC-03 技术知识库页面 | `handoff/team-b/T3-3/screenshots/ac03-knowledge-list.png`、`ac03-knowledge-detail-markdown.png`、`ac03-markdownpreview-whitelist.png` | 知识列表与详情；D14 统一后的 `MarkdownPreview` 白名单渲染实测：标题→`<h2>`、粗体→`<strong>`、代码块→`<pre>`、`<script>alert("xss")</script>` 以纯文本显示未执行；浏览计数 14→15 |
+| AC-04 代码资产库页面 | `handoff/team-b/T3-3/screenshots/ac04-snippet-list-before-copy.png`、`ac04-snippet-list-after-copy.png`、`ac04-snippet-detail.png` | 复制计数 6→7 且详情同步；完整 Java 代码与所属项目正确 |
+| AC-05 Bug 经验实验室页面 | `handoff/team-b/T3-3/screenshots/ac05-bug-list.png`、`ac05-bug-detail.png` | 四段详情（现象—复现—原因—方案）、方案表单与「仅允许单向相邻流转 0→1→2→3」提示 |
+| AC-06 知识检索条目 | `handoff/team-b/T3-3/screenshots/ac06-search-knowledge-results.png`、`ac06-search-open-knowledge-detail.png`、`ac06-search-type-filter.png` | 检索结果、跳转详情与类型筛选 |
+| AC-01/AC-02 页面 | 队长（待补截图） | 项目列表/详情、任务与日志弹窗 |
+| AC-07/AC-08 页面 | 队友 C（待补） | 队长侧接口级证据：SSE 经 Nginx `text/event-stream` 首事件 0.136s、事件序列 `meta→delta×N→done`；`/api/dashboard`、`/api/goals`、`/api/export` 由 `smoke_m2_m8.py` 109 项覆盖；前端路由 `/ai`、`/dashboard`、`/growth`、`/search` 在 Nginx 下均返回 200 |
+| 全栈实机 | 队长 | Docker 三容器 `healthy`；`/api/health` → UP；`/`、`/knowledge`、`/snippets`、`/bugs`、`/ai`、`/dashboard`、`/growth`、`/search`、`/memory-graph` 全部 200（history 回退正常）；构建产物含 `aurora`、`MemoryGraphView`、`DashboardView` 分包 |
+
 ## 3. 待补证据（页面级 / 实机）
 
 | 项 | 负责人 | 内容 |
 | --- | --- | --- |
 | AC-01/AC-02 页面 | 队长 | 登录/注册、项目列表与详情、任务与日志弹窗、刷新后数据持久 |
-| AC-03/AC-04/AC-05 页面 | 队友 B | 知识/代码/Bug 列表与详情、受限 Markdown、复制计数、Bug 方案与相似推荐 |
+| AC-03/AC-04/AC-05 页面 + AC-06 知识条目 | 队友 B | **已交付**（2026-12-29）：`handoff/team-b/T3-3/ac-evidence-ac03-ac04-ac05-ac06.md` + 11 张 ASCII 命名截图 |
 | AC-06 知识检索条目 | 队友 B | 知识侧搜索结果与关联打开 |
 | AC-06 页面 | 队长 | 全局搜索页分组与高亮、`/memory-graph` |
-| AC-07/AC-08 页面 | 队友 C | AI 助手流式、引用来源、工作台统计、成长图表、导出 |
+| AC-07/AC-08 页面 | 队友 C | **待补**：C 已交付功能与合并（`b88e4d2`），但未提交页面级截图与最终自测报告；队长已补接口级与页面可达性证据（§2.10） |
 | AC-09 容器实跑 | 队长 | Docker Desktop 启动后全栈 `up --build` 冒烟 |
 
 ## 4. 复现方式

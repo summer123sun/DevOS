@@ -309,3 +309,38 @@
 | 无真实模型 Key | 保持 `AI_PROVIDER=mock`，演示中明确「Mock 模式 + `#mock-timeout` 可现场演示降级」 |
 | 中文检索单字不支持 | 演示与文档统一用 ≥2 字词，单字仅作降级说明 |
 | 队长时间被答辩占用 | K-1 由 B 协助复跑后端冒烟，K-4 由 C 协助前端构建验证 |
+
+### 9.9 任务完成状态（2026-12-31 收口）
+
+| 编号 | 状态 | 结论与证据 |
+| --- | --- | --- |
+| B-1 | 已完成 | 8 项实现细节清单见 `handoff/team-b/T3-3/api-5.1-implementation-details.md`；实读核对出的 3 处差异（API-24 不刷新索引、API-26 status 可取 0～3、G-07 递归删子分类）已由队长写入 `docs/api.md` 5.2，另补 API-28 评分公式 |
+| B-2 | 已完成 | 提交 `31ae989`：知识详情改用 `components/MarkdownPreview.vue`（props `source: string`），自研 `MarkdownView.vue` 已删除；合并后校验：仓库内 `MarkdownView` 零引用 |
+| B-3 | 已完成 | 合并后由队长删除 `frontend/src/api/aurora.ts`（D13/K-2），删除前全量 grep 零引用 |
+| B-4 | 已完成 | `handoff/team-b/T3-3/ac-evidence-ac03-ac04-ac05-ac06.md` + 11 张 ASCII 命名截图；已汇总进 `docs/acceptance.md` §2.10 |
+| B-5 | 已完成 | `handoff/team-b/T3-3/index-sync-audit.md`：13 个写入入口索引一致性核对通过 |
+| B-6 | 已完成 | `handoff/team-b/merge-risk-report.md` 上报 3 处合并风险；队长 K-1 合并时按建议取 B 版本处理（D14 知识详情、D16 记忆图谱）并删 `api/aurora.ts` |
+| B-7 | 已完成 | 无调试代码、无 console 残留、无硬编码口令或 token |
+| B-8 | 已完成 | `handoff/team-b/final-self-test-report.md`（第 13 节格式） |
+| C-1 | 已完成 | `a293da8` 合并 `integration/stage3` 并按 D12 保留自身功能、叠加 Aurora 视觉；合并时唯一冲突 `components/MarkdownPreview.vue` 取 C 版本（C 版已适配深色玻璃主题变量） |
+| C-2 | 已完成 | C 分支 `api/aurora.ts` 零引用，合并后由队长删除 |
+| C-3 | 已完成 | B 的知识详情已改用 C 的 `MarkdownPreview`，props 签名未变，双方一致 |
+| C-4 | 未交付 | 未提交页面级截图与自测报告；队长已补接口级证据与页面可达性证据（`docs/acceptance.md` §2.10），页面截图待 C 补交 |
+| C-5 / C-6 | 未提供材料 | 四态与响应式、AI 流式自查结论未提交；队长侧已验证 9 条前端路由 200 与 SSE 首事件 0.136s |
+| C-7 | 已开启 | 合并后 48 小时缺陷值守窗口开启，缺陷单发队长 |
+| C-8 | 未交付 | 最终自测报告待补 |
+| K-1 | 已完成 | 合并 `4a39b83`（B）与 `4222135`（C）；`mvn test` 6/6、冒烟 109 + 13 + 157 全绿、`npm run build` 通过 |
+| K-2 | 已完成 | 删除 `api/aurora.ts`；D14/D16 校验通过（`MarkdownPreview` 引用正确、`MemoryGraphView` 含 `animateTransform` ×5、`memory-graph` 路由在位） |
+| K-3 | 已完成 | `docs/api.md` 5.2 按实读核对修正 3 处；`docs/acceptance.md` 新增 §2.10；`README.md`、`docs/setup.md`、`docs/plan.md`、本文件同步 |
+| K-4 | 已完成 | Docker 全栈实跑：mysql / backend / frontend 三容器 `healthy`，`/api/health` 经 Nginx 返回 UP，9 条前端路由 200，SSE 首事件 0.136s |
+| K-5 | 已完成 | 合并后在 MySQL 8.0.44（`ngram_token_size=2` + `WITH PARSER ngram`）重跑 109 + 13 + 157 全绿 |
+| K-6 | 已完成 | `docs/demo-script.md`（开场 + 主线动线 + 检查表 + 问答备用点） |
+| K-7 | 已完成 | `docs/acceptance.md` 定稿；遗留项：AC-01/AC-02 与 AC-07/AC-08 页面截图待补 |
+| K-8 | 已完成 | `main` 前移并打 tag `v0.1.0`，发布说明见 `docs/release-notes-v0.1.0.md` |
+| K-9 | 已完成 | `docs/presentation-outline.md`（20 页 PPT 大纲 + 讲稿要点） |
+
+**收口后遗留（不影响交付，需在答辩前补齐）**
+
+1. AC-01/AC-02 页面截图（队长）。
+2. AC-07/AC-08 页面截图与 C-8 最终自测报告（队友 C）。
+3. 答辩 PPT 正文与讲稿终稿（队长，骨架已在 `docs/presentation-outline.md`）。

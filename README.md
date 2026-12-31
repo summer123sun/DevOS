@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | P0 方案与仓库 | 文档基线、ER/表结构、`database/schema.sql`、`docs/api.md`、实施方案 | 已完成 |
 | P1 账户与认证（M1） | Spring Boot 3 骨架 + JWT 注册/登录/资料/改密/偏好 + 前端登录/注册/布局/设置页 | 已完成（2026-12-24） |
-| P2～P3 项目与资产（M2～M5） | M2 项目管理 + 前端项目页（队长）；M3～M5 知识/代码/Bug 全栈（队友 B） | 后端已完成并冒烟 157/157 通过（2026-12-29）；前端页面待与队友 C 的分支合并 |
-| P4～P6 记忆 / AI / 工作台成长 | M6 检索与关联、M7 AI 助手 Mock、M8 工作台/成长/导出/管理统计（队长）；前端组件与搜索/AI/工作台/成长四页（队友 C） | 后端已完成（回归 109+13 通过）；前端四页已交付，待解冲突合并（2026-12-29） |
-| P7 集成验收与部署 | AC-01～AC-09 验收留证、`deploy/`、README 收口 | 进行中：全栈 Dockerfile/compose/Nginx 已补齐（`docker compose config` 通过）；验收证据见 `docs/acceptance.md` |
+| P2～P3 项目与资产（M2～M5） | M2 项目管理 + 前端项目页（队长）；M3～M5 知识/代码/Bug 全栈（队友 B） | **已完成**（2026-12-31）：M3～M5 后端冒烟 157/157 通过，知识/代码/Bug 页面与接口合入 dev |
+| P4～P6 记忆 / AI / 工作台成长 | M6 检索与关联、M7 AI 助手 Mock、M8 工作台/成长/导出/管理统计（队长）；前端组件与搜索/AI/工作台/成长四页（队友 C） | **已完成**（2026-12-31）：前端四页按 D12 合入并统一 Aurora 主题，回归 109+13+157 通过 |
+| P7 集成验收与部署 | AC-01～AC-09 验收留证、`deploy/`、README 收口 | **已完成**（2026-12-31）：Docker 全栈实跑通过（三容器 healthy）、验收记录定稿、演示脚本与 PPT 大纲交付、`main` 打 tag `v0.1.0` |
 
 远端仓库：<https://github.com/summer123sun/DevOS>（公开）　协作约定与分工：[docs/team-assignment.md](docs/team-assignment.md)
 
@@ -93,6 +93,18 @@ docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
 服务：mysql:8.0（首次启动导入 schema + seed）、backend（Maven + JRE 21 镜像）、frontend（Node 构建 + Nginx 托管并反代 `/api`）。说明见 [deploy/README.md](deploy/README.md)。仅需 MySQL 8 开发库时用 `deploy/docker-compose.dev.yml`。
+
+## 交付与演示
+
+| 内容 | 位置 |
+| --- | --- |
+| 验收记录与证据（AC-01～AC-09） | [docs/acceptance.md](docs/acceptance.md) |
+| 答辩演示动线脚本（开场 + 3 分钟主线 + 总结） | [docs/demo-script.md](docs/demo-script.md) |
+| 答辩 PPT 大纲与讲稿要点 | [docs/presentation-outline.md](docs/presentation-outline.md) |
+| 发布说明（v0.1.0） | [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) |
+| 队友 B 交接材料与 AC 截图 | `handoff/team-b/` |
+
+演示环境：Docker 全栈启动后访问 <http://localhost:8088>（账号 `admin / Admin@123456`、`demo / Demo@123456`）；或本地 `npm run dev`（5173）+ `java -jar`（8080）。首次演示前请管理员调用一次 `POST /api/admin/index/rebuild` 重建检索索引。
 
 ## 相关文档
 

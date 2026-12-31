@@ -233,7 +233,7 @@
 - API-19 分类 count 口径：每个分类节点的 `count` = 直接归属该分类（`category_id = 节点 id`）且 `deleted = 0` 的知识条目数（含草稿 0 / 已发布 1 / 归档 2），不含子分类，父节点不聚合子节点。
 - Markdown 渲染约定（前端）：知识正文 / 开发日志 / Bug 解决方案按「先整体 HTML 转义，再做受限 Markdown 渲染（标题、粗体、斜体、行内代码、代码块、有序/无序列表、引用、仅 http/https 链接、段落与换行）」展示，严禁对原始文本直接 `v-html`。队友 B 先在 `views/knowledge/` 内自研轻量组件（不引依赖、不改 package.json 与公共文件）；队友 C 的 `components/MarkdownPreview.vue` 交付后由队长评估再统一替换（props 约定 `source: string`）。
 
-## 5.2 M3～M5 实现补充说明（2026-12-29 实测）
+## 5.2 M3～M5 实现补充说明（2026-12-29 实测；2026-12-31 按队友 B 的实读核对修正 3 处口径）
 
 以下为队友 B 的 M3/M4/M5 后端经队长冒烟（`smoke_m3_m5.py` 157 项全通过）确认的口径。
 
@@ -241,7 +241,7 @@
   - `GET /api/categories` 返回树（最多三层）；节点字段 `{id, parentId, name, sortNo, count, createdAt, updatedAt, children[]}`，`count` 口径见 5.1。
   - `POST /api/categories`：`{name(≤50), parentId?(0=顶级), sortNo?}`；超过三层 `40001`，同父级重名 `40901`，父级/目标属于他人 `40301`；空名称 `40001`。
   - `PUT /api/categories/{id}`：字段不传不改，`parentId=0` 移到顶级；父分类不能是自身或其子分类（`40001`）。
-  - `DELETE /api/categories/{id}`：删除分类并把其下知识条目的 `category_id` 置空。
+  - `DELETE /api/categories/{id}`：递归删除自身与全部子分类，并把这些分类下未删除知识条目的 `category_id` 置 NULL，返回 `{id}`；跨用户或不存在 40301。
 - **M3 标签（G-08）**
   - `GET /api/tags` 仅本人标签；`POST /api/tags`：`{name(≤30), color?(^#[0-9a-fA-F]{6}$, 默认 #2B5797)}`；重名 `40901`，颜色格式错 `40001`；`DELETE /api/tags/{id}` 仅解除 `knowledge_tag`/`snippet_tag` 关联，不删正文。
 - **M3 知识（API-16～18、20、21、40、G-02）**
@@ -255,14 +255,14 @@
 - **M4 代码片段（API-22～24、42、G-03）**
   - API-23：`title(≤150)`、`code(非空，≤200000 字符)`、`language?(java|sql|js|ts|vue|shell|text，默认 text，其它 40001)`、`description?(≤500)`、`projectId?`、`tagIds?[]`。
   - API-22 筛选 `language/tagId/keyword`；`sort` 支持 `updatedAt,desc`（默认）、`createdAt,desc`、`title,asc`、`copyCount,desc`；**列表不含代码正文**。
-  - API-42 详情含 `code`、`copyCount`、`version`；API-24 `POST /api/snippets/{id}/copy` 返回 `{code, content, copyCount}`（`code` 与 `content` 同为正文，兼容文档字面），`copy_count+1` 并刷新索引。
+  - API-42 详情含 `code`、`copyCount`、`version`；API-24 `POST /api/snippets/{id}/copy` 返回 `{code, content, copyCount}`（`code` 与 `content` 同为正文，兼容文档字面），`copy_count+1`；**不刷新索引**（复制只递增 `copy_count`，索引文本 `search_text` 由标题+语言+说明+代码前 2000 组成，不含该字段）。
   - G-03 修改必带 `version`（过期 `40901`），`projectId=0` 清空归属；`DELETE /api/snippets/{id}` 软删并清 `snippet_tag`、索引与关联。
 - **M5 Bug 记录（API-25～28、41、G-04）**
-  - API-26：`title(≤200)`、`environment?(≤200)`、`errorMessage?`、`reproduceStep?`、`status?(0 待处理/1 排查中，默认 0)`、`projectId?`、`happenedAt?(yyyy-MM-dd HH:mm:ss)`；返回 `hasSolution`。
+  - API-26：`title(≤200)`、`environment?(≤200)`、`errorMessage?`、`reproduceStep?`、`status?(0 待处理/1 排查中/2 已解决/3 已关闭，默认 0，越界 40001；登记时不校验相邻流转，相邻流转限制仅作用于 G-04 更新)`、`projectId?`、`happenedAt?(yyyy-MM-dd HH:mm:ss)`；返回 `hasSolution`。
   - API-25 筛选 `projectId/status/keyword`；`sort` 支持 `happenedAt,desc`（默认）、`createdAt,desc`、`updatedAt,desc`、`title,asc`；列表不含复现步骤与方案正文。
   - G-04 状态单向相邻流转 `0→1→2→3`，跳级/回退 `40901`；进入 `2` 写 `resolved_at`；修改必带 `version`（过期 `40901`）；`projectId=0` 清空归属。
   - API-27 `POST /api/bugs/{id}/solution`：`{cause?, solution?, refUrl?(≤255), verified?(0/1, 默认 0)}`，按 `bug_id` 1:1 upsert，提交后状态置 `2` 并写 `resolved_at`；已关闭（`3`）再提交 `40901`。
-  - API-28 `GET /api/bugs/{id}/similar`：基于标题/错误信息提取词项（CJK 二元组 + 英文数字词）用 ngram 全文检索召回，返回前 5 条 `{id, title, environment, errorMessage, status, route("/bugs/{id}"), score, updatedAt}`，排除自身；检索不可用时降级返回空数组。
+  - API-28 `GET /api/bugs/{id}/similar`：基于标题/错误信息提取词项（CJK 二元组 + 英文数字词）用 ngram 全文检索召回，返回前 5 条 `{id, title, environment, errorMessage, status, route("/bugs/{id}"), score, updatedAt}`，排除自身；评分 `score = MATCH AGAINST(boolean) × (标题命中 3 / 关键词命中 2 / 其他 1)`，排序 `score DESC, updated_at DESC`；检索不可用时降级返回空数组。
   - G-04 `DELETE /api/bugs/{id}`：软删并删 `bug_solution`、`memory_link`（src/dst 指向该 Bug）与索引。
 - **检索联动（AC-06）**：M3/M4/M5 保存/删除/提交方案时同步 `memory_index.upsert/delete`（Bug 索引文本含标题、环境、错误信息、复现步骤与方案），全局检索与 AI 上下文据此按用户隔离召回；实测知识草稿不可检索、归档默认不可见、`includeArchived=true` 可见、单字降级 LIKE。
 
