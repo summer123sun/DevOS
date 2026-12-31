@@ -273,7 +273,7 @@ onMounted(async () => {
   display: inline-flex; align-items: center; gap: 6px;
   height: 38px; padding: 0 16px; border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(28, 34, 70, 0.99);
+  background: rgba(28, 34, 70, 0.94);
   color: var(--devos-color-text); font-family: inherit; font-size: 13px; cursor: pointer;
   transition: background 180ms ease;
 }
@@ -365,7 +365,7 @@ onMounted(async () => {
 .brief-cta:hover { background: rgba(192, 132, 252, 0.26); }
 
 /* 记忆动态 */
-.memory-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: rgba(24, 29, 62, 0.99); }
+.memory-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: rgba(24, 29, 62, 0.94); }
 .memory-tab {
   border: 0; padding: 5px 12px; border-radius: 7px; background: transparent;
   color: var(--devos-color-text-secondary); font-family: inherit; font-size: 12px; cursor: pointer;

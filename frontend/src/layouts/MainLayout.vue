@@ -243,7 +243,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
   width: var(--devos-sidebar-width);
   border-radius: 20px;
   overflow: hidden;
-  background: linear-gradient(165deg, #0f132e, #090c1e);
+  background: linear-gradient(165deg, rgba(15, 19, 46, 0.92), rgba(9, 12, 30, 0.95));
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 20px 56px rgba(2, 4, 16, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
@@ -390,7 +390,7 @@ async function handleCommand(command: string | number | object): Promise<void> {
   padding: 5px 13px;
   font-size: 11.5px;
   color: var(--devos-color-text-secondary);
-  background: rgba(26, 32, 68, 0.99);
+  background: rgba(26, 32, 68, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
