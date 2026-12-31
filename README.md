@@ -99,6 +99,7 @@ docker compose -f deploy/docker-compose.yml up -d --build
 | 内容 | 位置 |
 | --- | --- |
 | 验收记录与证据（AC-01～AC-09） | [docs/acceptance.md](docs/acceptance.md) |
+| 新手上手教程（跑起来 + 各模块怎么用 + FAQ） | [docs/user-guide.md](docs/user-guide.md) |
 | 答辩演示动线脚本（开场 + 3 分钟主线 + 总结） | [docs/demo-script.md](docs/demo-script.md) |
 | 答辩 PPT 大纲与讲稿要点 | [docs/presentation-outline.md](docs/presentation-outline.md) |
 | 发布说明（v0.1.0） | [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md) |
