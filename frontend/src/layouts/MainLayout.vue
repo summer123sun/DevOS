@@ -85,7 +85,7 @@
       <main class="page-content">
         <div class="content-inner">
           <router-view v-slot="{ Component }">
-            <transition name="page" mode="out-in">
+            <transition name="page">
               <component :is="Component" :key="activePath" />
             </transition>
           </router-view>
@@ -181,8 +181,37 @@ function syncIndicator() {
   stretchTimer = setTimeout(() => { stretching.value = false }, 380)
 }
 watch(activePath, () => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60) })
-onMounted(() => { void nextTick(syncIndicator); setTimeout(syncIndicator, 60); window.addEventListener('resize', syncIndicator) })
-onBeforeUnmount(() => { window.removeEventListener('resize', syncIndicator) })
+/* 空闲时顺序预取异步路由模块，避免首次切换菜单时才解析 chunk 造成卡顿 */
+let prefetchCancelled = false
+function prefetchRoutes() {
+  const loaders = router.getRoutes()
+    .map((r) => r.components?.default)
+    .filter((c): c is () => Promise<unknown> => typeof c === 'function')
+  const idle = (cb: () => void) => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }
+    if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout: 1500 })
+    else window.setTimeout(cb, 300)
+  }
+  const next = (i: number) => {
+    if (prefetchCancelled || i >= loaders.length) return
+    idle(() => {
+      if (prefetchCancelled) return
+      void Promise.resolve(loaders[i]()).catch(() => {}).finally(() => next(i + 1))
+    })
+  }
+  next(0)
+}
+
+onMounted(() => {
+  void nextTick(syncIndicator)
+  setTimeout(syncIndicator, 60)
+  window.addEventListener('resize', syncIndicator)
+  prefetchRoutes()
+})
+onBeforeUnmount(() => {
+  prefetchCancelled = true
+  window.removeEventListener('resize', syncIndicator)
+})
 
 async function handleCommand(command: string | number | object): Promise<void> {
   if (command === 'settings') { await router.push('/settings'); return }
@@ -384,14 +413,13 @@ async function handleCommand(command: string | number | object): Promise<void> {
 .page-content { padding: 18px 24px 56px; }
 .content-inner { max-width: 1400px; margin: 0 auto; }
 
-/* 路由切换：短促纯合成过渡，避免闪白与集中重绘 */
-.page-enter-active, .page-leave-active {
-  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.page-enter-from { opacity: 0; transform: translate3d(0, 8px, 0); }
-.page-leave-to { opacity: 0; transform: translate3d(0, -6px, 0); }
+/* 路由切换：仅淡入、不做整页 transform（避免触发玻璃卡片 backdrop 重采样）
+   旧页立即卸载，新页同步挂载并发起数据请求，消除 out-in 的空白等待 */
+.page-enter-active { transition: opacity 120ms ease-out; }
+.page-enter-from { opacity: 0; }
+.page-leave-active { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter-active, .page-leave-active { transition-duration: 0.01ms; }
+  .page-enter-active { transition-duration: 0.01ms; }
 }
 
 @media (max-width: 960px) {

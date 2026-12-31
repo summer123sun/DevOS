@@ -33,14 +33,17 @@ export const vSpotlight: Directive<HTMLElement> = {
 let revealSeq = 0
 export const vReveal: Directive<HTMLElement, number | string | undefined> = {
   mounted(el: HTMLElement, binding: DirectiveBinding<number | string | undefined>) {
-    const stagger = typeof binding.value === 'number'
+    const raw = typeof binding.value === 'number'
       ? binding.value
-      : (revealSeq++ % 8) * 60
-    el.classList.add('motion-reveal')
-    el.style.setProperty('--reveal-delay', `${stagger}ms`)
+      : (revealSeq++ % 5) * 40
+    // 限制最大延迟，避免数据返回后卡片仍长时间处于半透明状态
+    el.style.setProperty('--reveal-delay', `${Math.min(Math.max(raw, 0), 120)}ms`)
 
-    if (!('IntersectionObserver' in window)) {
-      el.classList.add('is-revealed')
+    el.classList.add('motion-reveal')
+    // 首屏可见元素下一帧即浮现，省去 IntersectionObserver 回调等待，仍保留轻错落入场
+    const rect = el.getBoundingClientRect()
+    if (!('IntersectionObserver' in window) || (rect.top < window.innerHeight && rect.bottom > 0)) {
+      requestAnimationFrame(() => el.classList.add('is-revealed'))
       return
     }
     const io = new IntersectionObserver((entries) => {

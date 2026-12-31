@@ -275,9 +275,8 @@ onMounted(async () => {
 .graph-filter {
   position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
   z-index: 3; display: flex; gap: 4px; padding: 4px;
-  border-radius: 999px; background: rgba(10, 14, 36, 0.6);
+  border-radius: 999px; background: rgba(10, 14, 36, 0.66);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
 }
 .filter-pill {
   padding: 6px 16px; border: 0; border-radius: 999px; background: transparent;
@@ -293,8 +292,8 @@ onMounted(async () => {
 .zoom-controls {
   position: absolute; top: 18px; right: 18px; z-index: 3;
   display: flex; flex-direction: column; gap: 2px; padding: 4px;
-  border-radius: 12px; background: rgba(10, 14, 36, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px);
+  border-radius: 12px; background: rgba(10, 14, 36, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .zoom-controls button {
   width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent;

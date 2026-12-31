@@ -59,6 +59,8 @@
     </div>
 
     <div class="aurora-vignette" />
+    <!-- 全站唯一模糊采样层：丝带运动只触发这一层重模糊，页面卡片不再各自采样，杜绝切换瞬间卡顿与模糊延迟 -->
+    <div class="aurora-frost" />
   </div>
 </template>
 
@@ -119,10 +121,10 @@
 /* 动画只作用在普通 div：SVG 光栅化一次缓存为纹理，之后纯 GPU 位移，不重绘矢量 */
 .ribbon-layer {
   position: absolute;
-  inset: -4%;
+  inset: -7%;
   will-change: transform;
   transform: translateZ(0);
-  animation: ribbon-drift 32s ease-in-out infinite alternate;
+  animation: ribbon-drift 28s ease-in-out infinite;
   /* 略微放大以避免边缘位移动画露出空白 */
 }
 .aurora-ribbon {
@@ -136,6 +138,14 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 120% 120% at 50% 45%, transparent 58%, rgba(4, 6, 18, 0.42) 100%);
+}
+/* 唯一 backdrop-filter：全站背景统一预模糊一次，卡片透明叠加其上即呈磨砂玻璃 */
+.aurora-frost {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  background: rgba(8, 11, 28, 0.06);
 }
 
 /* 全部动画仅用 translate3d：纯 GPU 位图平移，零 scale/rotate 触发的重光栅化 */
@@ -152,9 +162,10 @@
   to   { transform: translate3d(60px, -70px, 0); }
 }
 @keyframes ribbon-drift {
-  0%   { transform: translate3d(-18px, 12px, 0); }
-  50%  { transform: translate3d(22px, -18px, 0); }
-  100% { transform: translate3d(-10px, 24px, 0); }
+  0%   { transform: translate3d(-46px, 26px, 0); }
+  33%  { transform: translate3d(54px, -38px, 0); }
+  66%  { transform: translate3d(-28px, 46px, 0); }
+  100% { transform: translate3d(-46px, 26px, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .aurora-blob, .ribbon-layer { animation: none; }

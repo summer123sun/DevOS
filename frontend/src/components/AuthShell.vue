@@ -137,8 +137,6 @@ onBeforeUnmount(() => cleanupGlow?.())
     0 32px 80px rgba(4, 6, 22, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(36px) saturate(180%);
-  -webkit-backdrop-filter: blur(36px) saturate(180%);
 }
 .card-sheen {
   position: absolute;
@@ -153,8 +151,6 @@ onBeforeUnmount(() => cleanupGlow?.())
 .auth-card :deep(.el-textarea__inner) {
   background: rgba(255, 255, 255, 0.09) !important;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-radius: 11px;
 }
 .auth-card :deep(.el-input__wrapper:hover),
