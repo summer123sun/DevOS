@@ -11,11 +11,11 @@
       <svg class="aurora-ribbon" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="ribbonBody" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#b3a4ff" stop-opacity="0.82" />
-          <stop offset="28%" stop-color="#6f9dff" stop-opacity="0.62" />
-          <stop offset="55%" stop-color="#4fd8f8" stop-opacity="0.78" />
-          <stop offset="80%" stop-color="#8b7cf8" stop-opacity="0.6" />
-          <stop offset="100%" stop-color="#c084fc" stop-opacity="0.75" />
+          <stop offset="0%" stop-color="#b3a4ff" stop-opacity="0.92" />
+          <stop offset="28%" stop-color="#6f9dff" stop-opacity="0.78" />
+          <stop offset="55%" stop-color="#4fd8f8" stop-opacity="0.9" />
+          <stop offset="80%" stop-color="#8b7cf8" stop-opacity="0.74" />
+          <stop offset="100%" stop-color="#c084fc" stop-opacity="0.86" />
         </linearGradient>
         <linearGradient id="ribbonSheen" x1="0%" y1="0%" x2="100%" y2="40%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
@@ -38,22 +38,22 @@
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
           fill="none" stroke="url(#ribbonBody)" stroke-width="160" stroke-linecap="round" opacity="0.10" />
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.62" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.82" />
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
-          fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.55" />
+          fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.74" />
         <path d="M-200 706 C 200 246, 520 806, 820 426 S 1360 106, 1800 466"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="2" stroke-linecap="round" opacity="0.42" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.4" stroke-linecap="round" opacity="0.62" />
       </g>
 
       <g class="ribbon-b">
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
           fill="none" stroke="url(#ribbonBody)" stroke-width="110" stroke-linecap="round" opacity="0.08" />
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round" opacity="0.46" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round" opacity="0.66" />
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.5" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.7" />
         <path d="M-160 246 C 260 646, 620 126, 980 546 S 1440 706, 1800 286"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="1.8" stroke-linecap="round" opacity="0.38" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.2" stroke-linecap="round" opacity="0.56" />
       </g>
       </svg>
     </div>
@@ -131,7 +131,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  opacity: 0.72;
+  opacity: 0.96;
 }
 /* 柔和暗角，无硬边 */
 .aurora-vignette {
@@ -139,13 +139,13 @@
   inset: 0;
   background: radial-gradient(ellipse 120% 120% at 50% 45%, transparent 58%, rgba(4, 6, 18, 0.42) 100%);
 }
-/* 唯一 backdrop-filter：全站背景统一预模糊一次，卡片透明叠加其上即呈磨砂玻璃 */
+/* 唯一 backdrop-filter：极轻预模糊保留磨砂感，同时让丝带边缘清晰锐利 */
 .aurora-frost {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-  background: rgba(8, 11, 28, 0.06);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  background: rgba(8, 11, 28, 0.03);
 }
 
 /* 全部动画仅用 translate3d：纯 GPU 位图平移，零 scale/rotate 触发的重光栅化 */
