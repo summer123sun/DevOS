@@ -272,12 +272,12 @@ onMounted(async () => {
 .cta-ghost {
   display: inline-flex; align-items: center; gap: 6px;
   height: 38px; padding: 0 16px; border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(28, 34, 70, 0.8);
   color: var(--devos-color-text); font-family: inherit; font-size: 13px; cursor: pointer;
   transition: background 180ms ease;
 }
-.cta-ghost:hover { background: rgba(255, 255, 255, 0.11); }
+.cta-ghost:hover { background: rgba(44, 52, 98, 0.88); }
 /* 3D 极光球 */
 .welcome-orb { position: relative; width: 180px; height: 180px; flex: none; display: grid; place-items: center; }
 .orb-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(139, 124, 248, 0.35); }
@@ -325,7 +325,7 @@ onMounted(async () => {
 .stat-arrow { color: var(--devos-color-text-muted); font-size: 14px; }
 .stat-num { font-size: 32px; font-weight: 700; letter-spacing: -1px; color: #fff; line-height: 1.1; }
 .stat-label { margin-top: 4px; font-size: 12.5px; color: var(--devos-color-text-secondary); }
-.stat-bar { margin-top: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.stat-bar { margin-top: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 .stat-bar span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--stat-accent), rgba(var(--stat-rgb), 0.4)); }
 
 /* 双栏功能区 */
@@ -365,7 +365,7 @@ onMounted(async () => {
 .brief-cta:hover { background: rgba(192, 132, 252, 0.26); }
 
 /* 记忆动态 */
-.memory-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); }
+.memory-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: rgba(24, 29, 62, 0.82); }
 .memory-tab {
   border: 0; padding: 5px 12px; border-radius: 7px; background: transparent;
   color: var(--devos-color-text-secondary); font-family: inherit; font-size: 12px; cursor: pointer;
