@@ -38,22 +38,22 @@
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
           fill="none" stroke="url(#ribbonBody)" stroke-width="160" stroke-linecap="round" opacity="0.10" />
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.82" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="96" stroke-linecap="round" opacity="0.9" />
         <path d="M-200 720 C 200 260, 520 820, 820 440 S 1360 120, 1800 480"
-          fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.74" />
+          fill="none" stroke="url(#ribbonCore)" stroke-width="54" stroke-linecap="round" opacity="0.82" />
         <path d="M-200 706 C 200 246, 520 806, 820 426 S 1360 106, 1800 466"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.4" stroke-linecap="round" opacity="0.62" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.4" stroke-linecap="round" opacity="0.72" />
       </g>
 
       <g class="ribbon-b">
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
           fill="none" stroke="url(#ribbonBody)" stroke-width="110" stroke-linecap="round" opacity="0.08" />
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round" opacity="0.66" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="58" stroke-linecap="round" opacity="0.74" />
         <path d="M-160 260 C 260 660, 620 140, 980 560 S 1440 720, 1800 300"
-          fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.7" />
+          fill="none" stroke="url(#ribbonBody)" stroke-width="44" stroke-linecap="round" opacity="0.78" />
         <path d="M-160 246 C 260 646, 620 126, 980 546 S 1440 706, 1800 286"
-          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.2" stroke-linecap="round" opacity="0.56" />
+          fill="none" stroke="url(#ribbonSheen)" stroke-width="2.2" stroke-linecap="round" opacity="0.66" />
       </g>
       </svg>
     </div>
@@ -131,7 +131,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  opacity: 0.96;
+  opacity: 1;
 }
 /* 柔和暗角，无硬边 */
 .aurora-vignette {
@@ -143,9 +143,9 @@
 .aurora-frost {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  background: rgba(8, 11, 28, 0.03);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  background: rgba(8, 11, 28, 0.01);
 }
 
 /* 全部动画仅用 translate3d：纯 GPU 位图平移，零 scale/rotate 触发的重光栅化 */

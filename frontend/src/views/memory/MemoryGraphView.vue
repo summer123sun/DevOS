@@ -272,12 +272,12 @@ onMounted(async () => {
   overflow: hidden;
   background:
     radial-gradient(ellipse 70% 70% at 50% 50%, rgba(48, 40, 110, 0.36), transparent 75%),
-    linear-gradient(150deg, rgba(14, 18, 44, 0.97), rgba(9, 12, 30, 0.985));
+    linear-gradient(150deg, rgba(14, 18, 44, 0.99), #090c1e);
 }
 .graph-filter {
   position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
   z-index: 3; display: flex; gap: 4px; padding: 4px;
-  border-radius: 999px; background: rgba(10, 14, 36, 0.96);
+  border-radius: 999px; background: rgba(10, 14, 36, 0.99);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .filter-pill {
@@ -294,7 +294,7 @@ onMounted(async () => {
 .zoom-controls {
   position: absolute; top: 18px; right: 18px; z-index: 3;
   display: flex; flex-direction: column; gap: 2px; padding: 4px;
-  border-radius: 12px; background: rgba(10, 14, 36, 0.96);
+  border-radius: 12px; background: rgba(10, 14, 36, 0.99);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .zoom-controls button {
