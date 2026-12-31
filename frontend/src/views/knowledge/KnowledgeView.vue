@@ -83,12 +83,20 @@
         </div>
 
         <div v-else-if="list.length === 0" class="state-block state-empty">
-          <el-empty :image-size="110" :description="isFiltered ? '没有符合条件的知识条目' : '还没有知识条目'">
-            <div class="empty-actions">
-              <el-button type="primary" :icon="Plus" @click="openCreateDialog">新建知识</el-button>
-              <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
-            </div>
-          </el-empty>
+          <EmptyState
+            :title="isFiltered ? '没有符合条件的知识条目' : '还没有知识条目'"
+            :icon="Collection"
+            action-text="新建知识"
+            guide-section="knowledge"
+            :suggestions="[
+              '状态选「已发布」才会进入全局检索，草稿不会',
+              '分类最多三层，标签是扁平关键词',
+              '正文支持受限 Markdown，代码块用三反引号并标语言'
+            ]"
+            @action="openCreateDialog"
+          >
+            <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
+          </EmptyState>
         </div>
 
         <template v-else>
@@ -234,6 +242,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Collection, Delete, Plus, Refresh, Search, WarningFilled } from '@element-plus/icons-vue'
+import EmptyState from '@/components/EmptyState.vue'
 import {
   DEFAULT_KNOWLEDGE_SORT,
   KNOWLEDGE_SORT_OPTIONS,

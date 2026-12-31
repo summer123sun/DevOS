@@ -43,12 +43,20 @@
           <el-button type="primary" :icon="Refresh" @click="fetchList">重试</el-button>
         </div>
         <div v-else-if="list.length === 0" class="state-block state-empty">
-          <el-empty :image-size="100" :description="isFiltered ? '没有符合条件的代码片段' : '还没有代码片段'">
-            <div class="empty-actions">
-              <el-button type="primary" :icon="Plus" @click="openCreateDialog">新建片段</el-button>
-              <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
-            </div>
-          </el-empty>
+          <EmptyState
+            :title="isFiltered ? '没有符合条件的代码片段' : '还没有代码片段'"
+            :icon="Tickets"
+            action-text="新建片段"
+            guide-section="snippets"
+            :suggestions="[
+              '保存时填标题、代码正文、语言、说明与标签',
+              '复制次数 +1 反映真实常用度',
+              '列表不返回代码正文，详情页才有'
+            ]"
+            @action="openCreateDialog"
+          >
+            <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
+          </EmptyState>
         </div>
         <template v-else>
           <div class="snippet-groups">
@@ -182,7 +190,8 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Collection, Delete, DocumentCopy, Edit, Plus, Refresh, Search, View, WarningFilled } from '@element-plus/icons-vue'
+import { Collection, Delete, DocumentCopy, Edit, Plus, Refresh, Search, Tickets, View, WarningFilled } from '@element-plus/icons-vue'
+import EmptyState from '@/components/EmptyState.vue'
 import {
   DEFAULT_SNIPPET_SORT,
   SNIPPET_LANGUAGES,

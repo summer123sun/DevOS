@@ -64,15 +64,20 @@
 
       <!-- 空数据 -->
       <div v-else-if="list.length === 0" class="state-block state-empty">
-        <el-empty
-          :image-size="110"
-          :description="isFiltered ? '没有符合条件的项目' : '还没有项目，从创建第一个项目开始吧'"
+        <EmptyState
+          :title="isFiltered ? '没有符合条件的项目' : '还没有项目，从创建第一个项目开始吧'"
+          :icon="Folder"
+          action-text="创建第一个项目"
+          guide-section="projects"
+          :suggestions="[
+            '项目状态按 规划中 → 进行中 → 维护中 → 已归档 单向流转',
+            '在项目详情里登记任务与开发日志',
+            '关联知识后，本页的「关联内容」计数会立刻更新'
+          ]"
+          @action="openCreateDialog"
         >
-          <div class="empty-actions">
-            <el-button type="primary" :icon="Plus" @click="openCreateDialog">创建第一个项目</el-button>
-            <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
-          </div>
-        </el-empty>
+          <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
+        </EmptyState>
       </div>
 
       <!-- 数据列表 -->
@@ -214,7 +219,8 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowDown, Plus, Refresh, Search, WarningFilled } from '@element-plus/icons-vue'
+import { ArrowDown, Folder, Plus, Refresh, Search, WarningFilled } from '@element-plus/icons-vue'
+import EmptyState from '@/components/EmptyState.vue'
 import {
   DEFAULT_PROJECT_SORT,
   PROJECT_SORT_OPTIONS,
