@@ -35,7 +35,7 @@ export const vReveal: Directive<HTMLElement, number | string | undefined> = {
   mounted(el: HTMLElement, binding: DirectiveBinding<number | string | undefined>) {
     const raw = typeof binding.value === 'number'
       ? binding.value
-      : (revealSeq++ % 5) * 40
+      : (revealSeq++ % 5) * 30
     // 限制最大延迟，避免数据返回后卡片仍长时间处于半透明状态
     el.style.setProperty('--reveal-delay', `${Math.min(Math.max(raw, 0), 120)}ms`)
 

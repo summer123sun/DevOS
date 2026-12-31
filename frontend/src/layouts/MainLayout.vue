@@ -1,5 +1,7 @@
 <template>
   <div class="main-layout" :data-module="currentModule">
+    <!-- 切换瞬间顶部极光扫光（纯合成，不参与布局） -->
+    <div v-if="activePath" :key="activePath" class="switch-sweep" aria-hidden="true" />
     <!-- 中景玻璃侧栏 -->
     <aside class="sidebar glass-mid">
       <div class="sidebar-brand" @click="go('/dashboard')">
@@ -413,13 +415,29 @@ async function handleCommand(command: string | number | object): Promise<void> {
 .page-content { padding: 18px 24px 56px; }
 .content-inner { max-width: 1400px; margin: 0 auto; }
 
-/* 路由切换：仅淡入、不做整页 transform（避免触发玻璃卡片 backdrop 重采样）
-   旧页立即卸载，新页同步挂载并发起数据请求，消除 out-in 的空白等待 */
-.page-enter-active { transition: opacity 120ms ease-out; }
+/* 路由切换：新页淡入 + 顶部极光扫光 + 卡片错落浮现
+   不对整页做 transform，避免整页重栅格化；旧页立即卸载，无双份 DOM 合成 */
+.page-enter-active { transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .page-enter-from { opacity: 0; }
 .page-leave-active { display: none; }
+.switch-sweep {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: 40;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, var(--mod-accent, #8b7cf8), #67e8f9, transparent);
+  animation: switch-sweep 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes switch-sweep {
+  0%   { opacity: 0; transform: translate3d(-100%, 0, 0); }
+  25%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(100%, 0, 0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .page-enter-active { transition-duration: 0.01ms; }
+  .switch-sweep { display: none; }
 }
 
 @media (max-width: 960px) {
