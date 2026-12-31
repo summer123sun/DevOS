@@ -127,3 +127,5 @@ npm run build    # 产物在 frontend/dist
 - 邀请协作者：仓库 Settings → Collaborators（或由队长执行 `gh api -X PUT repos/summer123sun/DevOS/collaborators/<用户名> -f permission=push`）。
 - 合并：功能分支 → PR 或本地合并到 `dev` → 联调通过后队长合入 `main`。
 
+
+> 新用户第一次上手请看 [docs/user-guide.md](user-guide.md)：包含三种启动方式、5 分钟初始化步骤、8 个模块的分步用法与常见问题。
