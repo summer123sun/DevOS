@@ -66,3 +66,29 @@ export interface UserSettings {
 }
 
 export type UpdateSettingsPayload = Partial<UserSettings>
+
+/** 分页结果（page 从 1 开始，size 上限 100） */
+export interface PageResult<T> {
+  records: T[]
+  total: number
+  page: number
+  size: number
+}
+
+/** 分页查询通用参数 */
+export interface PageQuery {
+  page?: number
+  size?: number
+}
+
+/** 仅返回 id 的写操作结果 */
+export interface IdResult {
+  id: string
+}
+
+/** 标签选项：id 来自标签库（G-08），本地新建的标签没有 id */
+export interface TagOption {
+  id?: string
+  name: string
+  color?: string | null
+}

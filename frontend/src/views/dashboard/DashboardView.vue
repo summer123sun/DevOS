@@ -1,20 +1,20 @@
 <template>
-  <div class="dash-page">
-    <!-- 欢迎区：不对称大字排版 + 极光点缀 -->
-    <section class="welcome glass-mid aurora-edge" v-reveal="0">
+  <div class="dashboard-view">
+    <!-- 欢迎区（B 的 Aurora 视觉）：动作走 C 自己的路由与数据流 -->
+    <section v-reveal="0" class="welcome glass-mid aurora-edge">
       <div class="welcome-main">
         <div class="welcome-eyebrow"><span class="aurora-dot" />{{ todayLabel }}</div>
         <h1 class="welcome-title">Good morning, <span class="aurora-text">Developer</span>.</h1>
         <p class="welcome-sub">打开 DevOS 就知道今天该做什么，以及自己之前积累了什么。</p>
         <div class="welcome-actions">
           <button v-magnetic="0.22" type="button" class="cta-primary" @click="go('/knowledge')">
-            <el-icon><Plus /></el-icon>记录知识
+            <el-icon><PlusIcon /></el-icon>记录知识
           </button>
           <button v-magnetic="0.18" type="button" class="cta-ghost" @click="go('/projects')">
-            查看项目 <el-icon><ArrowRight /></el-icon>
+            查看项目 <el-icon><ArrowRightIcon /></el-icon>
           </button>
           <button v-magnetic="0.18" type="button" class="cta-ghost" @click="overviewRef?.open()">
-            <el-icon><Grid /></el-icon>一键总览
+            <el-icon><GridIcon /></el-icon>一键总览
           </button>
         </div>
       </div>
@@ -28,221 +28,539 @@
       </div>
     </section>
 
-    <!-- 数据概览：4 项真实统计，玻璃层次区分 -->
-    <section class="stat-row" v-reveal="60">
-      <button
-        v-for="s in stats"
-        :key="s.key"
-        v-spotlight
-        type="button"
-        class="stat-card glass-mid"
-        :style="{ '--stat-accent': s.color, '--stat-rgb': s.rgb }"
-        @click="go(s.path)"
-      >
-        <div class="stat-top">
-          <span class="stat-icon"><el-icon><component :is="s.icon" /></el-icon></span>
-          <span class="stat-arrow"><el-icon><ArrowRight /></el-icon></span>
-        </div>
-        <div class="stat-num">{{ loading ? '—' : s.value }}</div>
-        <div class="stat-label">{{ s.label }}</div>
-        <div class="stat-bar"><span :style="{ width: s.pct + '%' }" /></div>
-      </button>
-    </section>
+    <!-- 加载中 -->
+    <div v-if="loading" class="page-card glass-bg">
+      <el-skeleton :rows="8" animated />
+    </div>
 
-    <!-- 主要内容：左今日任务 / 右 AI 今日简报，不对称双栏 -->
-    <section class="feature-grid">
-      <div class="glass-mid panel panel-tasks" v-reveal="120" v-spotlight>
-        <div class="panel-head">
-          <div>
-            <h3 class="panel-title"><el-icon><List /></el-icon>今日任务</h3>
-            <p class="panel-sub">来自进行中的项目</p>
-          </div>
-          <button type="button" class="panel-link" @click="go('/projects')">全部项目 →</button>
-        </div>
-        <div v-if="taskRows.length" class="task-list">
-          <div v-for="t in taskRows" :key="t.id" class="task-row" @click="go(t.projectPath)">
-            <span class="task-check" :class="{ done: t.status === 2 }" />
-            <span class="task-text">{{ t.title }}</span>
-            <span class="task-meta">{{ t.projectName }} · {{ t.due || '无期限' }}</span>
-          </div>
-        </div>
-        <div v-else class="panel-empty">
-          <el-icon><FolderOpened /></el-icon>
-          <span>暂无进行中的任务，去项目里添加一条吧</span>
-        </div>
+    <!-- 出错 -->
+    <div v-else-if="errorMessage" class="page-card glass-mid">
+      <EmptyState title="工作台加载失败" :description="errorMessage" :icon="WarnIcon" action-text="重试" @action="load" />
+    </div>
+
+    <template v-else-if="data">
+      <!-- 新用户引导 -->
+      <div v-if="isNewUser" v-reveal="0" class="page-card glass-mid aurora-edge">
+        <EmptyState
+          title="从创建第一个项目开始"
+          description="项目是所有知识、代码和 Bug 的归集入口；创建项目后可以在其中登记任务与开发日志。"
+          :icon="FolderAddIcon"
+          action-text="去创建项目"
+          @action="go('/projects')"
+        />
       </div>
 
-      <div class="glass-mid aurora-edge panel panel-brief" v-reveal="180" v-spotlight>
-        <div class="panel-head">
-          <div>
-            <h3 class="panel-title"><el-icon><MagicStick /></el-icon>AI 今日简报</h3>
-            <p class="panel-sub">基于你的知识资产自动生成</p>
+      <template v-else>
+        <!-- 统计卡片 -->
+        <div class="stat-grid">
+          <div
+            v-for="(card, cardIndex) in statCards"
+            :key="card.key"
+            v-reveal="cardIndex * 60"
+            v-spotlight
+            class="stat-card glass-mid"
+            :class="{ 'is-link': Boolean(card.route || card.anchor) }"
+            @click="handleStatClick(card)"
+          >
+            <div class="stat-icon" :style="{ color: card.color, background: card.bg }">
+              <el-icon :size="18"><component :is="card.icon" /></el-icon>
+            </div>
+            <div class="stat-body">
+              <span class="stat-value">{{ card.value }}</span>
+              <span class="stat-label">{{ card.label }}</span>
+            </div>
+            <span v-if="card.route || card.anchor" class="stat-more">查看</span>
           </div>
-          <span class="ai-pill">AI</span>
         </div>
-        <div class="brief-body">
-          <p class="brief-line">你已累计沉淀 <strong>{{ totalAssets }}</strong> 条数字资产，其中 <strong>{{ stats[1].value }}</strong> 篇技术知识、<strong>{{ stats[2].value }}</strong> 段可复用代码。</p>
-          <p v-if="recentKnowledge" class="brief-line">最近更新：<strong>《{{ recentKnowledge.title }}》</strong>，可回顾要点并补充关联。</p>
-          <p v-if="stats[3].value" class="brief-line">Debug Lab 中还有 <strong>{{ stats[3].value }}</strong> 条排错经验，相似问题可一键复用解决方案。</p>
-          <button type="button" class="brief-cta" @click="go('/ai')">向 AI Copilot 提问 <el-icon><ArrowRight /></el-icon></button>
-        </div>
-      </div>
-    </section>
 
-    <!-- 记忆动态：最近沉淀的知识 / 代码 / Bug -->
-    <section class="glass-mid panel panel-memory" v-reveal="240">
-      <div class="panel-head">
-        <div>
-          <h3 class="panel-title"><el-icon><Connection /></el-icon>记忆动态</h3>
-          <p class="panel-sub">最近保存的技术知识、代码片段与 Bug 经验</p>
+        <div class="board-grid">
+          <!-- 最近活动 -->
+          <section v-reveal="120" v-spotlight class="page-card glass-mid">
+            <header class="card-head">
+              <h3 class="card-title">最近活动</h3>
+              <span class="card-sub">最近 {{ data.recentActivities.length }} 条</span>
+            </header>
+            <EmptyState
+              v-if="data.recentActivities.length === 0"
+              title="暂无动态"
+              description="保存知识、登记 Bug 或更新项目后会在这里出现"
+              :icon="ClockIcon"
+              compact
+            />
+            <ul v-else class="activity-list">
+              <li
+                v-for="item in data.recentActivities"
+                :key="item.objType + item.objId"
+                class="activity-item"
+                @click="go(item.route)"
+              >
+                <span class="type-chip">{{ ACTIVITY_OBJ_LABELS[item.objType] || '资料' }}</span>
+                <div class="activity-main">
+                  <span class="activity-title">{{ item.title }}</span>
+                  <span class="activity-summary">{{ item.summary || '无摘要' }}</span>
+                </div>
+                <span class="activity-time">{{ item.updatedAt }}</span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 待办任务 -->
+          <section ref="taskSectionEl" v-reveal="180" v-spotlight class="page-card glass-mid">
+            <header class="card-head">
+              <h3 class="card-title">待办任务</h3>
+              <span class="card-sub">按优先级排序</span>
+            </header>
+            <EmptyState
+              v-if="data.todoTasks.length === 0"
+              title="没有待办任务"
+              description="在项目详情页新增任务后会出现在这里"
+              :icon="ListIcon"
+              compact
+            />
+            <ul v-else class="task-list">
+              <li v-for="task in data.todoTasks" :key="task.id" class="task-item">
+                <span class="badge" :class="TASK_PRIORITY_CLASS[task.priority]">
+                  {{ TASK_PRIORITY_LABELS[task.priority] || '低' }}
+                </span>
+                <div class="task-main">
+                  <span class="task-title">{{ task.title }}</span>
+                  <span class="task-meta">
+                    {{ task.projectName || '未归属项目' }}
+                    <template v-if="task.dueDate">· 截止 {{ task.dueDate }}</template>
+                    <span v-if="task.overdue" class="overdue">· 已逾期</span>
+                  </span>
+                </div>
+                <el-button
+                  size="small"
+                  type="primary"
+                  plain
+                  :loading="changingTaskId === task.id"
+                  @click.stop="advanceTask(task)"
+                >
+                  {{ task.status === 0 ? '开始' : '完成' }}
+                </el-button>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 学习目标 -->
+          <section v-reveal="240" v-spotlight class="page-card glass-mid">
+            <header class="card-head">
+              <h3 class="card-title">学习目标</h3>
+              <el-button link type="primary" @click="go('/growth')">个人成长</el-button>
+            </header>
+            <EmptyState
+              v-if="data.goals.length === 0"
+              title="还没有进行中的目标"
+              description="在个人成长页新建目标，之后每次学习记录都会推动进度"
+              :icon="TrendIcon"
+              compact
+              action-text="去设置目标"
+              @action="go('/growth')"
+            />
+            <ul v-else class="goal-list">
+              <li v-for="goal in data.goals" :key="goal.id" class="goal-item">
+                <div class="goal-head">
+                  <span class="goal-title">{{ goal.title }}</span>
+                  <span class="goal-progress">{{ goal.progress }}%</span>
+                </div>
+                <el-progress
+                  :percentage="goal.progress"
+                  :stroke-width="8"
+                  :show-text="false"
+                  :color="progressColor(goal.progress)"
+                />
+                <span class="goal-meta">
+                  {{ goal.recordCount }} 条记录
+                  <template v-if="goal.targetDate">· 目标日期 {{ goal.targetDate }}</template>
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 常用片段 -->
+          <section v-reveal="300" v-spotlight class="page-card glass-mid aurora-edge">
+            <header class="card-head">
+              <h3 class="card-title">常用代码片段</h3>
+              <el-button link type="primary" @click="go('/snippets')">全部代码</el-button>
+            </header>
+            <EmptyState
+              v-if="data.topSnippets.length === 0"
+              title="还没有代码片段"
+              description="保存常用代码后，复制次数最多的会出现在这里"
+              :icon="CodeIcon"
+              compact
+            />
+            <ul v-else class="snippet-list">
+              <li v-for="snippet in data.topSnippets" :key="snippet.id" class="snippet-item">
+                <div class="snippet-main">
+                  <span class="snippet-title">{{ snippet.title }}</span>
+                  <span class="snippet-meta">
+                    {{ snippet.language }} · 已复制 {{ snippet.copyCount }} 次
+                  </span>
+                </div>
+                <el-button size="small" plain :loading="copyingId === snippet.id" @click="copySnippet(snippet)">
+                  复制
+                </el-button>
+              </li>
+            </ul>
+          </section>
         </div>
-        <div class="memory-tabs">
-          <button
-            v-for="tab in memoryTabs"
-            :key="tab.key"
-            type="button"
-            class="memory-tab"
-            :class="{ active: activeTab === tab.key }"
-            @click="activeTab = tab.key"
-          >{{ tab.label }}</button>
-        </div>
-      </div>
-      <div class="memory-list">
-        <button
-          v-for="item in memoryRows"
-          :key="item.id"
-          type="button"
-          class="memory-row"
-          @click="go(item.path)"
-        >
-          <span class="memory-kind" :style="{ color: item.color, background: item.bg }">
-            <el-icon><component :is="item.icon" /></el-icon>
-          </span>
-          <span class="memory-title">{{ item.title }}</span>
-          <span class="memory-sub">{{ item.sub }}</span>
-          <span class="memory-time">{{ item.time }}</span>
-          <el-icon class="memory-go"><ArrowRight /></el-icon>
-        </button>
-        <div v-if="!memoryRows.length && !loading" class="panel-empty">
-          <span>暂无{{ activeLabel }}记录</span>
-        </div>
-      </div>
-    </section>
+      </template>
+    </template>
 
     <OverviewLauncher ref="overviewRef" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, type Component } from 'vue'
+import { computed, markRaw, onMounted, ref, type Component } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import {
-  ArrowRight, ChatDotRound, Collection, Connection, FolderOpened, Grid,
-  List, MagicStick, Odometer, Plus, Tickets, Warning
+  ArrowRight,
+  Clock,
+  Collection,
+  Folder,
+  FolderAdd,
+  Grid,
+  List,
+  Plus,
+  TrendCharts,
+  Tickets,
+  Warning
 } from '@element-plus/icons-vue'
-import { listProjectsApi, type ProjectVO } from '@/api/project'
-import { getDashboardApi } from '@/api/aurora'
-import { listKnowledgeApi, type KnowledgeVO } from '@/api/knowledge'
-import { listSnippetsApi, type SnippetVO } from '@/api/snippet'
-import { listBugsApi, type BugVO } from '@/api/bug'
+import EmptyState from '@/components/EmptyState.vue'
 import OverviewLauncher from '@/motion/OverviewLauncher.vue'
+import { useRevealFallback } from '@/components/revealFallback'
+import {
+  ACTIVITY_OBJ_LABELS,
+  TASK_PRIORITY_CLASS,
+  TASK_PRIORITY_LABELS,
+  copySnippetApi,
+  getDashboardApi,
+  type DashboardSnippet,
+  type DashboardTask,
+  type DashboardVO
+} from '@/api/dashboard'
+import { changeTaskStatusApi } from '@/api/project'
+import { getErrorMessage } from '@/api/request'
 
-const router = useRouter()
-const go = (path: string) => { void router.push(path) }
+// Aurora 错落浮现兜底：IO 不回调时按视口几何补点亮，避免卡片停在透明态
+useRevealFallback()
+
+const ClockIcon = markRaw(Clock)
+const ListIcon = markRaw(List)
+const TrendIcon = markRaw(TrendCharts)
+const CodeIcon = markRaw(Tickets)
+const WarnIcon = markRaw(Warning)
+const FolderAddIcon = markRaw(FolderAdd)
+const PlusIcon = markRaw(Plus)
+const ArrowRightIcon = markRaw(ArrowRight)
+const GridIcon = markRaw(Grid)
+
+/** 欢迎区「一键总览」使用公共 motion 组件，和 B 的视觉保持一致 */
 const overviewRef = ref<InstanceType<typeof OverviewLauncher> | null>(null)
-const loading = ref(true)
-
-const projects = ref<ProjectVO[]>([])
-const knowledges = ref<KnowledgeVO[]>([])
-const snippets = ref<SnippetVO[]>([])
-const bugs = ref<BugVO[]>([])
 
 const todayLabel = computed(() => {
-  const d = new Date()
-  const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()]
-  return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${week}`
+  const now = new Date()
+  const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()]
+  return `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${week}`
 })
 
-const stats = computed(() => [
-  { key: 'projects', label: '活跃项目', value: projects.value.length, color: '#6ba4ff', rgb: '107, 164, 255', icon: Odometer as Component, path: '/projects', pct: 72 },
-  { key: 'knowledge', label: '知识条目', value: knowledges.value.length, color: '#46dfae', rgb: '70, 223, 174', icon: Collection as Component, path: '/knowledge', pct: 88 },
-  { key: 'snippets', label: '代码片段', value: snippets.value.length, color: '#f5b25e', rgb: '245, 178, 94', icon: Tickets as Component, path: '/snippets', pct: 54 },
-  { key: 'bugs', label: 'Bug 记录', value: bugs.value.length, color: '#f87f8f', rgb: '248, 127, 143', icon: Warning as Component, path: '/bugs', pct: 40 }
-])
-const totalAssets = computed(() => projects.value.length + knowledges.value.length + snippets.value.length + bugs.value.length)
-const recentKnowledge = computed(() => knowledges.value[0] || null)
-
-interface TaskRow { id: string; title: string; status: number; due: string; projectName: string; projectPath: string }
-const taskRows = ref<TaskRow[]>([])
-const memoryTabs = [
-  { key: 'all', label: '全部' },
-  { key: 'knowledge', label: '知识' },
-  { key: 'snippet', label: '代码' },
-  { key: 'bug', label: 'Bug' }
-]
-const activeTab = ref('all')
-const activeLabel = computed(() => memoryTabs.find((t) => t.key === activeTab.value)?.label || '全部')
-
-interface MemoryRow {
-  id: string; title: string; sub: string; time: string; path: string
-  color: string; bg: string; icon: Component; kind: string
+interface StatCard {
+  key: string
+  label: string
+  value: number
+  icon: Component
+  color: string
+  bg: string
+  route?: string
+  anchor?: 'tasks'
 }
-const memoryRows = computed<MemoryRow[]>(() => {
-  const all: MemoryRow[] = []
-  for (const k of knowledges.value.slice(0, 4)) {
-    all.push({
-      id: 'k-' + k.id, title: k.title, sub: k.categoryName || k.projectName || '技术知识',
-      time: k.updatedAt?.slice(5, 16) || '', path: `/knowledge/${k.id}`,
-      color: '#46dfae', bg: 'rgba(70, 223, 174, 0.14)', icon: Collection, kind: 'knowledge'
-    })
-  }
-  for (const s of snippets.value.slice(0, 4)) {
-    all.push({
-      id: 's-' + s.id, title: s.title, sub: `${s.language.toUpperCase()} · 复制 ${s.copyCount} 次`,
-      time: s.updatedAt?.slice(5, 16) || '', path: `/snippets/${s.id}`,
-      color: '#f5b25e', bg: 'rgba(245, 178, 94, 0.14)', icon: Tickets, kind: 'snippet'
-    })
-  }
-  for (const b of bugs.value.slice(0, 4)) {
-    all.push({
-      id: 'b-' + b.id, title: b.title, sub: b.projectName || '排错经验',
-      time: b.updatedAt?.slice(5, 16) || '', path: `/bugs/${b.id}`,
-      color: '#f87f8f', bg: 'rgba(248, 127, 143, 0.14)', icon: Warning, kind: 'bug'
-    })
-  }
-  all.sort((a, b) => b.time.localeCompare(a.time))
-  return activeTab.value === 'all' ? all.slice(0, 6) : all.filter((r) => r.kind === activeTab.value).slice(0, 6)
+
+const router = useRouter()
+
+const loading = ref(true)
+const errorMessage = ref('')
+const data = ref<DashboardVO | null>(null)
+const changingTaskId = ref('')
+const copyingId = ref('')
+const taskSectionEl = ref<HTMLElement | null>(null)
+
+/** 全部指标为 0 且无动态，视为新用户引导态 */
+const isNewUser = computed(() => {
+  if (!data.value) return false
+  const stats = data.value.stats
+  const total =
+    Number(stats.activeProjectCount) +
+    Number(stats.todoTaskCount) +
+    Number(stats.knowledgeCount) +
+    Number(stats.resolvedBugCount)
+  return total === 0 && data.value.recentActivities.length === 0
 })
 
-onMounted(async () => {
-  const [p, k, s, b] = await Promise.allSettled([
-    listProjectsApi({ page: 1, size: 50 }),
-    listKnowledgeApi({ page: 1, size: 50 }),
-    listSnippetsApi({ page: 1, size: 50 }),
-    listBugsApi({ page: 1, size: 50 })
-  ])
-  if (p.status === 'fulfilled') projects.value = p.value.records
-  if (k.status === 'fulfilled') knowledges.value = k.value.records
-  if (s.status === 'fulfilled') snippets.value = s.value.records
-  if (b.status === 'fulfilled') bugs.value = b.value.records
+const statCards = computed<StatCard[]>(() => {
+  const stats = data.value?.stats
+  return [
+    {
+      key: 'project',
+      label: '进行中项目',
+      value: Number(stats?.activeProjectCount ?? 0),
+      icon: markRaw(Folder),
+      color: 'var(--devos-color-primary)',
+      bg: 'rgba(var(--mod-accent-rgb), 0.18)',
+      // 卡片语义是「进行中」，跳转时带上状态筛选（项目列表读 URL 的 status）
+      route: '/projects?status=1'
+    },
+    {
+      key: 'task',
+      label: '待办任务',
+      value: Number(stats?.todoTaskCount ?? 0),
+      icon: markRaw(List),
+      color: 'var(--devos-color-warning)',
+      bg: 'rgba(245, 185, 92, 0.18)',
+      anchor: 'tasks'
+    },
+    {
+      key: 'knowledge',
+      label: '知识条目',
+      value: Number(stats?.knowledgeCount ?? 0),
+      icon: markRaw(Collection),
+      color: 'var(--devos-color-success)',
+      bg: 'rgba(63, 214, 164, 0.18)',
+      route: '/knowledge'
+    },
+    {
+      key: 'bug',
+      label: '已解决 Bug',
+      value: Number(stats?.resolvedBugCount ?? 0),
+      icon: markRaw(Warning),
+      color: 'var(--devos-color-danger)',
+      bg: 'rgba(244, 116, 132, 0.18)',
+      // 卡片语义是「已解决」，Bug 列表同样按 URL 的 status 筛选
+      route: '/bugs?status=2'
+    }
+  ]
+})
 
-  // 官方聚合接口的待办任务（更准确）
-  const dash = await getDashboardApi().catch(() => null)
-  if (dash) {
-    taskRows.value = dash.todoTasks.slice(0, 5).map((t) => ({
-      id: String(t.id), title: t.title, status: t.status,
-      due: t.dueDate ? t.dueDate.slice(5) : '无期限',
-      projectName: t.projectName, projectPath: `/projects/${t.projectId}`
-    }))
+async function load(): Promise<void> {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    data.value = await getDashboardApi(true)
+  } catch (error) {
+    data.value = null
+    errorMessage.value = getErrorMessage(error, '工作台加载失败，请稍后重试')
+  } finally {
+    loading.value = false
   }
-  loading.value = false
+}
+
+function go(path: string): void {
+  if (!path) return
+  void router.push(path)
+}
+
+function handleStatClick(card: StatCard): void {
+  if (card.route) {
+    go(card.route)
+    return
+  }
+  if (card.anchor === 'tasks') {
+    taskSectionEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+}
+
+function progressColor(progress: number): string {
+  if (progress >= 100) return 'var(--devos-color-success)'
+  if (progress >= 60) return 'var(--devos-color-primary)'
+  return 'var(--devos-color-warning)'
+}
+
+async function advanceTask(task: DashboardTask): Promise<void> {
+  const targetStatus = task.status === 0 ? 1 : 2
+  changingTaskId.value = task.id
+  try {
+    await changeTaskStatusApi(task.id, targetStatus as 1 | 2)
+    ElMessage.success(targetStatus === 1 ? '任务已开始' : '任务已完成')
+    await load()
+  } catch (error) {
+    ElMessage.error(getErrorMessage(error, '任务状态更新失败'))
+  } finally {
+    changingTaskId.value = ''
+  }
+}
+
+async function copySnippet(snippet: DashboardSnippet): Promise<void> {
+  copyingId.value = snippet.id
+  try {
+    const result = await copySnippetApi(snippet.id)
+    await writeClipboard(result.content)
+    ElMessage.success('已复制到剪贴板')
+    await load()
+  } catch (error) {
+    ElMessage.error(getErrorMessage(error, '复制失败，请到代码页打开该片段'))
+  } finally {
+    copyingId.value = ''
+  }
+}
+
+/** 优先用 Clipboard API，失败时退化为临时 textarea 方案 */
+async function writeClipboard(text: string): Promise<void> {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.select()
+  document.execCommand('copy')
+  document.body.removeChild(textarea)
+}
+
+onMounted(() => {
+  void load()
 })
 </script>
 
 <style scoped>
-.dash-page { display: flex; flex-direction: column; gap: 20px; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--devos-content-gap);
+}
 
-/* 欢迎区 */
+/* 材质交给全局 .glass-mid，这里只管布局，避免覆盖玻璃背景 */
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--devos-radius-card);
+}
+
+.stat-card.is-link {
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+.stat-card.is-link:hover {
+  border-color: rgba(var(--mod-accent-rgb), 0.4);
+  box-shadow: var(--devos-shadow-pop);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.stat-body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--devos-color-text);
+  text-shadow: 0 0 18px rgba(var(--mod-accent-rgb), 0.35);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--devos-color-text-secondary);
+}
+
+.stat-more {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--devos-content-gap);
+  margin-top: var(--devos-content-gap);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--devos-color-border-light);
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
+}
+
+/* 最近活动 */
+.activity-list,
+.task-list,
+.goal-list,
+.snippet-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  cursor: pointer;
+  border-radius: var(--devos-radius-btn);
+}
+
+.activity-item:hover {
+  background: rgba(var(--mod-accent-rgb), 0.12);
+}
+
+.type-chip {
+  flex-shrink: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--devos-color-primary);
+  background: rgba(var(--mod-accent-rgb), 0.16);
+  border-radius: 999px;
+}
+
+.activity-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.activity-title {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--devos-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 欢迎区（B 的 Aurora 视觉，随 integration/stage3 合入） */
 .welcome {
   position: relative;
   display: flex;
@@ -253,6 +571,7 @@ onMounted(async () => {
   border-radius: 22px;
   overflow: hidden;
 }
+
 .welcome-main { position: relative; z-index: 2; max-width: 680px; }
 .welcome-eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
@@ -308,95 +627,221 @@ onMounted(async () => {
   50% { transform: translateY(8px) rotate(-8deg); }
 }
 
-/* 数据概览 */
-.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.stat-card {
-  position: relative; text-align: left; padding: 20px 22px; border-radius: 18px;
-  cursor: pointer; font-family: inherit; color: var(--devos-color-text);
-  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 220ms ease;
+.activity-summary {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.stat-card:hover { transform: translateY(-4px); border-color: rgba(var(--stat-rgb), 0.45); }
-.stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.stat-icon {
-  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  color: var(--stat-accent); background: rgba(var(--stat-rgb), 0.16);
-  border: 1px solid rgba(var(--stat-rgb), 0.3); font-size: 18px;
-}
-.stat-arrow { color: var(--devos-color-text-muted); font-size: 14px; }
-.stat-num { font-size: 32px; font-weight: 700; letter-spacing: -1px; color: #fff; line-height: 1.1; }
-.stat-label { margin-top: 4px; font-size: 12.5px; color: var(--devos-color-text-secondary); }
-.stat-bar { margin-top: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.stat-bar span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--stat-accent), rgba(var(--stat-rgb), 0.4)); }
 
-/* 双栏功能区 */
-.feature-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
-.panel { border-radius: 18px; padding: 22px; }
-.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.panel-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #fff; }
-.panel-title .el-icon { color: var(--mod-accent); }
-.panel-sub { margin-top: 3px; font-size: 12px; color: var(--devos-color-text-muted); }
-.panel-link { border: 0; background: none; color: var(--mod-accent); font-family: inherit; font-size: 12px; cursor: pointer; }
-.panel-empty { display: flex; align-items: center; gap: 8px; padding: 24px 4px; color: var(--devos-color-text-muted); font-size: 13px; }
+.activity-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--devos-color-text-muted);
+}
 
-.task-list { display: flex; flex-direction: column; gap: 6px; }
-.task-row {
-  display: flex; align-items: center; gap: 11px; padding: 10px 12px;
-  border-radius: 10px; cursor: pointer; transition: background 160ms ease;
+/* 待办任务 */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px dashed var(--devos-color-border-light);
 }
-.task-row:hover { background: rgba(255, 255, 255, 0.06); }
-.task-check { width: 15px; height: 15px; border-radius: 5px; border: 1.5px solid rgba(255, 255, 255, 0.3); flex: none; }
-.task-check.done { background: #3fd6a4; border-color: #3fd6a4; }
-.task-text { font-size: 13px; color: var(--devos-color-text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-meta { font-size: 11px; color: var(--devos-color-text-muted); white-space: nowrap; }
 
-.ai-pill { padding: 2px 9px; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: #d8c8ff; background: rgba(192, 132, 252, 0.2); border: 1px solid rgba(192, 132, 252, 0.38); border-radius: 999px; }
-.brief-body { display: flex; flex-direction: column; gap: 12px; }
-.brief-line { font-size: 13px; line-height: 1.7; color: var(--devos-color-text-secondary); }
-.brief-line strong { color: #fff; font-weight: 600; }
-.brief-cta {
-  align-self: flex-start; margin-top: 4px;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 14px; border-radius: 9px;
-  border: 1px solid rgba(192, 132, 252, 0.34);
-  background: rgba(192, 132, 252, 0.14);
-  color: #d8c8ff; font-family: inherit; font-size: 12.5px; cursor: pointer;
-  transition: background 180ms ease;
+.task-item:last-child {
+  border-bottom: none;
 }
-.brief-cta:hover { background: rgba(192, 132, 252, 0.26); }
 
-/* 记忆动态 */
-.memory-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); }
-.memory-tab {
-  border: 0; padding: 5px 12px; border-radius: 7px; background: transparent;
-  color: var(--devos-color-text-secondary); font-family: inherit; font-size: 12px; cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
+.badge {
+  flex-shrink: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: 999px;
 }
-.memory-tab.active { background: rgba(var(--mod-accent-rgb), 0.24); color: #fff; }
-.memory-list { display: flex; flex-direction: column; gap: 4px; }
-.memory-row {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
-  cursor: pointer; font-family: inherit; text-align: left; transition: background 160ms ease;
+
+.badge-plain {
+  color: var(--devos-color-text-secondary);
+  background: rgba(255, 255, 255, 0.08);
 }
-.memory-row:hover { background: rgba(255, 255, 255, 0.06); }
-.memory-kind { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; flex: none; }
-.memory-title { font-size: 13px; color: var(--devos-color-text); font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.memory-sub { font-size: 11.5px; color: var(--devos-color-text-muted); white-space: nowrap; }
-.memory-time { font-size: 11px; color: var(--devos-color-text-muted); white-space: nowrap; }
-.memory-go { color: var(--devos-color-text-muted); font-size: 13px; }
+
+.badge-info {
+  color: var(--devos-color-primary);
+  background: rgba(var(--mod-accent-rgb), 0.16);
+}
+
+.badge-warning {
+  color: var(--devos-color-warning);
+  background: rgba(245, 185, 92, 0.16);
+}
+
+.badge-danger {
+  color: var(--devos-color-danger);
+  background: rgba(244, 116, 132, 0.16);
+}
+
+.task-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.task-title {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-meta {
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
+}
+
+.overdue {
+  color: var(--devos-color-danger);
+}
+
+/* 学习目标 */
+.goal-item {
+  padding: 8px 2px;
+  border-bottom: 1px dashed var(--devos-color-border-light);
+}
+
+.goal-item:last-child {
+  border-bottom: none;
+}
+
+.goal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.goal-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.goal-progress {
+  font-size: 12px;
+  color: var(--devos-color-text-secondary);
+}
+
+.goal-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
+}
+
+/* 常用片段 */
+.snippet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px dashed var(--devos-color-border-light);
+}
+
+.snippet-item:last-child {
+  border-bottom: none;
+}
+
+.snippet-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.snippet-title {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.snippet-meta {
+  font-size: 12px;
+  color: var(--devos-color-text-muted);
+}
 
 @media (max-width: 1100px) {
-  .feature-grid { grid-template-columns: 1fr; }
-  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
+
+/* 极窄内容区：统计卡单列，避免标题被逐字挤压换行 */
 @media (max-width: 640px) {
-  .welcome { padding: 24px; }
-  .welcome-title { font-size: 26px; }
-  .welcome-orb { display: none; }
-  .stat-row { grid-template-columns: 1fr; }
-  .memory-sub, .memory-time { display: none; }
+  .welcome {
+    padding: 24px;
+  }
+
+  .welcome-title {
+    font-size: 26px;
+  }
+
+  .welcome-orb {
+    display: none;
+  }
+
+  .stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-card {
+    padding: 12px 14px;
+  }
+
+  .activity-item,
+  .task-item,
+  .snippet-item {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  /* 窄屏下让正文独占一行，避免被标签与时间挤成逐字竖排 */
+  .activity-main,
+  .task-main {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  /* 片段行只有一个小按钮，正文与复制按钮仍同行，标题换行即可 */
+  .snippet-main {
+    flex: 1 1 auto;
+  }
+
+  .activity-title,
+  .task-title,
+  .snippet-title {
+    white-space: normal;
+  }
+
+  .activity-time {
+    margin-left: auto;
+  }
+
+  .task-item .el-button,
+  .snippet-item .el-button {
+    margin-left: auto;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .orb-orbit-spin, .orb-core { animation: none; }
+  .orb-orbit-spin,
+  .orb-core {
+    animation: none;
+  }
 }
 </style>
