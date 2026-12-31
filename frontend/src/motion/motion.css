@@ -35,16 +35,31 @@
 /* ③ 错落浮现：纯合成轻位移，避免 scale 触发玻璃卡背景重栅格化 */
 .motion-reveal {
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
+  transform: translate3d(0, 20px, 0);
   transition:
-    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
 }
 .motion-reveal:not(.is-revealed) { will-change: opacity, transform; }
 .motion-reveal.is-revealed {
   opacity: 1;
   transform: none;
   will-change: auto;
+}
+
+/* 切换页面板块出现动画：仅作用于新页顶层板块，按 --block-delay 依次上浮淡入。
+   只跑 opacity + translate3d，不触发 backdrop-filter 重算或布局回流 */
+@keyframes block-appear {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.page-enter-active.page-card:not(.motion-reveal),
+.page-enter-active .page-card:not(.motion-reveal),
+.page-enter-active .panel:not(.motion-reveal),
+.page-enter-active .stat-card:not(.motion-reveal),
+.page-enter-active .glass-mid:not(.motion-reveal),
+.page-enter-active .glass-fg:not(.motion-reveal) {
+  animation: block-appear 460ms cubic-bezier(0.16, 1, 0.3, 1) var(--block-delay, 0ms) both;
 }
 
 /* ⑤ 磁吸按钮：弹性追随鼠标 */
@@ -162,9 +177,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fluid-pill, .motion-spotlight::before, .motion-reveal,
-  .motion-magnetic, .overview-tile, .flip-card {
+  .motion-magnetic, .overview-tile, .flip-card,
+  .page-enter-active.page-card, .page-enter-active .page-card,
+  .page-enter-active .panel, .page-enter-active .stat-card,
+  .page-enter-active .glass-mid, .page-enter-active .glass-fg {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
   }
   .motion-reveal { opacity: 1; transform: none; }
 }

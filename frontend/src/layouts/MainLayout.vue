@@ -87,7 +87,7 @@
       <main class="page-content">
         <div class="content-inner">
           <router-view v-slot="{ Component }">
-            <transition name="page">
+            <transition name="page" :duration="{ enter: 760, leave: 0 }" @before-enter="beforePageEnter">
               <component :is="Component" :key="activePath" />
             </transition>
           </router-view>
@@ -154,6 +154,23 @@ const currentModule = computed(() => {
 })
 const isActive = (path: string) => activePath.value === path || activePath.value.startsWith(path + '/')
 const go = (path: string) => { void router.push(path) }
+
+/* 切换板块：为新页面顶层板块分配错落延迟，纯 opacity / translate3d 合成，不触发重排 */
+const BLOCK_SELECTOR = '.page-card, .panel, .stat-card, .glass-mid, .glass-fg'
+function beforePageEnter(el: Element) {
+  const root = el as HTMLElement
+  let index = 0
+  const assign = (node: HTMLElement) => {
+    node.style.setProperty('--block-delay', `${Math.min(index++ * 65, 260)}ms`)
+  }
+  if (root.matches(BLOCK_SELECTOR) && !root.classList.contains('motion-reveal')) assign(root)
+  root.querySelectorAll<HTMLElement>(BLOCK_SELECTOR).forEach((node) => {
+    if (node.classList.contains('motion-reveal')) return
+    // 跳过嵌套在另一个板块内的元素，避免同一区块重复入场
+    if (node.parentElement?.closest(BLOCK_SELECTOR)) return
+    assign(node)
+  })
+}
 
 const MODULE_COLORS: Record<string, string> = {
   dashboard: '#8b7cf8', projects: '#6ba4ff', knowledge: '#46dfae',
@@ -418,24 +435,25 @@ async function handleCommand(command: string | number | object): Promise<void> {
 .page-content { padding: 18px 24px 56px; }
 .content-inner { max-width: 1400px; margin: 0 auto; }
 
-/* 路由切换：新页淡入 + 顶部极光扫光 + 卡片错落浮现
+/* 路由切换：新页淡入 + 顶部极光扫光 + 板块依次上浮出现（见 motion.css）
    不对整页做 transform，避免整页重栅格化；旧页立即卸载，无双份 DOM 合成 */
-.page-enter-active { transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.page-enter-active { transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .page-enter-from { opacity: 0; }
 .page-leave-active { display: none; }
 .switch-sweep {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: 2px;
+  height: 3px;
   z-index: 40;
   pointer-events: none;
   transform-origin: 0 50%;
   background: linear-gradient(90deg, transparent, var(--mod-accent, #8b7cf8), #67e8f9, transparent);
-  animation: switch-sweep 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 0 16px 2px rgba(var(--mod-accent-rgb, 139, 124, 248), 0.55);
+  animation: switch-sweep 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes switch-sweep {
   0%   { opacity: 0; transform: translate3d(-100%, 0, 0); }
-  25%  { opacity: 0.9; }
+  20%  { opacity: 1; }
   100% { opacity: 0; transform: translate3d(100%, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {

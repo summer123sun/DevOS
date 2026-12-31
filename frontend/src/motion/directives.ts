@@ -37,7 +37,7 @@ export const vReveal: Directive<HTMLElement, number | string | undefined> = {
       ? binding.value
       : (revealSeq++ % 5) * 30
     // 限制最大延迟，避免数据返回后卡片仍长时间处于半透明状态
-    el.style.setProperty('--reveal-delay', `${Math.min(Math.max(raw, 0), 120)}ms`)
+    el.style.setProperty('--reveal-delay', `${Math.min(Math.max(raw, 0), 180)}ms`)
 
     el.classList.add('motion-reveal')
     // 首屏可见元素下一帧即浮现，省去 IntersectionObserver 回调等待，仍保留轻错落入场
