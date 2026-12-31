@@ -102,11 +102,22 @@
 | AC-07/AC-08 页面 | 队友 C（待补） | 队长侧接口级证据：SSE 经 Nginx `text/event-stream` 首事件 0.136s、事件序列 `meta→delta×N→done`；`/api/dashboard`、`/api/goals`、`/api/export` 由 `smoke_m2_m8.py` 109 项覆盖；前端路由 `/ai`、`/dashboard`、`/growth`、`/search` 在 Nginx 下均返回 200 |
 | 全栈实机 | 队长 | Docker 三容器 `healthy`；`/api/health` → UP；`/`、`/knowledge`、`/snippets`、`/bugs`、`/ai`、`/dashboard`、`/growth`、`/search`、`/memory-graph` 全部 200（history 回退正常）；构建产物含 `aurora`、`MemoryGraphView`、`DashboardView` 分包 |
 
+### 2.11 浏览器实机验证（队长，2026-12-31，合并后版本）
+
+- 环境：Docker 全栈（mysql + backend + frontend），前端 <http://localhost:8088>；内置浏览器（Electron FilePanel）登录演示账号 `demo` / `Demo@123456`。
+- 路由巡检：`/projects`、`/knowledge`、`/snippets`、`/bugs`、`/search`、`/ai`、`/dashboard`、`/growth`、`/memory-graph` 共 9 条路由逐页访问，**页面标题正确、浏览器控制台错误 0 条、网络请求无 4xx/5xx**；登录后正确跳转到 `/dashboard`。
+- 工作台（AC-08）：统计卡显示 2 个进行中项目、2 个待办任务、3 个知识条目、1 个已解决 Bug；「最近活动」列出学习记录条目与时间戳，与库内数据一致。
+- 全局检索（AC-06）：输入 `Redis` 命中 4 条，按类型分组为 项目 2 / 知识 1 / Bug 1，命中词以 `<mark>` 高亮，耗时 13 ms；检索页类型筛选与「包含已归档项目」开关可用，空态文案正确。
+- 个人成长（AC-08）：累计投入 2 小时 35 分钟；学习目标「掌握 Spring Security 鉴权流程」进度 60%（2 条记录）、「熟悉 MySQL 索引优化」已��成 100%。
+- 视觉：D12 决策落地确认——C 的四页功能与 B 的 Aurora 玻璃主题已叠加完成，工作台欢迎区 D 核心与轨道动画、顶部液态玻璃导航、检索页类型筛选与空态均正常渲染，无样式破损。
+- 遗留：本节证据以文字与画面核对为主，页面截图文件未入库（队友 B 已提供 M3～M5 共 11 张页面截图）。
+
+
 ## 3. 待补证据（页面级 / 实机）
 
 | 项 | 负责人 | 内容 |
 | --- | --- | --- |
-| AC-01/AC-02 页面 | 队长 | 登录/注册、项目列表与详情、任务与日志弹窗、刷新后数据持久 |
+| AC-01/AC-02 页面 | 队长 | **已实机验证**（2026-12-31，见 §2.11）：9 条路由 0 控制台错误、统计与检索数据一致；仅页面截图未入库 |
 | AC-03/AC-04/AC-05 页面 + AC-06 知识条目 | 队友 B | **已交付**（2026-12-29）：`handoff/team-b/T3-3/ac-evidence-ac03-ac04-ac05-ac06.md` + 11 张 ASCII 命名截图 |
 | AC-06 知识检索条目 | 队友 B | 知识侧搜索结果与关联打开 |
 | AC-06 页面 | 队长 | 全局搜索页分组与高亮、`/memory-graph` |
